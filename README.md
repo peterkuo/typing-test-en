@@ -26,9 +26,10 @@
 
 | Feature | What It Does | Why You'll Love It |
 | :--- | :--- | :--- |
-| **🧠 Smart Weakness Coach** | Tracks per-key latency (ms) and bigram accuracy, then builds real-word drills targeting your exact weak keys. | Real English words (not Keybr gibberish) so you build speed *and* natural rhythm. |
-| **📖 Story & Knowledge Mode** | 12 curated passages on science, history, psychology, tech craft, and workplace idioms — with a **Takeaway & Vocab Card** after every run. | Never boring. Improve your English vocabulary and learn fascinating facts while typing. |
-| **🏛️ Exam & Pro Simulator** | **Govt Exam (SSC CGL/CHSL/CPCT)** with live **KDPH**, Net WPM, 5/10/15-min timers, **Strict No-Backspace**, and pass/fail evaluation; plus **Code (JS/Python/SQL/CSS)** & **Business/BPO**. | Exam-grade accuracy and metrics without ad-cluttered legacy websites. |
+| **🧠 Smart Weakness Coach** | Tracks per-key latency (ms) and bigram accuracy, then builds real-word drills from a **5,000-word frequency pool** targeting your exact weak keys. | Real English words (not Keybr gibberish) so you build speed *and* natural rhythm. |
+| **📚 9,300+ Tiered Word Corpus** | Authentic Google Trillion Word frequency wordlist (MIT-licensed, cleaned) split into **Top 250 / Top 1.5k / Top 5k / All 9.3k**. | Scales from beginner muscle memory to infinite non-repetitive mastery. |
+| **📖 30 Story & Knowledge Passages** | 30 curated passages on science, history, psychology, economics, tech craft, and workplace idioms — with a **Takeaway & Vocab Card** and unread-first tracking. | Never boring. Improve your English vocabulary and learn fascinating facts while typing. |
+| **🏛️ Exam & Pro Simulator** | **20 shuffled Govt Exam passages (1,146+ unique words)** for zero-repeat 15-min SSC/CPCT tests with **KDPH** & **No-Backspace**; **14 Code snippets** (JS/TS/Py/SQL/CSS/Go/Rust/Bash); **10 Dynamic BPO templates** with randomized IDs, dates, names & amounts every run. | Exam-grade accuracy and zero memorization without ad-cluttered legacy websites. |
 | **👻 Offline Ghost Race** | Race a translucent live ghost caret set to your **Personal Best** or AI Pacers (35 / 60 / 85 / 115 WPM). | Instant "one more run" motivation without waiting for online lobbies. |
 | **🎹 Mechanical Keyboard Synth** | Real-time **Web Audio API** sound synthesis: *Thocky*, *Creamy*, *Clicky*, *Typewriter*, or *Mute*. | Zero audio files, zero lag, deeply satisfying tactile feedback. |
 | **📊 Visual Growth & Portable Backup** | Live QWERTY finger guide, per-key speed/accuracy heatmap, WPM sparkline, 30-day streak calendar, rank ladder, daily quests, and **1-click JSON export/import**. | Carry your entire profile on a USB stick or transfer between school, office, and home PCs. |

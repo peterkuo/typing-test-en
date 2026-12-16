@@ -8,13 +8,14 @@
   }
 
   function generateFlowText(wordCount, opts) {
-    const words = global.KeyFlow.data.COMMON_WORDS;
+    const o = opts || {};
+    const words = global.KeyFlow.data.getWordPool(o.tier || 'standard');
     const out = [];
     const punct = [',', '.', '.', '!', '?', ';', ':'];
-    let capNext = opts.punctuation;
+    let capNext = !!o.punctuation;
 
     for (let i = 0; i < wordCount; i++) {
-      if (opts.numbers && i > 0 && Math.random() < 0.12) {
+      if (o.numbers && i > 0 && Math.random() < 0.12) {
         const num = Math.random() < 0.5 ? String(10 + randInt(989)) : String(1980 + randInt(48));
         out.push(num);
         continue;
@@ -23,7 +24,7 @@
       if (out.length > 0 && w === out[out.length - 1]) {
         w = words[randInt(words.length)];
       }
-      if (opts.punctuation) {
+      if (o.punctuation) {
         if (capNext) {
           w = w.charAt(0).toUpperCase() + w.slice(1);
           capNext = false;
@@ -42,21 +43,20 @@
   }
 
   function generateSmartCoachText(wordCount) {
-    const words = global.KeyFlow.data.COMMON_WORDS;
+    // Search across the rich 5,000-word pool so every weak key/bigram gets fresh, real words
+    const words = global.KeyFlow.data.getWordPool('extended');
     const weaknesses = global.KeyFlow.storage.getWeaknesses();
     const weakKeys = weaknesses.weakKeys.map((x) => x.key);
     const weakBigrams = weaknesses.weakBigrams.map((x) => x.bigram);
 
     if (weakKeys.length === 0 && weakBigrams.length === 0) {
-      // Cold start: pick phonetically balanced words touching all finger zones
       return {
-        text: generateFlowText(wordCount, { punctuation: false, numbers: false }),
+        text: generateFlowText(wordCount, { tier: 'standard', punctuation: false, numbers: false }),
         targets: [],
         coldStart: true
       };
     }
 
-    // Score every real word by how many weak keys & weak bigrams it exercises
     const scored = words.map((w) => {
       let score = 0;
       weakBigrams.forEach((bg, idx) => {
@@ -71,12 +71,12 @@
     });
 
     const targetedPool = scored.filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
-    const topPool = targetedPool.slice(0, Math.min(80, targetedPool.length));
+    const topPool = targetedPool.slice(0, Math.min(220, targetedPool.length));
 
     const out = [];
     for (let i = 0; i < wordCount; i++) {
       let pick;
-      if (topPool.length > 0 && Math.random() < 0.78) {
+      if (topPool.length > 0 && Math.random() < 0.8) {
         pick = topPool[randInt(topPool.length)].w;
       } else {
         pick = words[randInt(words.length)];
@@ -91,6 +91,21 @@
       text: out.join(' '),
       targets: weakKeys.slice(0, 4).concat(weakBigrams.slice(0, 2)),
       coldStart: false
+    };
+  }
+
+  function buildShuffledGovtExam(passageCount) {
+    const list = (global.KeyFlow.data.EXAM_PASSAGES.govt || []).slice();
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = randInt(i + 1);
+      const tmp = list[i];
+      list[i] = list[j];
+      list[j] = tmp;
+    }
+    const chosen = list.slice(0, Math.min(passageCount, list.length));
+    return {
+      title: chosen.length > 1 ? `${chosen[0].title} (+${chosen.length - 1} topics)` : (chosen[0] ? chosen[0].title : 'Govt Exam'),
+      text: chosen.map((p) => p.text).join(' ')
     };
   }
 
@@ -296,6 +311,7 @@
   global.KeyFlow.engine = {
     generateFlowText,
     generateSmartCoachText,
+    buildShuffledGovtExam,
     createSession,
     handleKeyInput,
     calcMetrics,

@@ -11,6 +11,7 @@
     flowSub: 'time', // 'time' | 'words'
     flowTime: 30, // 15 | 30 | 60 | 120
     flowWords: 25, // 10 | 25 | 50 | 100
+    wordTier: 'standard', // 'core' (250) | 'standard' (1.5k) | 'extended' (5k) | 'master' (9.3k)
     punctuation: false,
     numbers: false,
     smartWords: 30,
@@ -94,6 +95,12 @@
           : [10, 25, 50, 100].map((v) => `<button class="chip ${state.flowWords === v ? 'active' : ''}" data-act="flowWords" data-val="${v}">${v}</button>`).join('')
         }
         <span class="divider-v"></span>
+        <select class="select-pill" id="tierPicker" title="Wordlist Size">
+          <option value="core" ${state.wordTier === 'core' ? 'selected' : ''}>Top 250</option>
+          <option value="standard" ${state.wordTier === 'standard' ? 'selected' : ''}>Top 1.5k</option>
+          <option value="extended" ${state.wordTier === 'extended' ? 'selected' : ''}>Top 5k</option>
+          <option value="master" ${state.wordTier === 'master' ? 'selected' : ''}>All 9.3k</option>
+        </select>
         <button class="chip ${state.punctuation ? 'active' : ''}" data-act="togglePunct">${t('punctuation')}</button>
         <button class="chip ${state.numbers ? 'active' : ''}" data-act="toggleNum">${t('numbers')}</button>
       `;
@@ -103,11 +110,14 @@
       ).join('');
     } else if (state.mode === 'story') {
       const stories = KF.data.STORIES;
-      const opts = stories.map((st, idx) =>
-        `<option value="${idx}" ${idx === state.storyIndex ? 'selected' : ''}>${st.category}: ${st.title}</option>`
-      ).join('');
+      const doneIds = KF.storage.getProfile().completedStories || [];
+      const opts = stories.map((st, idx) => {
+        const mark = doneIds.includes(st.id) ? '✓ ' : '';
+        return `<option value="${idx}" ${idx === state.storyIndex ? 'selected' : ''}>${mark}${st.category}: ${st.title}</option>`;
+      }).join('');
       wrap.innerHTML = `
         <select class="select-pill" id="storyPicker">${opts}</select>
+        <span class="target-pill">${doneIds.length}/${stories.length}</span>
         <button class="chip" data-act="nextStory">Next →</button>
       `;
     } else if (state.mode === 'exam') {
@@ -163,6 +173,7 @@
     if (state.mode === 'flow') {
       const count = state.flowSub === 'time' ? Math.max(90, state.flowTime * 3) : state.flowWords;
       return KF.engine.generateFlowText(count, {
+        tier: state.wordTier,
         punctuation: state.punctuation,
         numbers: state.numbers
       });
@@ -184,19 +195,23 @@
     }
 
     if (state.mode === 'exam') {
-      const list = KF.data.EXAM_PASSAGES[state.examSub] || KF.data.EXAM_PASSAGES.govt;
+      if (state.examSub === 'govt') {
+        const passageCount = state.examTime >= 900 ? 20 : state.examTime >= 600 ? 14 : state.examTime >= 300 ? 8 : 3;
+        const exam = KF.engine.buildShuffledGovtExam(passageCount);
+        state.currentPassageTitle = exam.title;
+        state.currentPassageTag = 'GOVT EXAM';
+        return exam.text;
+      }
+      const list = KF.data.EXAM_PASSAGES[state.examSub] || [];
       const item = list[state.examIndex % list.length];
+      if (state.examSub === 'biz' && KF.passages && KF.passages.materializeBizPassage) {
+        const dyn = KF.passages.materializeBizPassage(item);
+        state.currentPassageTitle = dyn.title;
+        state.currentPassageTag = 'BPO / DYNAMIC';
+        return dyn.text;
+      }
       state.currentPassageTitle = item.title;
       state.currentPassageTag = state.examSub.toUpperCase();
-      if (state.examSub === 'govt' && state.examTime >= 300) {
-        // Combine multiple formal passages so long 5/10/15-min exams never run out of text
-        const combined = [];
-        const repeats = state.examTime >= 600 ? 6 : 4;
-        for (let i = 0; i < repeats; i++) {
-          combined.push(list[(state.examIndex + i) % list.length].text);
-        }
-        return combined.join(' ');
-      }
       return item.text;
     }
 
@@ -666,7 +681,16 @@
       else if (act === 'togglePunct') state.punctuation = !state.punctuation;
       else if (act === 'toggleNum') state.numbers = !state.numbers;
       else if (act === 'smartWords') state.smartWords = parseInt(val, 10);
-      else if (act === 'nextStory') state.storyIndex = (state.storyIndex + 1) % KF.data.STORIES.length;
+      else if (act === 'nextStory') {
+        const stories = KF.data.STORIES;
+        const doneIds = KF.storage.getProfile().completedStories || [];
+        let nextIdx = (state.storyIndex + 1) % stories.length;
+        for (let offset = 1; offset <= stories.length; offset++) {
+          const cand = (state.storyIndex + offset) % stories.length;
+          if (!doneIds.includes(stories[cand].id)) { nextIdx = cand; break; }
+        }
+        state.storyIndex = nextIdx;
+      }
       else if (act === 'examSub') { state.examSub = val; state.examIndex = 0; }
       else if (act === 'examTime') state.examTime = parseInt(val, 10);
       else if (act === 'toggleStrict') state.strictNoBackspace = !state.strictNoBackspace;
@@ -683,6 +707,9 @@
     $('subControls').addEventListener('change', (e) => {
       if (e.target && e.target.id === 'storyPicker') {
         state.storyIndex = parseInt(e.target.value, 10) || 0;
+        startNewRun(true);
+      } else if (e.target && e.target.id === 'tierPicker') {
+        state.wordTier = e.target.value || 'standard';
         startNewRun(true);
       }
     });
