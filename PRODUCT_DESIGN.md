@@ -94,7 +94,8 @@
 
 ---
 
-## 五、未來可擴充方向（Roadmap）
-- 加入 **PWA Service Worker**（部署至網站時可一鍵「安裝至桌面」）。
-- 擴充更多語言的打字練習庫（如程式語言 Rust/Go/C++、IELTS/TOEFL 高頻字彙專區）。
-- 加入 **雙人同機分割畫面（Local 2P）** 或 **盲打無提示挑戰（Blind Zen Mode）**。
+## 六、演進藍圖（Roadmap — 詳見 `SPEC.md`）
+- **Phase 1（PWA 離線安裝）**：`manifest.webmanifest` + `sw.js` 離線快取，線上訪問即可一鍵安裝至桌面／手機並離線運作。
+- **Phase 2（進階心流與考照精算）**：Blind Zen 盲打心流模式、印度 SSC/CPCT 官方 Full/Half Mistakes 錯誤率精算、賽後錯字對照條（Word Diff Review）。
+- **Phase 3（成就系統與病毒式分享）**：12 項離線成就徽章、幽靈領跑擊敗判定（Ghost Slayer）、純 Canvas 一鍵下載高質感 PNG 成績卡。
+- **Phase 4（零後端好友種子挑戰）**：確定性亂數種子網址（`?seed=...&target=WPM`），免伺服器即可與好友或班級同學在「完全相同的題目」上對決彼此的幽靈光標！
