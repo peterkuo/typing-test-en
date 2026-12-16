@@ -1,0 +1,306 @@
+/* KeyFlow Core Typing Engine, Smart Weakness Generator & Ghost Pacer */
+(function (global) {
+  'use strict';
+  global.KeyFlow = global.KeyFlow || {};
+
+  function randInt(max) {
+    return Math.floor(Math.random() * max);
+  }
+
+  function generateFlowText(wordCount, opts) {
+    const words = global.KeyFlow.data.COMMON_WORDS;
+    const out = [];
+    const punct = [',', '.', '.', '!', '?', ';', ':'];
+    let capNext = opts.punctuation;
+
+    for (let i = 0; i < wordCount; i++) {
+      if (opts.numbers && i > 0 && Math.random() < 0.12) {
+        const num = Math.random() < 0.5 ? String(10 + randInt(989)) : String(1980 + randInt(48));
+        out.push(num);
+        continue;
+      }
+      let w = words[randInt(words.length)];
+      if (out.length > 0 && w === out[out.length - 1]) {
+        w = words[randInt(words.length)];
+      }
+      if (opts.punctuation) {
+        if (capNext) {
+          w = w.charAt(0).toUpperCase() + w.slice(1);
+          capNext = false;
+        }
+        if (i < wordCount - 1 && Math.random() < 0.18) {
+          const p = punct[randInt(punct.length)];
+          w += p;
+          if (p === '.' || p === '!' || p === '?') capNext = true;
+        } else if (i === wordCount - 1) {
+          w += '.';
+        }
+      }
+      out.push(w);
+    }
+    return out.join(' ');
+  }
+
+  function generateSmartCoachText(wordCount) {
+    const words = global.KeyFlow.data.COMMON_WORDS;
+    const weaknesses = global.KeyFlow.storage.getWeaknesses();
+    const weakKeys = weaknesses.weakKeys.map((x) => x.key);
+    const weakBigrams = weaknesses.weakBigrams.map((x) => x.bigram);
+
+    if (weakKeys.length === 0 && weakBigrams.length === 0) {
+      // Cold start: pick phonetically balanced words touching all finger zones
+      return {
+        text: generateFlowText(wordCount, { punctuation: false, numbers: false }),
+        targets: [],
+        coldStart: true
+      };
+    }
+
+    // Score every real word by how many weak keys & weak bigrams it exercises
+    const scored = words.map((w) => {
+      let score = 0;
+      weakBigrams.forEach((bg, idx) => {
+        if (w.includes(bg)) score += (6 - idx) * 4;
+      });
+      weakKeys.forEach((k, idx) => {
+        for (let i = 0; i < w.length; i++) {
+          if (w[i] === k) score += (6 - idx) * 2;
+        }
+      });
+      return { w, score };
+    });
+
+    const targetedPool = scored.filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
+    const topPool = targetedPool.slice(0, Math.min(80, targetedPool.length));
+
+    const out = [];
+    for (let i = 0; i < wordCount; i++) {
+      let pick;
+      if (topPool.length > 0 && Math.random() < 0.78) {
+        pick = topPool[randInt(topPool.length)].w;
+      } else {
+        pick = words[randInt(words.length)];
+      }
+      if (out.length > 0 && pick === out[out.length - 1] && topPool.length > 1) {
+        pick = topPool[randInt(topPool.length)].w;
+      }
+      out.push(pick);
+    }
+
+    return {
+      text: out.join(' '),
+      targets: weakKeys.slice(0, 4).concat(weakBigrams.slice(0, 2)),
+      coldStart: false
+    };
+  }
+
+  function createSession(config) {
+    const text = (config.text || '').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim();
+    const chars = text.split('');
+
+    return {
+      config,
+      text,
+      chars,
+      // State of each char: 0 = untyped, 1 = correct, 2 = wrong
+      states: new Uint8Array(chars.length),
+      cursor: 0,
+      started: false,
+      finished: false,
+      startTime: 0,
+      endTime: 0,
+      lastKeyTime: 0,
+      totalKeystrokes: 0,
+      correctKeystrokes: 0,
+      errorKeystrokes: 0,
+      combo: 0,
+      maxCombo: 0,
+      // Per-second samples: [{ sec, wpm, rawWpm, errors }]
+      timeline: [],
+      secErrors: 0,
+      keyStats: {},
+      bigramStats: {},
+      lastExpectedChar: null
+    };
+  }
+
+  function calcMetrics(session, nowMs) {
+    const now = nowMs || (session.finished ? session.endTime : performance.now());
+    const elapsedSec = session.started ? Math.max(0.25, (now - session.startTime) / 1000) : 0;
+    const elapsedMin = elapsedSec / 60;
+
+    // Count currently correct chars up to cursor
+    let correctChars = 0;
+    let uncorrectedErrors = 0;
+    for (let i = 0; i < session.cursor; i++) {
+      if (session.states[i] === 1) correctChars++;
+      else if (session.states[i] === 2) uncorrectedErrors++;
+    }
+
+    // Standard typing test formulas:
+    // Raw WPM = (totalKeystrokes / 5) / minutes
+    // Net WPM = max(0, ((correctChars) / 5) / minutes)
+    const rawWpm = elapsedMin > 0 ? Math.round((session.totalKeystrokes / 5) / elapsedMin) : 0;
+    const wpm = elapsedMin > 0 ? Math.max(0, Math.round((correctChars / 5) / elapsedMin)) : 0;
+    const acc = session.totalKeystrokes > 0
+      ? Math.round((session.correctKeystrokes / session.totalKeystrokes) * 100)
+      : 100;
+
+    // KDPH = Key Depressions Per Hour (official Indian SSC / CPCT metric)
+    const kdph = elapsedSec > 0 ? Math.round((session.totalKeystrokes / elapsedSec) * 3600) : 0;
+
+    // Consistency: based on coefficient of variation of per-second WPM
+    let consistency = 100;
+    if (session.timeline.length >= 3) {
+      const wpms = session.timeline.map((t) => t.wpm).filter((v) => v > 0);
+      if (wpms.length >= 2) {
+        const mean = wpms.reduce((a, b) => a + b, 0) / wpms.length;
+        const variance = wpms.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / wpms.length;
+        const std = Math.sqrt(variance);
+        const cv = mean > 0 ? std / mean : 0;
+        consistency = Math.max(0, Math.min(100, Math.round((1 - cv) * 100)));
+      }
+    }
+
+    const wordsTyped = Math.max(1, Math.round(correctChars / 5));
+
+    return {
+      wpm,
+      rawWpm,
+      acc,
+      consistency,
+      kdph,
+      elapsedSec,
+      correctChars,
+      uncorrectedErrors,
+      totalErrors: session.errorKeystrokes,
+      words: wordsTyped,
+      chars: session.cursor,
+      combo: session.combo,
+      maxCombo: session.maxCombo
+    };
+  }
+
+  function handleKeyInput(session, key, nowMs) {
+    if (session.finished) return { type: 'ignored' };
+
+    // Handle Backspace
+    if (key === 'Backspace') {
+      if (session.config.strictNoBackspace) {
+        return { type: 'blocked' };
+      }
+      if (session.cursor > 0) {
+        session.cursor -= 1;
+        session.states[session.cursor] = 0;
+        session.lastExpectedChar = session.cursor > 0 ? session.chars[session.cursor - 1].toLowerCase() : null;
+        return { type: 'backspace', cursor: session.cursor };
+      }
+      return { type: 'ignored' };
+    }
+
+    // Only accept single printable characters
+    if (key.length !== 1) return { type: 'ignored' };
+
+    if (!session.started) {
+      session.started = true;
+      session.startTime = nowMs;
+      session.lastKeyTime = nowMs;
+    }
+
+    const expected = session.chars[session.cursor];
+    const isCorrect = key === expected;
+    const deltaMs = Math.min(1200, Math.max(20, nowMs - session.lastKeyTime));
+    session.lastKeyTime = nowMs;
+
+    session.totalKeystrokes += 1;
+    const normChar = expected.toLowerCase();
+
+    if (/^[a-z]$/.test(normChar)) {
+      if (!session.keyStats[normChar]) session.keyStats[normChar] = { hits: 0, errors: 0, totalMs: 0 };
+      session.keyStats[normChar].hits += 1;
+      session.keyStats[normChar].totalMs += deltaMs;
+      if (!isCorrect) session.keyStats[normChar].errors += 1;
+
+      if (session.lastExpectedChar && /^[a-z]$/.test(session.lastExpectedChar)) {
+        const bg = session.lastExpectedChar + normChar;
+        if (!session.bigramStats[bg]) session.bigramStats[bg] = { hits: 0, errors: 0, totalMs: 0 };
+        session.bigramStats[bg].hits += 1;
+        session.bigramStats[bg].totalMs += deltaMs;
+        if (!isCorrect) session.bigramStats[bg].errors += 1;
+      }
+    }
+    session.lastExpectedChar = normChar;
+
+    if (isCorrect) {
+      session.states[session.cursor] = 1;
+      session.correctKeystrokes += 1;
+      session.combo += 1;
+      if (session.combo > session.maxCombo) session.maxCombo = session.combo;
+    } else {
+      session.states[session.cursor] = 2;
+      session.errorKeystrokes += 1;
+      session.secErrors += 1;
+      session.combo = 0;
+    }
+
+    const prevIndex = session.cursor;
+    session.cursor += 1;
+
+    let completed = false;
+    if (session.cursor >= session.chars.length) {
+      session.finished = true;
+      session.endTime = nowMs;
+      completed = true;
+    }
+
+    return {
+      type: isCorrect ? 'correct' : 'wrong',
+      index: prevIndex,
+      cursor: session.cursor,
+      expected,
+      typed: key,
+      combo: session.combo,
+      completed
+    };
+  }
+
+  function sampleTimeline(session, nowMs) {
+    if (!session.started || session.finished) return;
+    const m = calcMetrics(session, nowMs);
+    const sec = Math.max(1, Math.round(m.elapsedSec));
+    session.timeline.push({
+      sec,
+      wpm: m.wpm,
+      rawWpm: m.rawWpm,
+      errors: session.secErrors
+    });
+    session.secErrors = 0;
+  }
+
+  function getGhostTargetWpm(ghostMode, profile) {
+    if (ghostMode === 'off') return 0;
+    if (ghostMode === 'pb') {
+      return profile.stats.bestWpm > 0 ? profile.stats.bestWpm : 45;
+    }
+    const parsed = parseInt(ghostMode, 10);
+    return isNaN(parsed) ? 0 : parsed;
+  }
+
+  function getGhostIndex(session, ghostWpm, nowMs) {
+    if (!session.started || ghostWpm <= 0) return 0;
+    const elapsedMin = Math.max(0, (nowMs - session.startTime) / 60000);
+    const charsExpected = Math.floor(ghostWpm * 5 * elapsedMin);
+    return Math.min(session.chars.length - 1, charsExpected);
+  }
+
+  global.KeyFlow.engine = {
+    generateFlowText,
+    generateSmartCoachText,
+    createSession,
+    handleKeyInput,
+    calcMetrics,
+    sampleTimeline,
+    getGhostTargetWpm,
+    getGhostIndex
+  };
+})(window);

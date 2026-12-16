@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeyFlow — Offline-First English Typing Speed &amp; Mastery</title>
+  <meta name="description" content="Zero-dependency, 100% offline English typing speed test with Smart Weakness Coach, Story & Knowledge mode, SSC/CPCT Exam simulator, Ghost Race, and Web Audio mechanical keyboard sounds." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar focus-dim">
+      <div class="brand" id="brandHome" title="KeyFlow">
+        <div class="brand-logo">KF</div>
+        <div class="brand-text">
+          <h1>KeyFlow</h1>
+          <p data-i18n="tagline">Master Speed, Rhythm &amp; Flow — 100% Offline</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="rank-pill" id="rankPill" title="Your current typing rank">
+          <span id="rankBadge">🌱</span>
+          <span id="rankName">Novice</span>
+          <span id="rankBest" style="color: var(--accent); font-family: var(--font-mono);">0 WPM</span>
+        </div>
+
+        <button class="icon-btn" id="btnGrowth">
+          📊 <span data-i18n="statsBtn">Growth</span>
+        </button>
+
+        <button class="icon-btn" id="btnQuests">
+          🎯 <span data-i18n="questsBtn">Quests</span>
+          <span class="badge-dot" id="questBadge">0/4</span>
+        </button>
+
+        <button class="icon-btn" id="btnSettings">
+          🎨 <span data-i18n="settingsBtn">Settings</span>
+        </button>
+
+        <select class="select-pill" id="langSelect" aria-label="UI Language">
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Mode Navigation & Quick Controls -->
+    <nav class="mode-bar focus-dim">
+      <div class="mode-tabs" id="modeTabs">
+        <button class="mode-tab active" data-mode="flow" data-i18n="navFlow">Flow</button>
+        <button class="mode-tab" data-mode="smart" data-i18n="navSmart">Smart Coach</button>
+        <button class="mode-tab" data-mode="story" data-i18n="navStory">Story &amp; Learn</button>
+        <button class="mode-tab" data-mode="exam" data-i18n="navExam">Exam &amp; Pro</button>
+        <button class="mode-tab" data-mode="custom" data-i18n="navCustom">Custom</button>
+      </div>
+
+      <div class="sub-controls" id="subControls">
+        <!-- Dynamically populated per mode -->
+      </div>
+    </nav>
+
+    <!-- Context Banner (Smart Coach targets / Story picker / Exam rules) -->
+    <div class="context-bar hidden focus-dim" id="contextBar"></div>
+
+    <!-- Live HUD -->
+    <section class="hud-bar">
+      <div class="hud-metrics">
+        <div class="hud-item">
+          <span class="hud-val" id="hudPrimary">30s</span>
+          <span class="hud-lbl" id="hudPrimaryLbl" data-i18n="timeLabel">Time</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-val secondary" id="hudWpm">0</span>
+          <span class="hud-lbl" data-i18n="wpm">WPM</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-val secondary" id="hudAcc">100%</span>
+          <span class="hud-lbl" data-i18n="accuracy">Accuracy</span>
+        </div>
+        <div class="hud-item" id="hudKdphWrap" style="display:none;">
+          <span class="hud-val secondary" id="hudKdph">0</span>
+          <span class="hud-lbl" data-i18n="kdph">KDPH</span>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="combo-badge" id="comboBadge">
+          ⚡ <span data-i18n="combo">Flow Combo</span>: <span id="comboVal">0</span>
+        </div>
+
+        <select class="select-pill focus-dim" id="ghostSelect" title="Offline Ghost Race">
+          <option value="pb" data-i18n="ghostPB">Personal Best</option>
+          <option value="35" data-i18n="ghost35">Pacer 35</option>
+          <option value="60" data-i18n="ghost60">Pacer 60</option>
+          <option value="85" data-i18n="ghost85">Pacer 85</option>
+          <option value="115" data-i18n="ghost115">Pacer 115</option>
+          <option value="off" data-i18n="ghostOff">Ghost Off</option>
+        </select>
+
+        <select class="select-pill focus-dim" id="soundSelect" title="Mechanical Keyboard Sound">
+          <option value="thocky" data-i18n="soundThocky">Thocky</option>
+          <option value="creamy" data-i18n="soundCreamy">Creamy</option>
+          <option value="clicky" data-i18n="soundClicky">Clicky</option>
+          <option value="typewriter" data-i18n="soundTypewriter">Typewriter</option>
+          <option value="off" data-i18n="soundOff">Mute</option>
+        </select>
+
+        <button class="chip active focus-dim" id="btnToggleKb" data-i18n="keyboardToggle">Keyboard</button>
+      </div>
+    </section>
+
+    <!-- Progress & Ghost Race Track -->
+    <div class="race-track" title="Progress & Ghost Racer">
+      <div class="race-fill" id="raceFill"></div>
+      <div class="race-ghost-marker hidden" id="raceGhost" title="Ghost Pacer"></div>
+    </div>
+
+    <!-- Main Typing Arena -->
+    <main class="arena-card" id="arenaCard">
+      <input type="text" id="hiddenInput" class="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typing input" />
+
+      <div class="passage-title hidden" id="passageTitleBar">
+        <span id="passageTitleText"></span>
+        <span id="passageTag" class="target-pill"></span>
+      </div>
+
+      <div class="typing-viewport" id="typingViewport">
+        <div class="typing-stream font-md caret-line" id="typingStream"></div>
+      </div>
+
+      <div class="arena-footer focus-dim">
+        <span id="statusHint" data-i18n="restartHint">Tab + Enter or Esc to restart • Click text to focus</span>
+        <div class="arena-actions">
+          <button class="chip" id="btnRestart" data-i18n="restartBtn">Restart (Esc)</button>
+          <button class="chip" id="btnNewText" data-i18n="newTestBtn">New Test</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Results Dashboard (shown on completion) -->
+    <section class="results-panel hidden" id="resultsPanel">
+      <div class="results-header">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h2 style="font-size:20px; font-weight:800;" id="resHeadline">Run Complete</h2>
+          <span class="badge-banner badge-pb hidden" id="resPbBadge" data-i18n="newPB">NEW PERSONAL BEST!</span>
+          <span class="badge-banner hidden" id="resExamBadge"></span>
+        </div>
+        <button class="chip" id="btnCopyRes" data-i18n="copyResult">Copy Summary</button>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box primary">
+          <div class="val" id="resWpm">0</div>
+          <div class="lbl" data-i18n="wpm">WPM</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="resAcc">100%</div>
+          <div class="lbl" data-i18n="accuracy">Accuracy</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="resRaw">0</div>
+          <div class="lbl" data-i18n="rawWpm">Raw WPM</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="resCons">100%</div>
+          <div class="lbl" data-i18n="consistency">Consistency</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="resKdph">0</div>
+          <div class="lbl" data-i18n="kdph">KDPH</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="resCombo">0</div>
+          <div class="lbl" data-i18n="maxCombo">Max Combo</div>
+        </div>
+      </div>
+
+      <div class="chart-box" id="resChartBox"></div>
+
+      <div class="insight-grid">
+        <div class="insight-card" id="coachCard">
+          <h3>🧠 <span data-i18n="coachTitle">Smart Coach Diagnosis</span></h3>
+          <div id="coachBody"></div>
+          <div style="margin-top:auto;">
+            <button class="btn-primary" id="btnDrillWeak" data-i18n="drillWeakBtn">Drill My Weaknesses Now</button>
+          </div>
+        </div>
+
+        <div class="insight-card takeaway hidden" id="takeawayCard">
+          <h3>✨ <span data-i18n="takeawayTitle">Knowledge &amp; Vocab Takeaway</span></h3>
+          <p id="takeawayBody"></p>
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn-primary" id="btnResNext" data-i18n="nextChapterBtn">Next Passage</button>
+        <button class="btn-secondary" id="btnResRetry" data-i18n="restartBtn">Restart (Esc)</button>
+      </div>
+    </section>
+
+    <!-- On-Screen Keyboard (Finger Guide during typing / Heatmap on results) -->
+    <section class="keyboard-section focus-dim" id="keyboardSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12px; color:var(--text-muted);">
+        <span id="kbModeLabel" data-i18n="keyboardLegendTitle">Keyboard Guide</span>
+        <div style="display:flex; gap:12px;">
+          <span style="color:var(--good);">● <span data-i18n="legendFast">Fast</span></span>
+          <span style="color:var(--accent-2);">● <span data-i18n="legendMedium">Steady</span></span>
+          <span style="color:var(--bad);">● <span data-i18n="legendSlow">Weak / Slow</span></span>
+        </div>
+      </div>
+      <div id="keyboardContainer"></div>
+    </section>
+
+    <footer class="footer-note focus-dim">
+      KeyFlow • 100% Static &amp; Offline-First • Zero Ads • Zero Tracking • All Progress Stored Locally
+    </footer>
+  </div>
+
+  <!-- Growth & Analytics Modal -->
+  <div class="modal-backdrop hidden" id="modalGrowth">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📊 <span data-i18n="growthTitle">Your Typing Growth &amp; Mastery</span></h2>
+        <button class="close-btn" data-close="modalGrowth">×</button>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box primary">
+          <div class="val" id="gBestWpm">0</div>
+          <div class="lbl" data-i18n="bestWpmLabel">All-Time Best WPM</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="gAvgWpm">0</div>
+          <div class="lbl" data-i18n="avgWpmLabel">Recent Avg WPM</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="gTotalWords">0</div>
+          <div class="lbl" data-i18n="totalWordsLabel">Total Words Typed</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="gStreak">0</div>
+          <div class="lbl" data-i18n="streakLabel">Day Streak</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title" data-i18n="trendTitle">WPM Growth Trend (Last 30 Runs)</div>
+        <div class="chart-box" id="growthTrendBox"></div>
+      </div>
+
+      <div>
+        <div class="section-title" data-i18n="heatmapTitle">Per-Key Speed &amp; Accuracy Heatmap (All-Time)</div>
+        <div class="chart-box" id="growthHeatmapBox"></div>
+      </div>
+
+      <div>
+        <div class="section-title" data-i18n="activityTitle">30-Day Practice Streak</div>
+        <div class="chart-box" id="growthStreakBox"></div>
+      </div>
+
+      <div>
+        <div class="section-title" data-i18n="backupTitle">Offline Portable Profile (USB / Device Transfer)</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+          <button class="btn-secondary" id="btnExportJson" data-i18n="exportBtn">Export JSON Backup</button>
+          <button class="btn-secondary" id="btnImportJson" data-i18n="importBtn">Import JSON Backup</button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+          <button class="btn-secondary" id="btnResetData" style="color:var(--bad);" data-i18n="resetBtn">Reset All Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Quests Modal -->
+  <div class="modal-backdrop hidden" id="modalQuests">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🎯 <span data-i18n="questsTitle">Daily Micro-Quests</span></h2>
+        <button class="close-btn" data-close="modalQuests">×</button>
+      </div>
+      <p style="font-size:13.5px; color:var(--text-muted);" data-i18n="questsSubtitle">
+        Complete small daily goals to build unstoppable muscle memory.
+      </p>
+      <div class="quest-list" id="questList"></div>
+    </div>
+  </div>
+
+  <!-- Settings & Themes Modal -->
+  <div class="modal-backdrop hidden" id="modalSettings">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🎨 <span data-i18n="settingsBtn">Settings</span></h2>
+        <button class="close-btn" data-close="modalSettings">×</button>
+      </div>
+
+      <div>
+        <div class="section-title">Theme</div>
+        <div class="theme-grid" id="themeGrid">
+          <button class="theme-btn" data-theme-val="obsidian"><span class="swatch" style="background:#f59e0b;"></span>Midnight Obsidian</button>
+          <button class="theme-btn" data-theme-val="ivory"><span class="swatch" style="background:#d97706;"></span>Paper Ivory</button>
+          <button class="theme-btn" data-theme-val="matcha"><span class="swatch" style="background:#6ee7b7;"></span>Matcha Zen</button>
+          <button class="theme-btn" data-theme-val="cyber"><span class="swatch" style="background:#f43f5e;"></span>Cyber Neon</button>
+          <button class="theme-btn" data-theme-val="solarized"><span class="swatch" style="background:#2aa198;"></span>Solarized Dusk</button>
+          <button class="theme-btn" data-theme-val="contrast"><span class="swatch" style="background:#facc15;"></span>High Contrast</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Caret Style</div>
+        <div style="display:flex; gap:8px;" id="caretOptions">
+          <button class="chip" data-caret="line">Line |</button>
+          <button class="chip" data-caret="block">Block █</button>
+          <button class="chip" data-caret="underline">Underline _</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Text Size</div>
+        <div style="display:flex; gap:8px;" id="fontOptions">
+          <button class="chip" data-font="sm">Small</button>
+          <button class="chip" data-font="md">Medium</button>
+          <button class="chip" data-font="lg">Large</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Text Modal -->
+  <div class="modal-backdrop hidden" id="modalCustom">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📝 <span data-i18n="customTitle">Custom Practice Text</span></h2>
+        <button class="close-btn" data-close="modalCustom">×</button>
+      </div>
+      <textarea id="customTextarea" class="custom-textarea" data-i18n-placeholder="customPlaceholder" placeholder="Paste any article, notes, speech, or code here to practice..."></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <button class="btn-secondary" id="btnLoadTxt" data-i18n="customLoadFile">Load Local .txt File</button>
+          <input type="file" id="txtFileInput" accept=".txt,.md,.js,.py,.csv" style="display:none;" />
+        </div>
+        <button class="btn-primary" id="btnStartCustom" data-i18n="customStartBtn">Start Practicing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic defer scripts (100% file:// compatible, zero CORS issues!) -->
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
