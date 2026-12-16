@@ -3,7 +3,7 @@
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Play_Now-f59e0b?style=for-the-badge)](https://peterkuo.github.io/typingTestEng/)
 [![100% Offline](https://img.shields.io/badge/100%25_Offline-Zero_Dependencies-34d399?style=for-the-badge)](#quick-start-online-or-100-offline)
 [![10 Languages](https://img.shields.io/badge/UI_Languages-10_Global-38bdf8?style=for-the-badge)](#10-global-ui-languages)
-[![Zero Ads](https://img.shields.io/badge/Ads_%26_Tracking-Zero-a78bfa?style=for-the-badge)](#why-keyflow)
+[![Zero Ads](https://img.shields.io/badge/Ads-Zero-a78bfa?style=for-the-badge)](#why-keyflow)
 
 > **Master English typing speed, rhythm, and real-world fluency — online or 100% offline.**  
 > Built to be the world's most enjoyable, growth-driven typing speed test for students, developers, BPO professionals, and competitive exam candidates (SSC CGL / CHSL / CPCT).
