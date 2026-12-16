@@ -3,34 +3,51 @@
   'use strict';
   global.KeyFlow = global.KeyFlow || {};
 
-  function randInt(max) {
-    return Math.floor(Math.random() * max);
+  function createRng(seed) {
+    if (typeof seed !== 'number' || !isFinite(seed)) return Math.random;
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function randomSeed() {
+    return 100000 + Math.floor(Math.random() * 899999);
+  }
+
+  function randInt(max, rng) {
+    return Math.floor((rng ? rng() : Math.random()) * max);
   }
 
   function generateFlowText(wordCount, opts) {
     const o = opts || {};
+    const rng = createRng(o.seed);
     const words = global.KeyFlow.data.getWordPool(o.tier || 'standard');
     const out = [];
     const punct = [',', '.', '.', '!', '?', ';', ':'];
     let capNext = !!o.punctuation;
 
     for (let i = 0; i < wordCount; i++) {
-      if (o.numbers && i > 0 && Math.random() < 0.12) {
-        const num = Math.random() < 0.5 ? String(10 + randInt(989)) : String(1980 + randInt(48));
+      if (o.numbers && i > 0 && rng() < 0.12) {
+        const num = rng() < 0.5 ? String(10 + randInt(989, rng)) : String(1980 + randInt(48, rng));
         out.push(num);
         continue;
       }
-      let w = words[randInt(words.length)];
+      let w = words[randInt(words.length, rng)];
       if (out.length > 0 && w === out[out.length - 1]) {
-        w = words[randInt(words.length)];
+        w = words[randInt(words.length, rng)];
       }
       if (o.punctuation) {
         if (capNext) {
           w = w.charAt(0).toUpperCase() + w.slice(1);
           capNext = false;
         }
-        if (i < wordCount - 1 && Math.random() < 0.18) {
-          const p = punct[randInt(punct.length)];
+        if (i < wordCount - 1 && rng() < 0.18) {
+          const p = punct[randInt(punct.length, rng)];
           w += p;
           if (p === '.' || p === '!' || p === '?') capNext = true;
         } else if (i === wordCount - 1) {
@@ -353,6 +370,8 @@
   }
 
   global.KeyFlow.engine = {
+    createRng,
+    randomSeed,
     generateFlowText,
     generateSmartCoachText,
     buildShuffledGovtExam,

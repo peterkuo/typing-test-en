@@ -29,6 +29,9 @@
     lastGhostIdx: -1,
     tabPressedAt: 0,
     lastRunMetrics: null,
+    currentSeed: null,
+    challengeActive: false,
+    challengeTargetWpm: 0,
     currentStory: null,
     currentPassageTitle: '',
     currentPassageTag: '',
@@ -36,9 +39,30 @@
     smartColdStart: false
   };
 
+  function parseChallengeFromURL() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const seed = parseInt(params.get('seed'), 10);
+      if (!isNaN(seed) && seed > 0) {
+        state.mode = 'flow';
+        state.flowSub = 'time';
+        const t = parseInt(params.get('t'), 10);
+        if ([15, 30, 60, 120].includes(t)) state.flowTime = t;
+        const tier = params.get('tier');
+        if (['core', 'standard', 'extended', 'master'].includes(tier)) state.wordTier = tier;
+        state.punctuation = params.get('punct') === '1';
+        state.numbers = params.get('num') === '1';
+        state.currentSeed = seed;
+        state.challengeActive = true;
+        state.challengeTargetWpm = Math.max(15, parseInt(params.get('target'), 10) || 50);
+      }
+    } catch (_) {}
+  }
+
   function init() {
     const profile = KF.storage.getProfile();
     applySettings(profile.settings);
+    parseChallengeFromURL();
     bindEvents();
     updateTopBarStats();
     renderSubControls();
@@ -144,7 +168,22 @@
     const bar = $('contextBar');
     const t = (k) => KF.i18n.t(k);
 
-    if (state.mode === 'smart') {
+    if (state.challengeActive && state.mode === 'flow') {
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <span>⚔️ <strong>Friend Challenge (Seed #${state.currentSeed})</strong> — Beat your friend's <strong>${state.challengeTargetWpm} WPM</strong> Ghost on the exact same words!</span>
+        <button class="chip" id="btnExitChallenge">Exit Challenge</button>
+      `;
+      const exitBtn = $('btnExitChallenge');
+      if (exitBtn) {
+        exitBtn.addEventListener('click', () => {
+          state.challengeActive = false;
+          state.challengeTargetWpm = 0;
+          state.currentSeed = null;
+          startNewRun(true);
+        });
+      }
+    } else if (state.mode === 'smart') {
       bar.classList.remove('hidden');
       if (state.smartColdStart) {
         bar.innerHTML = `<span>🧠 ${t('smartColdStart')}</span>`;
@@ -175,14 +214,33 @@
 
     if (state.mode === 'flow') {
       const count = state.flowSub === 'time' ? Math.max(90, state.flowTime * 3) : state.flowWords;
+      if (!state.challengeActive) {
+        state.currentSeed = KF.engine.randomSeed();
+      }
       return KF.engine.generateFlowText(count, {
         tier: state.wordTier,
         punctuation: state.punctuation,
-        numbers: state.numbers
+        numbers: state.numbers,
+        seed: state.currentSeed
       });
     }
 
-    if (state.mode === 'smart') {
+    if (state.challengeActive && state.mode === 'flow') {
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <span>⚔️ <strong>Friend Challenge (Seed #${state.currentSeed})</strong> — Beat your friend's <strong>${state.challengeTargetWpm} WPM</strong> Ghost on the exact same words!</span>
+        <button class="chip" id="btnExitChallenge">Exit Challenge</button>
+      `;
+      const exitBtn = $('btnExitChallenge');
+      if (exitBtn) {
+        exitBtn.addEventListener('click', () => {
+          state.challengeActive = false;
+          state.challengeTargetWpm = 0;
+          state.currentSeed = null;
+          startNewRun(true);
+        });
+      }
+    } else if (state.mode === 'smart') {
       const res = KF.engine.generateSmartCoachText(state.smartWords);
       state.smartTargets = res.targets;
       state.smartColdStart = res.coldStart;
@@ -365,7 +423,9 @@
 
     // Progress track & Ghost update
     const profile = KF.storage.getProfile();
-    const ghostWpm = KF.engine.getGhostTargetWpm(profile.settings.ghost, profile);
+    const ghostWpm = (state.challengeActive && state.mode === 'flow')
+      ? state.challengeTargetWpm
+      : KF.engine.getGhostTargetWpm(profile.settings.ghost, profile);
 
     let pct = 0;
     let gPct = 0;
@@ -444,7 +504,9 @@
 
     const mistakes = KF.engine.analyzeMistakes(s);
     const profile = KF.storage.getProfile();
-    const ghostWpm = KF.engine.getGhostTargetWpm(profile.settings.ghost, profile);
+    const ghostWpm = (state.challengeActive && state.mode === 'flow')
+      ? state.challengeTargetWpm
+      : KF.engine.getGhostTargetWpm(profile.settings.ghost, profile);
     const beatGhost = ghostWpm > 0 && m.wpm > ghostWpm && m.acc >= 90;
     const sscPassed = state.mode === 'exam' && state.examSub === 'govt' && m.wpm >= 35 && mistakes.officialErrorPct <= 5;
     state.lastRunMetrics = m;
@@ -494,10 +556,17 @@
     const ghostBadge = $('resGhostBadge');
     if (info.beatGhost) {
       ghostBadge.classList.remove('hidden');
-      ghostBadge.textContent = `👻 BEAT ${info.ghostWpm} WPM GHOST!`;
+      ghostBadge.textContent = state.challengeActive
+        ? `⚔️ CHALLENGE WON! (Beat ${info.ghostWpm} WPM)`
+        : `👻 BEAT ${info.ghostWpm} WPM GHOST!`;
+    } else if (state.challengeActive) {
+      ghostBadge.classList.remove('hidden');
+      ghostBadge.textContent = `⚔️ Target: ${info.ghostWpm} WPM — Retry!`;
     } else {
       ghostBadge.classList.add('hidden');
     }
+
+    $('btnChallengeFriend').classList.toggle('hidden', state.mode !== 'flow');
 
     const unlockBanner = $('resUnlockBanner');
     if (info.newlyUnlocked && info.newlyUnlocked.length > 0) {
@@ -801,6 +870,21 @@
       document.querySelectorAll('.mode-tab').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mode') === 'smart'));
       renderSubControls();
       startNewRun(true);
+    });
+
+    $('btnChallengeFriend').addEventListener('click', () => {
+      const m = state.lastRunMetrics;
+      if (!m || !state.currentSeed) return;
+      const base = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? `${location.origin}${location.pathname}`
+        : 'https://peterkuo.github.io/typingTestEng/';
+      const url = `${base}?seed=${state.currentSeed}&t=${state.flowTime}&tier=${state.wordTier}&punct=${state.punctuation ? 1 : 0}&num=${state.numbers ? 1 : 0}&target=${Math.max(15, m.wpm)}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => {
+          $('btnChallengeFriend').textContent = '⚔️ Challenge Link Copied!';
+          setTimeout(() => { $('btnChallengeFriend').textContent = '⚔️ Challenge Friend'; }, 1800);
+        }).catch(() => {});
+      }
     });
 
     $('btnDownloadCard').addEventListener('click', () => {
