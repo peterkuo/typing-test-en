@@ -17,7 +17,7 @@
 | **Web Audio Synth** | Real-time synthesized Thocky / Creamy / Clicky / Typewriter sounds & milestone chime (0 audio files) | `js/audio.js` |
 | **Visual Analytics & Persistence** | SVG WPM/Error sparkline, 30-run trend chart, 30-day streak calendar, QWERTY finger guide & heatmap, daily quests, rank ladder, JSON backup/restore | `js/charts.js`, `js/storage.js` |
 | **Global i18n (10 Languages)** | EN, 繁體中文, 简体中文, हिन्दी, ES, PT, ID, JA, KO, FR + browser auto-detect | `js/i18n.js` |
-| **SEO & Analytics** | Canonical, OG/Twitter cards, `og-image.svg`, `favicon.svg`, JSON-LD (`WebApplication` + `FAQPage`), `robots.txt`, `sitemap.xml`, HTTPS-only cookieless GoatCounter | `index.html`, `robots.txt`, `sitemap.xml` |
+| **SEO & Analytics** | Canonical, OG/Twitter cards, `og-image.svg`, `favicon.svg`, JSON-LD (`WebApplication` + `FAQPage`), `robots.txt`, `sitemap.xml`, HTTPS-only cookieless GoatCounter (`taione.goatcounter.com`) | `index.html`, `robots.txt`, `sitemap.xml` |
 
 ---
 

@@ -1,5 +1,5 @@
 /* KeyFlow Offline-First PWA Service Worker */
-const CACHE_NAME = 'keyflow-cache-v2.1';
+const CACHE_NAME = 'keyflow-cache-v2.2';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
