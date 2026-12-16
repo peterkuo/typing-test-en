@@ -28,6 +28,7 @@
     sampleTick: 0,
     lastGhostIdx: -1,
     tabPressedAt: 0,
+    lastRunMetrics: null,
     currentStory: null,
     currentPassageTitle: '',
     currentPassageTag: '',
@@ -441,8 +442,15 @@
     KF.engine.sampleTimeline(s, s.endTime || performance.now());
     const m = KF.engine.calcMetrics(s, s.endTime || performance.now());
 
+    const mistakes = KF.engine.analyzeMistakes(s);
+    const profile = KF.storage.getProfile();
+    const ghostWpm = KF.engine.getGhostTargetWpm(profile.settings.ghost, profile);
+    const beatGhost = ghostWpm > 0 && m.wpm > ghostWpm && m.acc >= 90;
+    const sscPassed = state.mode === 'exam' && state.examSub === 'govt' && m.wpm >= 35 && mistakes.officialErrorPct <= 5;
+    state.lastRunMetrics = m;
+
     // Save to offline profile
-    const { isNewPB } = KF.storage.recordRun({
+    const { isNewPB, newlyUnlocked } = KF.storage.recordRun({
       mode: state.mode,
       wpm: m.wpm,
       rawWpm: m.rawWpm,
@@ -455,18 +463,22 @@
       maxCombo: m.maxCombo,
       keyStats: s.keyStats,
       bigramStats: s.bigramStats,
-      storyId: s.config.storyId
+      storyId: s.config.storyId,
+      beatGhost,
+      sscPassed,
+      isCode: state.mode === 'exam' && state.examSub === 'code'
     });
 
-    if (isNewPB || m.acc >= 97) {
+    if (isNewPB || beatGhost || m.acc >= 97 || (newlyUnlocked && newlyUnlocked.length > 0)) {
       KF.audio.playMilestone();
     }
 
     updateTopBarStats();
-    renderResults(m, isNewPB);
+    renderResults(m, isNewPB, { beatGhost, ghostWpm, newlyUnlocked, mistakes });
   }
 
-  function renderResults(m, isNewPB) {
+  function renderResults(m, isNewPB, extra) {
+    const info = extra || {};
     $('arenaCard').classList.add('hidden');
     $('resultsPanel').classList.remove('hidden');
 
@@ -479,7 +491,23 @@
 
     $('resPbBadge').classList.toggle('hidden', !isNewPB);
 
-    const mistakes = KF.engine.analyzeMistakes(state.session);
+    const ghostBadge = $('resGhostBadge');
+    if (info.beatGhost) {
+      ghostBadge.classList.remove('hidden');
+      ghostBadge.textContent = `👻 BEAT ${info.ghostWpm} WPM GHOST!`;
+    } else {
+      ghostBadge.classList.add('hidden');
+    }
+
+    const unlockBanner = $('resUnlockBanner');
+    if (info.newlyUnlocked && info.newlyUnlocked.length > 0) {
+      unlockBanner.classList.remove('hidden');
+      unlockBanner.innerHTML = '🏆 Achievement Unlocked: ' + info.newlyUnlocked.map((a) => `<span>${a.icon} <strong>${a.title}</strong></span>`).join(' · ');
+    } else {
+      unlockBanner.classList.add('hidden');
+    }
+
+    const mistakes = info.mistakes || KF.engine.analyzeMistakes(state.session);
     const examBadge = $('resExamBadge');
     const examBar = $('examBreakdownBar');
     if (state.mode === 'exam' && state.examSub === 'govt') {
@@ -647,6 +675,16 @@
     KF.charts.renderKeyboard($('growthHeatmapBox'), 'heatmap', profile.keyStats, '');
     KF.charts.renderStreakCalendar($('growthStreakBox'), profile.dailyActivity);
 
+    const achs = KF.storage.getAchievements();
+    const unlockedCount = achs.filter((a) => a.unlocked).length;
+    $('gAchCount').textContent = `${unlockedCount}/${achs.length}`;
+    $('growthAchievementsBox').innerHTML = achs.map((a) => `
+      <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
+        <div class="ach-title">${a.icon} ${a.title}</div>
+        <div class="ach-desc">${a.desc}</div>
+      </div>
+    `).join('');
+
     $('modalGrowth').classList.remove('hidden');
   }
 
@@ -763,6 +801,23 @@
       document.querySelectorAll('.mode-tab').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mode') === 'smart'));
       renderSubControls();
       startNewRun(true);
+    });
+
+    $('btnDownloadCard').addEventListener('click', () => {
+      const m = state.lastRunMetrics;
+      if (!m) return;
+      const profile = KF.storage.getProfile();
+      const rank = KF.data.getRank(profile.stats.bestWpm);
+      KF.charts.downloadResultCardPNG({
+        wpm: m.wpm,
+        rawWpm: m.rawWpm,
+        acc: m.acc,
+        consistency: m.consistency,
+        kdph: m.kdph,
+        mode: state.mode,
+        rankBadge: rank.badge,
+        rankName: rank.name
+      });
     });
 
     $('btnCopyRes').addEventListener('click', () => {

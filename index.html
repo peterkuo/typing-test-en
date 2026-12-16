@@ -235,10 +235,16 @@
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <h2 style="font-size:20px; font-weight:800;" id="resHeadline">Run Complete</h2>
           <span class="badge-banner badge-pb hidden" id="resPbBadge" data-i18n="newPB">NEW PERSONAL BEST!</span>
+          <span class="badge-banner badge-ghost hidden" id="resGhostBadge">👻 BEAT GHOST!</span>
           <span class="badge-banner hidden" id="resExamBadge"></span>
         </div>
-        <button class="chip" id="btnCopyRes" data-i18n="copyResult">Copy Summary</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="chip" id="btnDownloadCard">📸 PNG Card</button>
+          <button class="chip" id="btnCopyRes" data-i18n="copyResult">Copy Summary</button>
+        </div>
       </div>
+
+      <div class="unlock-banner hidden" id="resUnlockBanner"></div>
 
       <div class="metrics-grid">
         <div class="metric-box primary">
@@ -383,6 +389,11 @@
       <div>
         <div class="section-title" data-i18n="activityTitle">30-Day Practice Streak</div>
         <div class="chart-box" id="growthStreakBox"></div>
+      </div>
+
+      <div>
+        <div class="section-title">🏆 Achievements (<span id="gAchCount">0/12</span>)</div>
+        <div class="ach-grid" id="growthAchievementsBox"></div>
       </div>
 
       <div>

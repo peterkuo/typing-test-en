@@ -31,8 +31,13 @@
         totalWords: 0,
         totalChars: 0,
         totalTimeSec: 0,
-        bestCombo: 0
+        bestCombo: 0,
+        ghostWins: 0,
+        smartDrills: 0,
+        codeRuns: 0,
+        sscPassed: false
       },
+      achievements: [],
       // { 'a': { hits, errors, totalMs } }
       keyStats: {},
       // { 'th': { hits, errors, totalMs } }
@@ -110,6 +115,10 @@
     if (run.maxCombo > profile.stats.bestCombo) {
       profile.stats.bestCombo = run.maxCombo;
     }
+    if (run.beatGhost) profile.stats.ghostWins = (profile.stats.ghostWins || 0) + 1;
+    if (run.mode === 'smart') profile.stats.smartDrills = (profile.stats.smartDrills || 0) + 1;
+    if (run.isCode) profile.stats.codeRuns = (profile.stats.codeRuns || 0) + 1;
+    if (run.sscPassed) profile.stats.sscPassed = true;
 
     // Merge per-key stats
     Object.keys(run.keyStats || {}).forEach((k) => {
@@ -161,8 +170,45 @@
       }
     }
 
+    // Evaluate 12 offline achievements
+    if (!Array.isArray(profile.achievements)) profile.achievements = [];
+    const streakNow = getStreakDays();
+    const newlyUnlocked = [];
+    ACHIEVEMENTS.forEach((a) => {
+      if (!profile.achievements.includes(a.id) && a.check(profile, run, streakNow)) {
+        profile.achievements.push(a.id);
+        newlyUnlocked.push(a);
+      }
+    });
+
     saveProfile();
-    return { isNewPB };
+    return { isNewPB, newlyUnlocked };
+  }
+
+  const ACHIEVEMENTS = [
+    { id: 'first-run', icon: '🌱', title: 'First Keystrokes', desc: 'Complete your first run', check: (p) => p.stats.totalRuns >= 1 },
+    { id: 'perfect-acc', icon: '🎯', title: 'Perfectionist', desc: 'Finish a run with 100% accuracy', check: (p, r) => r && r.acc === 100 && r.words >= 8 },
+    { id: 'flow-50', icon: '⚡', title: 'Flow Master', desc: 'Reach a 50+ keystroke combo', check: (p) => p.stats.bestCombo >= 50 },
+    { id: 'speed-60', icon: '🔥', title: 'Swift Fingers', desc: 'Hit 60+ WPM (≥90% acc)', check: (p, r) => p.stats.bestWpm >= 60 || (r && r.wpm >= 60 && r.acc >= 90) },
+    { id: 'speed-80', icon: '💎', title: 'Speedster', desc: 'Hit 80+ WPM (≥90% acc)', check: (p, r) => p.stats.bestWpm >= 80 || (r && r.wpm >= 80 && r.acc >= 90) },
+    { id: 'speed-100', icon: '👑', title: 'Centurion', desc: 'Break 100+ WPM (≥90% acc)', check: (p, r) => p.stats.bestWpm >= 100 || (r && r.wpm >= 100 && r.acc >= 90) },
+    { id: 'ghost-slayer', icon: '👻', title: 'Ghost Slayer', desc: 'Beat a Ghost Pacer with ≥90% acc', check: (p) => (p.stats.ghostWins || 0) >= 1 },
+    { id: 'ssc-ready', icon: '🏛️', title: 'Exam Ready', desc: 'Pass an SSC/CPCT Govt Exam run', check: (p) => !!p.stats.sscPassed },
+    { id: 'story-5', icon: '📖', title: 'Story Scholar', desc: 'Complete 5 Story & Knowledge passages', check: (p) => (p.completedStories || []).length >= 5 },
+    { id: 'smart-3', icon: '🧠', title: 'Weakness Crusher', desc: 'Finish 3 Smart Coach drills', check: (p) => (p.stats.smartDrills || 0) >= 3 },
+    { id: 'code-ninja', icon: '💻', title: 'Code Ninja', desc: 'Complete 3 Code (Dev) snippets', check: (p) => (p.stats.codeRuns || 0) >= 3 },
+    { id: 'streak-7', icon: '🗓️', title: '7-Day Unstoppable', desc: 'Maintain a 7-day typing streak', check: (p, r, s) => s >= 7 }
+  ];
+
+  function getAchievements() {
+    const unlocked = profile.achievements || [];
+    return ACHIEVEMENTS.map((a) => ({
+      id: a.id,
+      icon: a.icon,
+      title: a.title,
+      desc: a.desc,
+      unlocked: unlocked.includes(a.id)
+    }));
   }
 
   function getStreakDays() {
@@ -307,6 +353,7 @@
     getRecentAvgWpm,
     getWeaknesses,
     getQuestsList,
+    getAchievements,
     exportJSON,
     importJSON,
     resetAll,

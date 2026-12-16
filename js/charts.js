@@ -171,10 +171,90 @@
     container.innerHTML = `<div class="kb-wrap kb-mode-${mode}">${html}</div>`;
   }
 
+  // Pure Canvas 1200x630 Shareable PNG Result Card (Zero Dependencies!)
+  function downloadResultCardPNG(info) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Background gradient
+    const bg = ctx.createLinearGradient(0, 0, 1200, 630);
+    bg.addColorStop(0, '#0c0f17');
+    bg.addColorStop(1, '#192030');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1200, 630);
+
+    // Subtle border frame
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(24, 24, 1152, 582);
+
+    // Brand badge
+    const logoGrad = ctx.createLinearGradient(64, 56, 134, 126);
+    logoGrad.addColorStop(0, '#f59e0b');
+    logoGrad.addColorStop(1, '#38bdf8');
+    ctx.fillStyle = logoGrad;
+    ctx.fillRect(64, 56, 70, 70);
+    ctx.fillStyle = '#0c0f17';
+    ctx.font = '900 32px Consolas, monospace';
+    ctx.fillText('KF', 79, 102);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '800 38px -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('KeyFlow', 152, 98);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 20px -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(`${String(info.mode || 'FLOW').toUpperCase()} MODE  •  ${info.rankBadge || ''} ${info.rankName || ''}`, 152, 126);
+
+    // Hero WPM
+    ctx.fillStyle = '#f59e0b';
+    ctx.font = '900 148px Consolas, monospace';
+    ctx.fillText(String(info.wpm), 64, 315);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 26px -apple-system, Segoe UI, sans-serif';
+    ctx.fillText('NET WPM', 70, 355);
+
+    // Secondary stat boxes
+    const stats = [
+      { lbl: 'ACCURACY', val: `${info.acc}%`, color: '#34d399' },
+      { lbl: 'RAW WPM', val: String(info.rawWpm), color: '#e2e8f0' },
+      { lbl: 'CONSISTENCY', val: `${info.consistency}%`, color: '#38bdf8' },
+      { lbl: 'KDPH', val: String(info.kdph), color: '#a78bfa' }
+    ];
+    stats.forEach((st, i) => {
+      const bx = 64 + i * 274;
+      const by = 400;
+      ctx.fillStyle = 'rgba(20, 25, 38, 0.9)';
+      ctx.fillRect(bx, by, 252, 118);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by, 252, 118);
+      ctx.fillStyle = st.color;
+      ctx.font = '800 44px Consolas, monospace';
+      ctx.fillText(st.val, bx + 20, by + 64);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 16px -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(st.lbl, bx + 20, by + 96);
+    });
+
+    // Footer URL
+    ctx.fillStyle = '#64748b';
+    ctx.font = '600 20px Consolas, monospace';
+    ctx.fillText('https://peterkuo.github.io/typingTestEng/   •   100% Free & Offline-First', 64, 574);
+
+    const a = document.createElement('a');
+    a.download = `keyflow-${info.wpm}wpm-${info.acc}acc.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
   global.KeyFlow.charts = {
     renderRunChart,
     renderTrendChart,
     renderStreakCalendar,
-    renderKeyboard
+    renderKeyboard,
+    downloadResultCardPNG
   };
 })(window);
