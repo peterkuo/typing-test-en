@@ -14,6 +14,7 @@
     wordTier: 'standard', // 'core' (250) | 'standard' (1.5k) | 'extended' (5k) | 'master' (9.3k)
     punctuation: false,
     numbers: false,
+    blindMode: false,
     smartWords: 30,
     storyIndex: 0,
     examSub: 'govt', // 'govt' | 'code' | 'biz'
@@ -103,11 +104,12 @@
         </select>
         <button class="chip ${state.punctuation ? 'active' : ''}" data-act="togglePunct">${t('punctuation')}</button>
         <button class="chip ${state.numbers ? 'active' : ''}" data-act="toggleNum">${t('numbers')}</button>
+        <button class="chip ${state.blindMode ? 'active' : ''}" data-act="toggleBlind" title="Hide errors while typing; reveal on results">Blind Zen</button>
       `;
     } else if (state.mode === 'smart') {
       wrap.innerHTML = [20, 30, 50].map((v) =>
         `<button class="chip ${state.smartWords === v ? 'active' : ''}" data-act="smartWords" data-val="${v}">${v} ${t('wordsLabel')}</button>`
-      ).join('');
+      ).join('') + `<span class="divider-v"></span><button class="chip ${state.blindMode ? 'active' : ''}" data-act="toggleBlind">Blind Zen</button>`;
     } else if (state.mode === 'story') {
       const stories = KF.data.STORIES;
       const doneIds = KF.storage.getProfile().completedStories || [];
@@ -254,6 +256,8 @@
     state.lastGhostIdx = -1;
     state.sampleTick = 0;
 
+    const stream = $('typingStream');
+    stream.classList.toggle('blind-mode', !!state.blindMode && (state.mode === 'flow' || state.mode === 'smart'));
     renderContextBar();
     renderPassageHeader();
     renderStreamDOM();
@@ -475,14 +479,36 @@
 
     $('resPbBadge').classList.toggle('hidden', !isNewPB);
 
+    const mistakes = KF.engine.analyzeMistakes(state.session);
     const examBadge = $('resExamBadge');
+    const examBar = $('examBreakdownBar');
     if (state.mode === 'exam' && state.examSub === 'govt') {
-      const passed = m.wpm >= 35 && m.acc >= 95;
+      const passed = m.wpm >= 35 && mistakes.officialErrorPct <= 5;
       examBadge.classList.remove('hidden', 'badge-pass', 'badge-fail');
       examBadge.classList.add(passed ? 'badge-pass' : 'badge-fail');
       examBadge.textContent = passed ? `✓ ${KF.i18n.t('examPass')}` : `✕ ${KF.i18n.t('examFail')}`;
+      examBar.classList.remove('hidden');
+      examBar.innerHTML = `
+        <span><strong>SSC / CPCT Official Breakdown:</strong></span>
+        <span>Full Mistakes: <strong style="color:var(--bad);">${mistakes.fullMistakes}</strong></span>
+        <span>Half Mistakes: <strong style="color:var(--accent);">${mistakes.halfMistakes}</strong></span>
+        <span>Official Error %: <strong style="color:${mistakes.officialErrorPct <= 5 ? 'var(--good)' : 'var(--bad)'};">${mistakes.officialErrorPct}%</strong> (Limit ≤5%)</span>
+      `;
     } else {
       examBadge.classList.add('hidden');
+      examBar.classList.add('hidden');
+    }
+
+    // Post-Run Word Diff Review
+    const diffCard = $('wordDiffCard');
+    if (mistakes.diffItems.length > 0) {
+      diffCard.classList.remove('hidden');
+      const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      $('wordDiffStrip').innerHTML = mistakes.diffItems.map((d) =>
+        `<span class="diff-pill ${d.kind}" title="${d.kind === 'half' ? 'Half Mistake (case/punct)' : 'Full Mistake'}"><span class="exp">${esc(d.expected)}</span><span>→</span><span class="typ">${esc(d.typed)}</span></span>`
+      ).join('');
+    } else {
+      diffCard.classList.add('hidden');
     }
 
     // Speed & Error Sparkline
@@ -680,6 +706,7 @@
       else if (act === 'flowWords') state.flowWords = parseInt(val, 10);
       else if (act === 'togglePunct') state.punctuation = !state.punctuation;
       else if (act === 'toggleNum') state.numbers = !state.numbers;
+      else if (act === 'toggleBlind') state.blindMode = !state.blindMode;
       else if (act === 'smartWords') state.smartWords = parseInt(val, 10);
       else if (act === 'nextStory') {
         const stories = KF.data.STORIES;
@@ -754,7 +781,9 @@
       KF.i18n.setLang(e.target.value);
       KF.i18n.applyToDOM();
       renderSubControls();
-      renderContextBar();
+      const stream = $('typingStream');
+    stream.classList.toggle('blind-mode', !!state.blindMode && (state.mode === 'flow' || state.mode === 'smart'));
+    renderContextBar();
     });
 
     $('soundSelect').addEventListener('change', (e) => {

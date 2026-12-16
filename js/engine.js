@@ -119,6 +119,7 @@
       chars,
       // State of each char: 0 = untyped, 1 = correct, 2 = wrong
       states: new Uint8Array(chars.length),
+      typedChars: new Array(chars.length).fill(''),
       cursor: 0,
       started: false,
       finished: false,
@@ -207,6 +208,7 @@
       if (session.cursor > 0) {
         session.cursor -= 1;
         session.states[session.cursor] = 0;
+        session.typedChars[session.cursor] = '';
         session.lastExpectedChar = session.cursor > 0 ? session.chars[session.cursor - 1].toLowerCase() : null;
         return { type: 'backspace', cursor: session.cursor };
       }
@@ -246,6 +248,7 @@
     }
     session.lastExpectedChar = normChar;
 
+    session.typedChars[session.cursor] = key;
     if (isCorrect) {
       session.states[session.cursor] = 1;
       session.correctKeystrokes += 1;
@@ -308,6 +311,47 @@
     return Math.min(session.chars.length - 1, charsExpected);
   }
 
+  function analyzeMistakes(session) {
+    const expSlice = session.chars.slice(0, session.cursor).join('');
+    const typSlice = session.typedChars.slice(0, session.cursor).join('');
+    const expWords = expSlice.trim().split(/\s+/).filter(Boolean);
+    const typWords = typSlice.trim().split(/\s+/).filter(Boolean);
+
+    let fullMistakes = 0;
+    let halfMistakes = 0;
+    const diffItems = [];
+    const totalWordsTyped = Math.max(1, expWords.length);
+
+    for (let i = 0; i < expWords.length; i++) {
+      const e = expWords[i] || '';
+      const t = typWords[i] || '';
+      if (e === t) continue;
+
+      const eLow = e.toLowerCase();
+      const tLow = t.toLowerCase();
+      const eAlpha = eLow.replace(/[^a-z0-9]/g, '');
+      const tAlpha = tLow.replace(/[^a-z0-9]/g, '');
+
+      // Half mistake: case-only or punctuation-only difference (standard SSC/CPCT rule)
+      if (eLow === tLow || (eAlpha.length > 0 && eAlpha === tAlpha)) {
+        halfMistakes += 1;
+        diffItems.push({ expected: e, typed: t || '∅', kind: 'half' });
+      } else {
+        fullMistakes += 1;
+        diffItems.push({ expected: e, typed: t || '∅', kind: 'full' });
+      }
+    }
+
+    const officialErrorPct = +(((fullMistakes + halfMistakes * 0.5) / totalWordsTyped) * 100).toFixed(2);
+    return {
+      fullMistakes,
+      halfMistakes,
+      totalWordsTyped,
+      officialErrorPct,
+      diffItems: diffItems.slice(0, 18)
+    };
+  }
+
   global.KeyFlow.engine = {
     generateFlowText,
     generateSmartCoachText,
@@ -315,6 +359,7 @@
     createSession,
     handleKeyInput,
     calcMetrics,
+    analyzeMistakes,
     sampleTimeline,
     getGhostTargetWpm,
     getGhostIndex
