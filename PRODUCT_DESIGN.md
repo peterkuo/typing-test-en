@@ -60,12 +60,25 @@
 | **應試規格（KDPH/禁退格/長文）** | **完整支援** | 缺乏 KDPH 與及格報告 | 無 | 無 | 無 | 支援（但體驗差） |
 | **離線幽靈競速（Ghost）** | **內建 PB & AI 領跑** | 僅基礎配速光標 | 無 | 無 | 需連網等房 | 無 |
 | **內建機械鍵盤音效** | **Web Audio 即時合成** | 有（需載入音檔） | 簡單蜂鳴 | 無 | 無 | 無 |
-| **多語系 UI（英/繁中/印地語）** | **原生內建** | 僅英文 | 僅英文 | 多語（品質參差） | 僅英文 | 英/印地語 |
+| **多語系 UI（全球 10 大語系）** | **原生內建（含自動偵測）** | 僅英文 | 僅英文 | 多語（品質參差） | 僅英文 | 英/印地語 |
+| **SEO 與分享體驗** | **完整 JSON-LD / OG / Sitemap** | 強 | 中 | 強 | 中 | 中 |
 | **資料自主權（本機備份）** | **一鍵 JSON 匯出匯入** | 綁定雲端帳號 | 綁定帳號 | 綁定帳號 | 綁定帳號 | 本機封閉 |
 
 ---
 
-## 四、關鍵架構與產品取捨（Trade-offs）
+## 四、全球化（10 語系）與 SEO 成長策略
+
+1. **全球主力市場 10 語系覆蓋 + 瀏覽器語系自動偵測**：
+   - 支援 **English、繁體中文、简体中文、हिन्दी (Hindi)、Español、Português、Bahasa Indonesia、日本語、한국어、Français**，涵蓋印度、大中華區、東南亞、拉丁美洲、歐美與日韓等全球最大英打學習人口。
+   - 首次造訪自動依 `navigator.language` 匹配母語介面，並即時同步 `<html lang>` 屬性。
+2. **搜尋引擎最佳化（SEO）與社群分享**：
+   - 完整配置 `<link rel="canonical">`、`robots.txt`、`sitemap.xml`、Open Graph（`og-image.svg`）與 Twitter Card，讓分享到 WhatsApp / X / Reddit / Discord / LINE 時呈現高質感預覽圖。
+   - 內嵌 **JSON-LD 結構化資料（`WebApplication` + `FAQPage`）**，精準鎖定全球高搜尋量關鍵字（如 `free offline english typing test`、`SSC CGL / CPCT typing test KDPH`、`typing test no ads`）。
+   - 頁面底部採 **收合式 About & FAQ（`<details>`）**，維持首屏零干擾的純淨打字心流，同時讓搜尋引擎完整索引核心特色。
+
+---
+
+## 五、關鍵架構與產品取捨（Trade-offs）
 
 1. **取捨：不使用 React/Vue 與打包工具，改用純原生 HTML/CSS/Vanilla JS**
    - **理由**：為了達成「零延遲（<1ms 按鍵響應）」、「檔案極小（極速下載）」、「雙擊 `index.html` 直接離線運作」以及「任何人都能輕鬆修改與二次散佈」。在打字測速這種對輸入延遲極度敏感的應用中，直接操作精簡的 DOM 節點與 `requestAnimationFrame` 光標，效能反而優於虛擬 DOM 框架。

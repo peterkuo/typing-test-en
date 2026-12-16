@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c0f17"/>
+      <stop offset="100%" stop-color="#192030"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="72" y="72" width="84" height="84" rx="22" fill="url(#acc)"/>
+  <text x="114" y="128" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-weight="900" font-size="38" fill="#0c0f17">KF</text>
+  <text x="180" y="126" font-family="-apple-system, Segoe UI, sans-serif" font-weight="800" font-size="48" fill="#e2e8f0">KeyFlow</text>
+  <text x="72" y="245" font-family="-apple-system, Segoe UI, sans-serif" font-weight="800" font-size="60" fill="#ffffff">The World's #1 Offline-First</text>
+  <text x="72" y="320" font-family="-apple-system, Segoe UI, sans-serif" font-weight="800" font-size="60" fill="url(#acc)">English Typing Speed Test</text>
+  <text x="72" y="395" font-family="-apple-system, Segoe UI, sans-serif" font-size="28" fill="#94a3b8">Smart AI Weakness Coach • Story &amp; Knowledge • SSC / CPCT Exam (KDPH)</text>
+  <text x="72" y="440" font-family="-apple-system, Segoe UI, sans-serif" font-size="28" fill="#94a3b8">Offline Ghost Race • Mechanical Keyboard Synth • 10 UI Languages • Zero Ads</text>
+  <rect x="72" y="500" width="330" height="58" rx="14" fill="#f59e0b"/>
+  <text x="237" y="538" text-anchor="middle" font-family="-apple-system, Segoe UI, sans-serif" font-weight="800" font-size="24" fill="#0c0f17">Free • No Login • Offline Ready</text>
+</svg>

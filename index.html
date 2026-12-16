@@ -3,8 +3,89 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KeyFlow — Offline-First English Typing Speed &amp; Mastery</title>
-  <meta name="description" content="Zero-dependency, 100% offline English typing speed test with Smart Weakness Coach, Story & Knowledge mode, SSC/CPCT Exam simulator, Ghost Race, and Web Audio mechanical keyboard sounds." />
+  <title>KeyFlow — Free Offline English Typing Speed Test (WPM, KDPH, Smart Coach)</title>
+  <meta name="description" content="Master English typing speed with KeyFlow: a free, ad-free, 100% offline-ready typing test featuring Smart AI Weakness Coach, Story &amp; Knowledge mode, SSC CGL/CHSL &amp; CPCT Exam simulator (KDPH, No Backspace), Ghost Race, Mechanical Keyboard sounds, and 10 UI languages." />
+  <meta name="keywords" content="typing test, english typing speed test, wpm test, offline typing test, touch typing practice, SSC CGL typing test, CPCT typing test, KDPH calculator, typing heatmap, typing coach, mechanical keyboard sound typing, free typing test no ads" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0c0f17" />
+  <link rel="canonical" href="https://peterkuo.github.io/typingTestEng/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://peterkuo.github.io/typingTestEng/" />
+  <meta property="og:title" content="KeyFlow — Free Offline English Typing Speed Test &amp; Smart Coach" />
+  <meta property="og:description" content="Zero ads, zero login, 100% offline-capable. Train with Smart Weakness Coach, Story &amp; Knowledge passages, SSC/CPCT Exam mode (KDPH), Ghost Race, and real-time mechanical keyboard audio in 10 UI languages." />
+  <meta property="og:image" content="https://peterkuo.github.io/typingTestEng/og-image.svg" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="KeyFlow — Free Offline English Typing Speed Test &amp; Smart Coach" />
+  <meta name="twitter:description" content="Train WPM, accuracy, and KDPH with Smart Weakness Coach, Story mode, SSC/CPCT Exam simulator, Ghost Race, and mechanical keyboard sounds. 100% offline-ready." />
+  <meta name="twitter:image" content="https://peterkuo.github.io/typingTestEng/og-image.svg" />
+
+  <!-- Structured Data (JSON-LD: WebApplication + FAQPage) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "KeyFlow",
+        "url": "https://peterkuo.github.io/typingTestEng/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "inLanguage": ["en", "zh-TW", "zh-CN", "hi", "es", "pt", "id", "ja", "ko", "fr"],
+        "description": "Zero-dependency, 100% offline-capable English typing speed test and adaptive coaching web app with Smart Weakness Coach, Story & Knowledge passages, SSC/CPCT Exam mode (KDPH & No-Backspace), Ghost Race, and Web Audio mechanical keyboard synthesizer.",
+        "featureList": [
+          "100% Offline-First & Downloadable Static Web App",
+          "Smart AI Weakness Coach with Real English Words",
+          "Story & Knowledge Mode with Vocabulary Takeaways",
+          "SSC CGL / CHSL / CPCT Exam Simulator with KDPH & Strict No-Backspace",
+          "Offline Ghost Cursor Race (Personal Best & AI Pacers)",
+          "Web Audio Mechanical Keyboard Sound Synthesizer",
+          "Per-Key Speed & Accuracy Heatmap and 30-Day Streak Calendar",
+          "10 Global UI Languages with Auto-Detection"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I use KeyFlow English typing speed test completely offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. KeyFlow is a 100% pure static web application with zero external dependencies. You can play online or download the repository and double-click index.html to practice completely offline on any computer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does KeyFlow support Indian government typing exams like SSC CGL, CHSL, and CPCT?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Exam & Pro mode includes formal passages, 5/10/15-minute timers, KDPH (Key Depressions Per Hour) and Net WPM calculation, a Strict No-Backspace toggle, pass/fail thresholds (35 WPM & 95% accuracy), and a Hindi UI option."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does KeyFlow help me actually improve my typing speed faster?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "KeyFlow records per-key latency and bigram accuracy in real time, displays a visual keyboard heatmap, and lets you launch a 1-click Smart Coach drill that dynamically selects real English words targeting your exact weak keys."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -40,9 +121,16 @@
         </button>
 
         <select class="select-pill" id="langSelect" aria-label="UI Language">
-          <option value="en">EN</option>
+          <option value="en">English</option>
           <option value="zh-TW">繁體中文</option>
-          <option value="hi">हिन्दी</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="fr">Français</option>
         </select>
       </div>
     </header>
@@ -214,8 +302,34 @@
       <div id="keyboardContainer"></div>
     </section>
 
+    <!-- SEO-Friendly Collapsible About & FAQ (Zero Clutter Above the Fold) -->
+    <details class="seo-guide focus-dim">
+      <summary>About KeyFlow — Free Offline English Typing Speed Test, WPM &amp; KDPH Guide (FAQ)</summary>
+      <div class="seo-guide-body">
+        <p><strong>KeyFlow</strong> is a free, zero-ad, 100% offline-capable English typing speed test and adaptive touch-typing trainer built for students, developers, BPO professionals, and competitive exam candidates worldwide.</p>
+        <div class="seo-grid">
+          <div>
+            <h3>Smart Weakness Coach</h3>
+            <p>Measures per-key latency (ms) and bigram accuracy, then builds real English word drills targeting your exact slow or error-prone keys.</p>
+          </div>
+          <div>
+            <h3>SSC CGL / CHSL / CPCT Exam Simulator</h3>
+            <p>Practice formal 5, 10, or 15-minute passages with live <strong>KDPH (Key Depressions Per Hour)</strong>, Net WPM, Strict No-Backspace mode, and official pass/fail thresholds.</p>
+          </div>
+          <div>
+            <h3>Story &amp; Knowledge Mode</h3>
+            <p>Never get bored with random word lists. Type curated passages on science, history, psychology, and workplace idioms with instant vocabulary takeaways.</p>
+          </div>
+          <div>
+            <h3>100% Offline &amp; Portable</h3>
+            <p>Download once and double-click <code>index.html</code> on Windows, macOS, or Linux. Export and import your progress JSON anytime—no account required.</p>
+          </div>
+        </div>
+      </div>
+    </details>
+
     <footer class="footer-note focus-dim">
-      KeyFlow • 100% Static &amp; Offline-First • Zero Ads • Zero Tracking • All Progress Stored Locally
+      KeyFlow • 100% Static &amp; Offline-First • 10 UI Languages • Zero Ads • Zero Tracking • <a href="https://github.com/peterkuo/typingTestEng" target="_blank" rel="noopener" style="color:var(--text-muted);">GitHub</a>
     </footer>
   </div>
 

@@ -1,24 +1,68 @@
-# KeyFlow — Offline-First English Typing Mastery & Speed Test
+# KeyFlow — Free Offline-First English Typing Speed Test & Smart Coach
 
-**KeyFlow** is a zero-dependency, 100% offline-capable, static English typing speed test and adaptive coaching web app designed for everyone — from casual typists and ESL students to developers and competitive exam candidates (SSC CGL/CHSL, CPCT, BPO, etc.).
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Play_Now-f59e0b?style=for-the-badge)](https://peterkuo.github.io/typingTestEng/)
+[![100% Offline](https://img.shields.io/badge/100%25_Offline-Zero_Dependencies-34d399?style=for-the-badge)](#quick-start-online-or-100-offline)
+[![10 Languages](https://img.shields.io/badge/UI_Languages-10_Global-38bdf8?style=for-the-badge)](#10-global-ui-languages)
+[![Zero Ads](https://img.shields.io/badge/Ads_%26_Tracking-Zero-a78bfa?style=for-the-badge)](#why-keyflow)
 
-## Quick Start (Zero Setup!)
-1. Download or clone this folder.
-2. Double-click **`index.html`** in any modern browser (Chrome, Edge, Firefox, Safari) — no server, no build step, no internet required!
-3. Or deploy directly to GitHub Pages, Cloudflare Pages, or Netlify as a pure static site.
+> **Master English typing speed, rhythm, and real-world fluency — online or 100% offline.**  
+> Built to be the world's most enjoyable, growth-driven typing speed test for students, developers, BPO professionals, and competitive exam candidates (SSC CGL / CHSL / CPCT).
 
-## Key Features
-- **Flow Mode**: Timed (15s / 30s / 60s / 120s) or Word Count (10 / 25 / 50 / 100) with optional punctuation & numbers.
-- **Smart Weakness Coach**: Tracks per-key latency and bigram accuracy, then dynamically generates real English word drills targeting your exact weak keys.
-- **Story & Knowledge Mode**: Type engaging micro-stories, science facts, history, tech wisdom, and idioms — with built-in learning/vocab takeaway cards.
-- **Exam & Pro Mode**:
-  - **Govt / Clerk Exam Simulator** (SSC / CPCT style): Formal passages, KDPH (Key Depressions Per Hour), Net WPM, strict No-Backspace toggle, 5/10/15-min durations, and pass/fail evaluation.
-  - **Code Mode**: JavaScript, Python, SQL, and CSS snippets.
-  - **Business / BPO Mode**: Realistic emails, numbers, and symbols.
-  - **Custom Text**: Paste your own text or load a local `.txt` file.
-- **Offline Ghost Race**: Race against your Personal Best ghost or AI Pacer Ghosts (35 / 60 / 85 / 115 WPM).
-- **Web Audio Mechanical Keyboard Synth**: Synthesized Thocky, Creamy, Clicky, and Typewriter sounds with zero audio files.
-- **Visual Growth Dashboard**: Interactive QWERTY finger guide & per-key speed/accuracy heatmap, WPM sparkline, 30-day streak calendar, daily quests, rank ladder, and 1-click JSON backup/restore.
-- **6 Themes & 3 UI Languages**: Midnight Obsidian, Paper Ivory, Matcha Zen, Cyber Neon, Solarized Dusk, High Contrast; English, 繁體中文, and हिन्दी (Hindi).
+### 🚀 **[Launch KeyFlow Online (GitHub Pages)](https://peterkuo.github.io/typingTestEng/)**
 
-See [PRODUCT_DESIGN.md](PRODUCT_DESIGN.md) for the full design rationale, trade-offs, and competitor comparison.
+---
+
+## Quick Start (Online or 100% Offline)
+
+- **Play Online**: Open **[https://peterkuo.github.io/typingTestEng/](https://peterkuo.github.io/typingTestEng/)** — instant start, no login, no ads.
+- **Use 100% Offline (Download & Double-Click)**:
+  1. Click **Code → Download ZIP** (or `git clone https://github.com/peterkuo/typingTestEng.git`).
+  2. Unzip and double-click **`index.html`** in Chrome, Edge, Firefox, or Safari.
+  3. Zero Node.js, zero build step, zero internet, zero CORS issues (`file://` native).
+
+---
+
+## Why KeyFlow?
+
+| Feature | What It Does | Why You'll Love It |
+| :--- | :--- | :--- |
+| **🧠 Smart Weakness Coach** | Tracks per-key latency (ms) and bigram accuracy, then builds real-word drills targeting your exact weak keys. | Real English words (not Keybr gibberish) so you build speed *and* natural rhythm. |
+| **📖 Story & Knowledge Mode** | 12 curated passages on science, history, psychology, tech craft, and workplace idioms — with a **Takeaway & Vocab Card** after every run. | Never boring. Improve your English vocabulary and learn fascinating facts while typing. |
+| **🏛️ Exam & Pro Simulator** | **Govt Exam (SSC CGL/CHSL/CPCT)** with live **KDPH**, Net WPM, 5/10/15-min timers, **Strict No-Backspace**, and pass/fail evaluation; plus **Code (JS/Python/SQL/CSS)** & **Business/BPO**. | Exam-grade accuracy and metrics without ad-cluttered legacy websites. |
+| **👻 Offline Ghost Race** | Race a translucent live ghost caret set to your **Personal Best** or AI Pacers (35 / 60 / 85 / 115 WPM). | Instant "one more run" motivation without waiting for online lobbies. |
+| **🎹 Mechanical Keyboard Synth** | Real-time **Web Audio API** sound synthesis: *Thocky*, *Creamy*, *Clicky*, *Typewriter*, or *Mute*. | Zero audio files, zero lag, deeply satisfying tactile feedback. |
+| **📊 Visual Growth & Portable Backup** | Live QWERTY finger guide, per-key speed/accuracy heatmap, WPM sparkline, 30-day streak calendar, rank ladder, daily quests, and **1-click JSON export/import**. | Carry your entire profile on a USB stick or transfer between school, office, and home PCs. |
+
+---
+
+## 10 Global UI Languages
+
+KeyFlow auto-detects your browser language on first visit and lets you switch anytime while practicing English typing:
+
+`English` · `繁體中文` · `简体中文` · `हिन्दी (Hindi)` · `Español` · `Português` · `Bahasa Indonesia` · `日本語` · `한국어` · `Français`
+
+---
+
+## Keyboard Shortcuts
+
+- `Esc` — Instant restart (same text)
+- `Tab` then `Enter` — Generate a fresh test immediately
+- Click anywhere in the text box — Refocus instantly
+
+---
+
+## Themes
+
+Switch between 6 eye-friendly themes in **Settings**:
+- **Midnight Obsidian** (default sleek dark)
+- **Paper Ivory** (warm daytime editorial)
+- **Matcha Zen** (calm forest sage)
+- **Cyber Neon** (synthwave contrast)
+- **Solarized Dusk** (developer classic)
+- **High Contrast** (accessibility-first)
+
+---
+
+## Product Design & Competitor Analysis
+
+Read [PRODUCT_DESIGN.md](PRODUCT_DESIGN.md) for the full design rationale, architectural trade-offs, SEO strategy, and detailed comparison against Monkeytype, Keybr, 10FastFingers, TypeRacer, and IndiaTyping/Sonma.

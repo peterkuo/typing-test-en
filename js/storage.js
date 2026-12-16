@@ -18,7 +18,7 @@
       version: 1,
       settings: {
         theme: 'obsidian',
-        lang: 'en',
+        lang: (global.KeyFlow.i18n && global.KeyFlow.i18n.detectBrowserLang) ? global.KeyFlow.i18n.detectBrowserLang() : 'en',
         sound: 'thocky',
         ghost: 'pb',
         showKeyboard: true,
@@ -240,31 +240,32 @@
 
   function getQuestsList() {
     const q = profile.quests;
+    const t = (k, fallback) => (global.KeyFlow.i18n ? global.KeyFlow.i18n.t(k) : fallback);
     return [
       {
         id: 'q-acc',
-        title: 'Precision Flow: Complete 3 runs with ≥95% accuracy',
+        title: t('questAcc', 'Precision Flow: Complete 3 runs with ≥95% accuracy'),
         current: Math.min(q.runs95Acc, 3),
         target: 3,
         done: q.runs95Acc >= 3
       },
       {
         id: 'q-words',
-        title: 'Daily Endurance: Type 200 words today',
+        title: t('questWords', 'Daily Endurance: Type 200 words today'),
         current: Math.min(q.wordsToday, 200),
         target: 200,
         done: q.wordsToday >= 200
       },
       {
         id: 'q-smart',
-        title: 'Smart Coach: Complete 1 Weakness Drill',
+        title: t('questSmart', 'Smart Coach: Complete 1 Weakness Drill'),
         current: Math.min(q.weaknessDrills, 1),
         target: 1,
         done: q.weaknessDrills >= 1
       },
       {
         id: 'q-story',
-        title: 'Learn & Type: Finish 1 Story & Knowledge passage',
+        title: t('questStory', 'Learn & Type: Finish 1 Story & Knowledge passage'),
         current: Math.min(q.storiesDone, 1),
         target: 1,
         done: q.storiesDone >= 1
