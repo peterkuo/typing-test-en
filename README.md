@@ -9,12 +9,16 @@ Browser tabs check for a newer release each time you open or reload the page. In
 [![10 Languages](https://img.shields.io/badge/UI_Languages-10_Global-38bdf8?style=for-the-badge)](#10-global-ui-languages)
 [![Zero Ads](https://img.shields.io/badge/Ads-Zero-a78bfa?style=for-the-badge)](#why-keyflow)
 
-> **Master English typing speed, rhythm, and real-world fluency — online or 100% offline.**  
+> **Master English typing speed, rhythm, and real-world fluency — online or 100% offline.**
 > Built to be the world's most enjoyable, growth-driven typing speed test for students, developers, BPO professionals, and competitive exam candidates (SSC CGL / CHSL / CPCT).
 
 ### 🚀 **[Launch KeyFlow Online (GitHub Pages)](https://peterkuo.github.io/typingTestEng/)**
 
 ---
+
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/typingTestEng/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Quick Start (Online or 100% Offline)
 
