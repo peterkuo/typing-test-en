@@ -1,0 +1,26 @@
+{
+  "name": "英文打字测速",
+  "short_name": "英文打字测速",
+  "description": "Free, ad-free, 100% offline English typing speed test with Smart AI Weakness Coach, 9,300+ tiered words, Story mode, SSC/CPCT Exam simulator, Ghost Race, and mechanical keyboard synth.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0f17",
+  "theme_color": "#0c0f17",
+  "orientation": "any",
+  "categories": [
+    "education",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "lang": "zh-CN",
+  "dir": "ltr"
+}

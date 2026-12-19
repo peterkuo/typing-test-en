@@ -11,7 +11,9 @@
   <meta name="theme-color" content="#0c0f17" />
   <link rel="canonical" href="https://peterkuo.github.io/typingTestEng/" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-title" content="English typing test">
+  <meta name="application-name" content="English typing test">
+  <link id="installManifest" rel="manifest">
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
@@ -518,7 +520,7 @@
 <script>
 // Keep the current session intact. New files take effect on the next launch.
 (() => {
-  const APP_VERSION = 'v001';
+  const APP_VERSION = 'v002';
   const labels = {
   "en": ["Help", "Check for updates and install", "Checking…", "Already up to date.", "Update saved. It will apply next time you open the app.", "Update failed. Try again when online."],
   "zh-TW": ["使用說明", "檢查更新並安裝", "檢查中…", "已是最新版。", "新版已下載，下次開啟時生效。", "更新失敗，請確認連線後再試。"],

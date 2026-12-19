@@ -72,3 +72,7 @@ Switch between 6 eye-friendly themes in **Settings**:
 ## Product Design & Competitor Analysis
 
 Read [PRODUCT_DESIGN.md](PRODUCT_DESIGN.md) for the full design rationale, architectural trade-offs, SEO strategy, and detailed comparison against Monkeytype, Keybr, 10FastFingers, TypeRacer, and IndiaTyping/Sonma.
+
+## Home Screen names
+
+The suggested Home Screen name follows the current interface language. After editing `homeNames` in `js/i18n.js` or the base manifest, run `node tools/home.mjs` to refresh the 18 static manifests.

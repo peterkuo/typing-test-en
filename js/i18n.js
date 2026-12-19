@@ -846,6 +846,40 @@
     }
   };
 
+  // Installation follows the interface, independently of practice content.
+  const homeNames = {
+    "en": "English typing test",
+    "zh-TW": "英文打字測速",
+    "zh-CN": "英文打字测速",
+    "ja": "英語入力テスト",
+    "ko": "영어 타자 시험",
+    "es": "Escritura en inglés",
+    "pt": "Digitação em inglês",
+    "fr": "Saisie en anglais",
+    "de": "Tipptest Englisch",
+    "it": "Scrittura in inglese",
+    "ru": "Печать на английском",
+    "tr": "İngilizce yazma testi",
+    "ar": "الكتابة بالإنجليزية",
+    "hi": "अंग्रेज़ी टाइपिंग",
+    "bn": "ইংরেজি টাইপিং",
+    "id": "Tes ketik Inggris",
+    "vi": "Gõ tiếng Anh",
+    "th": "ทดสอบพิมพ์ภาษาอังกฤษ"
+  };
+
+  function updateInstallName(code) {
+    const name = homeNames[code];
+    document.title = name;
+    for (const meta of document.querySelectorAll('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]')) {
+      meta.content = name;
+    }
+    const link = document.getElementById('installManifest');
+    if (!link || location.protocol === 'file:') return;
+    const url = code === 'en' ? './manifest.webmanifest' : './manifest-' + code + '.webmanifest';
+    if (link.getAttribute('href') !== url) link.setAttribute('href', url);
+  }
+
   let currentLang = 'en';
 
   function detectBrowserLang() {
@@ -865,6 +899,7 @@
         currentLang = lang;
         if (typeof document !== 'undefined' && document.documentElement) {
           document.documentElement.setAttribute('lang', lang);
+          updateInstallName(lang);
         }
       }
     },
