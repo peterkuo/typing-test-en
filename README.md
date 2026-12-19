@@ -1,5 +1,9 @@
 # KeyFlow — Free Offline-First English Typing Speed Test & Smart Coach
 
+[Browse all apps](https://peterkuo.github.io/webApps/)
+
+After the first successful cache, use **? → Check for updates and install** to get a newer version. Reopening the site or Home Screen app keeps the installed version until you request an update. The new version takes effect on the next launch. Clearing site data removes the installed copy.
+
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Play_Now-f59e0b?style=for-the-badge)](https://peterkuo.github.io/typingTestEng/)
 [![100% Offline](https://img.shields.io/badge/100%25_Offline-Zero_Dependencies-34d399?style=for-the-badge)](#quick-start-online-or-100-offline)
 [![10 Languages](https://img.shields.io/badge/UI_Languages-10_Global-38bdf8?style=for-the-badge)](#10-global-ui-languages)

@@ -1,6 +1,7 @@
-/* KeyFlow Offline-First PWA Service Worker */
-const CACHE_NAME = 'keyflow-cache-v2.2';
-const PRECACHE_ASSETS = [
+// Browser worker checks must never change the user's installed app release.
+const prefix = 'webapp:' + self.registration.scope + ':';
+const installed = prefix + 'manual';
+const files = [
   './',
   './index.html',
   './styles.css',
@@ -18,40 +19,60 @@ const PRECACHE_ASSETS = [
   './js/app.js'
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
-      .then(() => self.skipWaiting())
-  );
+async function versionOf(response) {
+  if (!response?.ok) throw Error('Missing version');
+  const match = /\bAPP_VERSION\s*=\s*'v(\d+)'/.exec(await response.text());
+  if (!match) throw Error('Invalid version');
+  return Number(match[1]);
+}
+
+// Cache.addAll replaces the batch atomically. A failed download leaves the old files intact.
+function installFiles(cache) {
+  return cache.addAll(files.map(url => new Request(url, {cache:'reload'})));
+}
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(installed).then(async cache => {
+    if (!await cache.match('./index.html')) await installFiles(cache);
+    await self.skipWaiting();
+  }));
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith(prefix) && key !== installed).map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  // Only cache same-origin app assets; never intercept third-party analytics
-  if (url.origin !== self.location.origin) return;
+async function checkAndUpdate() {
+  const cache = await caches.open(installed);
+  const current = await versionOf(await cache.match('./index.html'));
+  const latest = await versionOf(await fetch('./index.html', {cache:'no-store'}));
+  if (latest <= current) return current;
+  await installFiles(cache);
+  return versionOf(await cache.match('./index.html'));
+}
 
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-        }
-        return res;
-      }).catch(() => cached);
+// Multiple tabs can share a manual check. Opening or resuming never starts one.
+let pending;
+self.addEventListener('message', event => {
+  const port = event.ports[0];
+  if (event.data !== 'check-and-update' || !port) return;
+  pending ??= checkAndUpdate().finally(() => { pending = null; });
+  event.waitUntil(pending.then(n => port.postMessage(n), () => port.postMessage(null)));
+});
 
-      return cached || networkFetch;
-    })
-  );
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.registration.scope)) return;
+  event.respondWith(caches.open(installed).then(async cache => {
+    const hit = await cache.match(event.request, {ignoreSearch:true});
+    if (!hit) return fetch(event.request);
+    // A soft reload can reuse scripts from the renderer even after Cache Storage changed.
+    if (!['script','style'].includes(event.request.destination)) return hit;
+    const headers = new Headers(hit.headers);
+    headers.set('Cache-Control', 'no-store');
+    headers.delete('Content-Encoding');
+    headers.delete('Content-Length');
+    return new Response(hit.body, {headers});
+  }));
 });
