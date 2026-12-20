@@ -3,7 +3,7 @@ const prefix = 'webapp:' + self.registration.scope + ':';
 const installed = prefix + 'manual';
 const files = [
   './',
-  './index.html',
+  './index.html', './versions.js',
   './styles.css',
   './favicon.svg',
   './og-image.svg',
