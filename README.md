@@ -1,57 +1,58 @@
-# KeyFlow — Free Offline-First English Typing Speed Test & Smart Coach
+# English Typing Test
 
 [Browse all apps](https://peterkuo.github.io/webApps/)
 
 Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. The new version takes effect on the next launch. Clearing site data removes the installed copy.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Play_Now-f59e0b?style=for-the-badge)](https://peterkuo.github.io/typingTestEng/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Play_Now-f59e0b?style=for-the-badge)](https://peterkuo.github.io/typing-test-en/)
 [![100% Offline](https://img.shields.io/badge/100%25_Offline-Zero_Dependencies-34d399?style=for-the-badge)](#quick-start-online-or-100-offline)
-[![10 Languages](https://img.shields.io/badge/UI_Languages-10_Global-38bdf8?style=for-the-badge)](#10-global-ui-languages)
-[![Zero Ads](https://img.shields.io/badge/Ads-Zero-a78bfa?style=for-the-badge)](#why-keyflow)
+[![18 Languages](https://img.shields.io/badge/UI_Languages-18_Global-38bdf8?style=for-the-badge)](#18-interface-languages)
+[![Zero Ads](https://img.shields.io/badge/Ads-Zero-a78bfa?style=for-the-badge)](#features)
 
 > **Master English typing speed, rhythm, and real-world fluency — online or 100% offline.**
-> Built to be the world's most enjoyable, growth-driven typing speed test for students, developers, BPO professionals, and competitive exam candidates (SSC CGL / CHSL / CPCT).
+> Practice with English stories, timed tests, coding exercises and business texts.
 
-### 🚀 **[Launch KeyFlow Online (GitHub Pages)](https://peterkuo.github.io/typingTestEng/)**
+### 🚀 **[Open English Typing Test](https://peterkuo.github.io/typing-test-en/)**
 
 ---
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/typingTestEng/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/typing-test-en/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Quick Start (Online or 100% Offline)
 
-- **Play Online**: Open **[https://peterkuo.github.io/typingTestEng/](https://peterkuo.github.io/typingTestEng/)** — instant start, no login, no ads.
-- **Use 100% Offline (Download & Double-Click)**:
-  1. Click **Code → Download ZIP** (or `git clone https://github.com/peterkuo/typingTestEng.git`).
-  2. Unzip and double-click **`index.html`** in Chrome, Edge, Firefox, or Safari.
-  3. Zero Node.js, zero build step, zero internet, zero CORS issues (`file://` native).
+- **Play Online**: Open **[https://peterkuo.github.io/typing-test-en/](https://peterkuo.github.io/typing-test-en/)** — instant start, no login, no ads.
+- **Save a clean copy** with Ctrl+S, ⌘S or **? → Download offline HTML**. Open the downloaded file directly. Its version is fixed, even online. Download it again from a newer page to upgrade. This leaves the installed app unchanged. If your browser reserves the shortcut, use Help.
+- **Keep progress separately** with JSON export and import. The HTML contains no personal progress or custom text. File storage varies across browsers. Keep a backup before moving a file or clearing data.
+- **Install** from Safari on iPhone or iPad with Share → Add to Home Screen, or from the Chrome menu on Android phones or tablets with Install or Add to Home screen. Use a physical keyboard for typing tests. Desktop and laptop computers are the main targets.
 
 ---
 
-## Why KeyFlow?
+## Features
 
 | Feature | What It Does | Why You'll Love It |
 | :--- | :--- | :--- |
-| **🧠 Smart Weakness Coach** | Tracks per-key latency (ms) and bigram accuracy, then builds real-word drills from a **5,000-word frequency pool** targeting your exact weak keys. | Real English words (not Keybr gibberish) so you build speed *and* natural rhythm. |
-| **📚 9,300+ Tiered Word Corpus** | Authentic Google Trillion Word frequency wordlist (MIT-licensed, cleaned) split into **Top 250 / Top 1.5k / Top 5k / All 9.3k**. | Scales from beginner muscle memory to infinite non-repetitive mastery. |
-| **📖 30 Story & Knowledge Passages** | 30 curated passages on science, history, psychology, economics, tech craft, and workplace idioms — with a **Takeaway & Vocab Card** and unread-first tracking. | Never boring. Improve your English vocabulary and learn fascinating facts while typing. |
-| **🏛️ Exam & Pro Simulator** | **20 shuffled Govt Exam passages (1,146+ unique words)** for zero-repeat 15-min SSC/CPCT tests with **KDPH** & **No-Backspace**; **14 Code snippets** (JS/TS/Py/SQL/CSS/Go/Rust/Bash); **10 Dynamic BPO templates** with randomized IDs, dates, names & amounts every run. | Exam-grade accuracy and zero memorization without ad-cluttered legacy websites. |
-| **👻 Offline Ghost Race & ⚔️ Friend Challenge** | Race your **Personal Best** or AI Pacers (35–115 WPM), or click **Challenge Friend** to generate a deterministic **Seeded Challenge URL** (`?seed=...&target=WPM`) so friends race your exact Ghost on the exact same words — zero backend! | Instant "one more run" motivation and viral head-to-head challenges. |
-| **🧘 Blind Zen & Official SSC Breakdown** | Toggle **Blind Zen** to hide errors mid-run and reveal a **Word Diff Review** (`expected → typed`) at the end; Govt Exam computes **Full Mistakes, Half Mistakes, and Official Error %**. | Trains pure flow for pros and exact exam scoring for SSC/CPCT candidates. |
+| **🧠 Smart Weakness Coach** | Tracks per-key latency (ms) and bigram accuracy, then builds real-word drills from a **5,000-word frequency pool** targeting your exact weak keys. | Build speed and rhythm with real English words. |
+| **📚 9,300 Tiered Words** | Filtered English frequency list (see [data notices](THIRD_PARTY.txt)) split into **250 / 1,500 / 5,000 / 9,300**. | Scales from beginner muscle memory to infinite non-repetitive mastery. |
+| **📖 30 Story & Knowledge Passages** | 30 original English stories including eight set in Taiwan, from a Tainan breakfast shop to a ferry crossing in Kaohsiung — with a **Takeaway & Vocab Card** and unread-first tracking. | Never boring. Improve your English vocabulary and learn fascinating facts while typing. |
+| **🏛️ Exam & Pro Simulator** | **20 original mock exam passages (over 1,200 distinct words)** for 1, 5, 10 or 15 minutes of SSC/CPCT practice with **KDPH** and optional **No Backspace**; **14 Code snippets** (JS/TS/Py/SQL/CSS/Go/Rust/Bash); **10 Dynamic BPO templates** with randomized IDs, dates, names & amounts every run. | These fictional exercises are for practice and are independent of official exams. |
+| **👻 Offline Ghost Race & ⚔️ Friend Challenge** | Race your **Personal Best** or fixed-speed pacers (35–115 WPM), or click **Challenge Friend** to generate a deterministic **Seeded Challenge URL** (`?list=books-1&wordSeed=...&target=WPM`) so friends race your exact Ghost on the exact same words — zero backend! | Instant "one more run" motivation and viral head-to-head challenges. |
+| **🧘 Hide errors and review results** | Hide mistakes while typing and compare the original text with your input afterward. For SSC/CPCT practice, each full mistake counts as one error and each half mistake counts as half. Divide the weighted total by the number of words typed. | The practice goal is at least 35 net WPM and a weighted word error rate of 5% or less. The accuracy display measures individual keystrokes separately. |
 | **🎹 Mechanical Keyboard Synth** | Real-time **Web Audio API** sound synthesis: *Thocky*, *Creamy*, *Clicky*, *Typewriter*, or *Mute*. | Zero audio files, zero lag, deeply satisfying tactile feedback. |
 | **🏆 12 Achievements, PNG Card & Installable PWA** | Unlock 12 offline trophies, download a **1200×630 PNG Result Card** with 1 click, install as a desktop/mobile **PWA**, or carry your profile via **JSON export/import**. | Built for long-term growth and effortless sharing on Reddit, WhatsApp, X & Telegram. |
 
 ---
 
-## 10 Global UI Languages
+## 18 Interface Languages
 
-KeyFlow auto-detects your browser language on first visit and lets you switch anytime while practicing English typing:
+A supported URL language such as `?lang=zh-TW` takes priority for this visit. Next comes your saved choice. Choose Automatic to follow only the browser’s first language, with English as the fallback. Practice texts remain in English. Earlier versions use their own language support.
 
-`English` · `繁體中文` · `简体中文` · `हिन्दी (Hindi)` · `Español` · `Português` · `Bahasa Indonesia` · `日本語` · `한국어` · `Français`
+English · 繁體中文 · 简体中文 · 日本語 · 한국어 · Español · Português · Français · Deutsch · Italiano · Русский · Türkçe · العربية · हिन्दी · বাংলা · Bahasa Indonesia · Tiếng Việt · ไทย
 
 ---
+
+Old challenge links use another word list. Request a new link to race on the same words. Your prior achievements and reading history remain saved. The reading counter covers the new stories only.
 
 ## Keyboard Shortcuts
 
@@ -79,8 +80,29 @@ Read [PRODUCT_DESIGN.md](PRODUCT_DESIGN.md) for the full design rationale, archi
 
 ## Home Screen names
 
-The suggested Home Screen name follows the current interface language. After editing `homeNames` in `js/i18n.js` or the base manifest, run `node tools/home.mjs` to refresh the 18 static manifests.
+The original keyboard artwork lives in `favicon.svg`. Run `node tools/icons.mjs` with the development dependency `sharp` to rebuild the header icon, install icons and sharing artwork. Then rebuild the standalone file. The app itself uses no external graphics library.
+
+The suggested Home Screen name follows the current interface language. After editing installation names or descriptions (homeNames or controls.*.about) in `js/i18n.js` or the base manifest, run `node tools/home.mjs` to refresh the 18 static manifests.
 
 ## Version history
 
-Open Help (?) and expand **Version history** while online to open a previous release in a new tab or download its standalone HTML. The three latest older releases appear first. Saved settings stay separate. Older builds are fixed and do not get updates. For a confirmed release, run `node tools/publish.mjs` on a clean main branch after verifying the previous deployment. The publisher archives that release before incrementing the version. See [handoff](docs/HANDOFF.md).
+Open Help (?) and expand **Version history** while online to open a previous release in a new tab or download its standalone HTML. The three latest older releases appear first. Saved settings stay separate. Older builds are fixed and do not get updates. Before publishing, verify the previous deployment and follow the [release checklist](docs/HANDOFF.md) for both directories. The publisher verifies the prepared version and download before archiving the previous release. Releases v001 through v007 are excluded because rights to the former practice data were unclear. The list stays empty until an eligible release is archived. See [handoff](docs/HANDOFF.md).
+
+## Local development
+
+Use Node.js 24 from the project root. Verify the local tracking reference against the remote before preparing a changed preview. Repeat the preparation step after edits. It reuses the same preview number.
+
+    git rev-parse origin/main
+    git ls-remote origin refs/heads/main
+    node tools/prepare-preview.mjs
+    node --test
+
+Run `node tools/words.mjs` to check the word order against two pinned upstream files online. Use `node tools/words.mjs --write` only to reproduce the approved list. Routine builds use local files.
+
+To rebuild only the matching standalone file, run `node tools/offline.mjs`. Open `index.html` directly or use the shared preview server for web features. The optional `node tools/browser-check.mjs` uses Playwright and Microsoft Edge with isolated local profiles and a temporary loopback server. Make Playwright available to Node first. No browser testing dependencies are bundled.
+
+## Author and license
+
+I write under the pen name TaiOne, which sounds like Taiwan. I hope you enjoy these little tools and come to like Taiwan a little more, too.
+
+The [MIT license](LICENSE) covers original software, documentation and the 74 new exercises. The filtered and tiered word list is adapted from [david47k’s English word lists](https://github.com/david47k/top-english-wordlists/tree/b7585f32cee8e140001054ad5b0bbf373245c360), based on [Google Books Ngram, English 20120701](https://storage.googleapis.com/books/ngrams/books/datasetsv3.html). The word list remains under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See [third-party notices](THIRD_PARTY.txt) and the [rights review](docs/RIGHTS.md) before redistribution.

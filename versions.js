@@ -205,7 +205,7 @@
   }
 };
   const language=()=>{
-    const code=document.getElementById('langSelect')?.value || 'en';
+    const code=document.documentElement.lang || 'en';
     return messages[code] ? code : /^zh/i.test(code) ? (/Hans|CN/i.test(code)?'zh-CN':'zh-TW') : messages[code.split('-')[0]] ? code.split('-')[0] : 'en';
   };
   const target=document.getElementById('appGuide');
@@ -248,7 +248,7 @@
       open.rel = 'noopener noreferrer';
       const download = make('a',words.savePast);
       download.href = path;
-      download.download = 'typingTestEng-'+version+'.html';
+      download.download = 'typing-test-en-'+version+'.html';
       for (const link of [open,download]) link.setAttribute('aria-label',link.textContent+' '+version);
       const actions = document.createElement('span');
       actions.append(open,download);
@@ -272,7 +272,8 @@
       if (!Array.isArray(releases) || releases.some(item=>typeof item?.version!=='string' || typeof item.date!=='string' ||
           !/^v\d{3,}$/.test(item.version) ||
           !/^\d{4}-\d{2}-\d{2}$/.test(item.date))) throw Error();
-      rows = releases.filter(item=>number(item.version)<number(RELEASE));
+      // Ignore stale pre-replacement indexes, even during a partial deployment.
+      rows = releases.filter(item=>number(item.version)>=8 && number(item.version)<number(RELEASE));
       state = rows.length ? '' : 'pastEmpty';
     } catch {
       state = 'pastUnavailable';

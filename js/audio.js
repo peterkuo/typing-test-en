@@ -1,7 +1,7 @@
-/* KeyFlow Web Audio API Mechanical Keyboard Synthesizer (Zero Audio Files!) */
+/* TypingTest Web Audio API Mechanical Keyboard Synthesizer (Zero Audio Files!) */
 (function (global) {
   'use strict';
-  global.KeyFlow = global.KeyFlow || {};
+  global.TypingTest = global.TypingTest || {};
 
   let ctx = null;
   let noiseBuffer = null;
@@ -170,7 +170,7 @@
     });
   }
 
-  global.KeyFlow.audio = {
+  global.TypingTest.audio = {
     setProfile(p) {
       profile = p;
     },

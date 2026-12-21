@@ -1,4 +1,4 @@
-/* KeyFlow — Curated Multi-Theme Design System (Zero External Dependencies) */
+/* TypingTest — Curated Multi-Theme Design System (Zero External Dependencies) */
 
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Microsoft JhengHei", "PingFang TC", sans-serif;
@@ -173,24 +173,17 @@ body.typing-active .focus-dim:hover {
 }
 
 .brand-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #0b0f17;
-  font-weight: 900;
-  font-family: var(--font-mono);
-  font-size: 18px;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 4px 16px var(--accent-soft);
+  display: block;
+  flex: none;
+  border-radius: 23%;
+  box-shadow: 0 3px 12px var(--accent-soft);
 }
 
 .brand-text h1 {
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.25;
 }
 
 .brand-text p {
@@ -903,7 +896,7 @@ body.typing-active .focus-dim:hover {
   padding: 12px 14px;
 }
 
-.kf-svg-chart {
+.typing-svg-chart {
   width: 100%;
   height: 155px;
   display: block;

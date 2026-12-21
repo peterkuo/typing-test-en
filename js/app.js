@@ -1,8 +1,9 @@
-/* KeyFlow Main UI Controller */
+/* TypingTest Main UI Controller */
 (function (global) {
   'use strict';
 
-  const KF = global.KeyFlow;
+  const app = global.TypingTest;
+  const t = key => app.i18n.t(key);
   const $ = (id) => document.getElementById(id);
 
   // App state
@@ -31,6 +32,7 @@
     lastRunMetrics: null,
     currentSeed: null,
     challengeActive: false,
+    differentList: false,
     challengeTargetWpm: 0,
     currentStory: null,
     currentPassageTitle: '',
@@ -42,10 +44,20 @@
   function parseChallengeFromURL() {
     try {
       const params = new URLSearchParams(window.location.search);
-      const seed = parseInt(params.get('seed'), 10);
-      if (!isNaN(seed) && seed > 0) {
+      // Earlier apps recognize only "seed". A new key prevents a false match in either direction.
+      if (!params.has('wordSeed') && !params.has('seed')) return;
+      if (params.get('list') !== app.words.corpus || !params.has('wordSeed')) {
+        state.differentList = true;
+        return;
+      }
+      const seed = Number(params.get('wordSeed'));
+      if (Number.isSafeInteger(seed) && seed > 0) {
         state.mode = 'flow';
-        state.flowSub = 'time';
+        const words = Number(params.get('words'));
+        if ([10, 25, 50, 100].includes(words)) {
+          state.flowSub = 'words';
+          state.flowWords = words;
+        }
         const t = parseInt(params.get('t'), 10);
         if ([15, 30, 60, 120].includes(t)) state.flowTime = t;
         const tier = params.get('tier');
@@ -60,7 +72,7 @@
   }
 
   function init() {
-    const profile = KF.storage.getProfile();
+    const profile = app.storage.getProfile();
     applySettings(profile.settings);
     parseChallengeFromURL();
     bindEvents();
@@ -71,10 +83,10 @@
 
   function applySettings(s) {
     document.documentElement.setAttribute('data-theme', s.theme || 'obsidian');
-    KF.i18n.setLang(s.lang || 'en');
-    KF.i18n.applyToDOM();
-    $('langSelect').value = s.lang || 'en';
-    KF.audio.setProfile(s.sound || 'thocky');
+    app.i18n.setLang(app.i18n.resolve(s.lang));
+    app.i18n.applyToDOM();
+    $('langSelect').value = app.i18n.choice(s.lang);
+    app.audio.setProfile(s.sound || 'thocky');
     $('soundSelect').value = s.sound || 'thocky';
     $('ghostSelect').value = s.ghost || 'pb';
     $('btnToggleKb').classList.toggle('active', !!s.showKeyboard);
@@ -96,20 +108,19 @@
   }
 
   function updateTopBarStats() {
-    const profile = KF.storage.getProfile();
-    const rank = KF.data.getRank(profile.stats.bestWpm);
+    const profile = app.storage.getProfile();
+    const rank = app.data.getRank(profile.stats.bestWpm);
     $('rankBadge').textContent = rank.badge;
     $('rankName').textContent = rank.name;
     $('rankBest').textContent = `${profile.stats.bestWpm} WPM`;
 
-    const quests = KF.storage.getQuestsList();
+    const quests = app.storage.getQuestsList();
     const doneCount = quests.filter((q) => q.done).length;
     $('questBadge').textContent = `${doneCount}/${quests.length}`;
   }
 
   function renderSubControls() {
     const wrap = $('subControls');
-    const t = (k) => KF.i18n.t(k);
 
     if (state.mode === 'flow') {
       wrap.innerHTML = `
@@ -121,31 +132,31 @@
           : [10, 25, 50, 100].map((v) => `<button class="chip ${state.flowWords === v ? 'active' : ''}" data-act="flowWords" data-val="${v}">${v}</button>`).join('')
         }
         <span class="divider-v"></span>
-        <select class="select-pill" id="tierPicker" title="Wordlist Size">
-          <option value="core" ${state.wordTier === 'core' ? 'selected' : ''}>Top 250</option>
-          <option value="standard" ${state.wordTier === 'standard' ? 'selected' : ''}>Top 1.5k</option>
-          <option value="extended" ${state.wordTier === 'extended' ? 'selected' : ''}>Top 5k</option>
-          <option value="master" ${state.wordTier === 'master' ? 'selected' : ''}>All 9.3k</option>
+        <select class="select-pill" id="tierPicker" title="${t('wordsLabel')}">
+          <option value="core" ${state.wordTier === 'core' ? 'selected' : ''}>${t('top')} 250</option>
+          <option value="standard" ${state.wordTier === 'standard' ? 'selected' : ''}>${t('top')} 1.5k</option>
+          <option value="extended" ${state.wordTier === 'extended' ? 'selected' : ''}>${t('top')} 5k</option>
+          <option value="master" ${state.wordTier === 'master' ? 'selected' : ''}>${t('all')} 9.3k</option>
         </select>
         <button class="chip ${state.punctuation ? 'active' : ''}" data-act="togglePunct">${t('punctuation')}</button>
         <button class="chip ${state.numbers ? 'active' : ''}" data-act="toggleNum">${t('numbers')}</button>
-        <button class="chip ${state.blindMode ? 'active' : ''}" data-act="toggleBlind" title="Hide errors while typing; reveal on results">Blind Zen</button>
+        <button class="chip ${state.blindMode ? 'active' : ''}" data-act="toggleBlind" title="${t('blind')}">${t('blind')}</button>
       `;
     } else if (state.mode === 'smart') {
       wrap.innerHTML = [20, 30, 50].map((v) =>
         `<button class="chip ${state.smartWords === v ? 'active' : ''}" data-act="smartWords" data-val="${v}">${v} ${t('wordsLabel')}</button>`
-      ).join('') + `<span class="divider-v"></span><button class="chip ${state.blindMode ? 'active' : ''}" data-act="toggleBlind">Blind Zen</button>`;
+      ).join('') + `<span class="divider-v"></span><button class="chip ${state.blindMode ? 'active' : ''}" data-act="toggleBlind">${t('blind')}</button>`;
     } else if (state.mode === 'story') {
-      const stories = KF.data.STORIES;
-      const doneIds = KF.storage.getProfile().completedStories || [];
+      const stories = app.data.STORIES;
+      const doneIds = app.storage.getProfile().completedStories || [];
       const opts = stories.map((st, idx) => {
         const mark = doneIds.includes(st.id) ? '✓ ' : '';
         return `<option value="${idx}" ${idx === state.storyIndex ? 'selected' : ''}>${mark}${st.category}: ${st.title}</option>`;
       }).join('');
       wrap.innerHTML = `
         <select class="select-pill" id="storyPicker">${opts}</select>
-        <span class="target-pill">${doneIds.length}/${stories.length}</span>
-        <button class="chip" data-act="nextStory">Next →</button>
+        <span class="target-pill">${stories.filter(st => doneIds.includes(st.id)).length}/${stories.length}</span>
+        <button class="chip" data-act="nextStory">${t('nextChapterBtn')} →</button>
       `;
     } else if (state.mode === 'exam') {
       wrap.innerHTML = `
@@ -160,19 +171,21 @@
         <button class="chip ${state.strictNoBackspace ? 'active' : ''}" data-act="toggleStrict">${t('strictNoBackspace')}</button>
       `;
     } else if (state.mode === 'custom') {
-      wrap.innerHTML = `<button class="chip active" data-act="openCustom">Edit / Load .txt</button>`;
+      wrap.innerHTML = `<button class="chip active" data-act="openCustom">${t('customLoadFile')}</button>`;
     }
   }
 
   function renderContextBar() {
     const bar = $('contextBar');
-    const t = (k) => KF.i18n.t(k);
 
-    if (state.challengeActive && state.mode === 'flow') {
+    if (state.differentList && state.mode === 'flow') {
+      bar.classList.remove('hidden');
+      bar.textContent = t('differentList');
+    } else if (state.challengeActive && state.mode === 'flow') {
       bar.classList.remove('hidden');
       bar.innerHTML = `
-        <span>⚔️ <strong>Friend Challenge (Seed #${state.currentSeed})</strong> — Beat your friend's <strong>${state.challengeTargetWpm} WPM</strong> Ghost on the exact same words!</span>
-        <button class="chip" id="btnExitChallenge">Exit Challenge</button>
+        <span><strong>${t('challenge')} (#${state.currentSeed})</strong> — ${t('ghostLabel')} <strong>${state.challengeTargetWpm} WPM</strong></span>
+        <button class="chip" id="btnExitChallenge">${t('exit')}</button>
       `;
       const exitBtn = $('btnExitChallenge');
       if (exitBtn) {
@@ -197,8 +210,8 @@
     } else if (state.mode === 'exam' && state.examSub === 'govt') {
       bar.classList.remove('hidden');
       bar.innerHTML = `
-        <span>🏛️ <strong>SSC / CPCT Exam Simulator</strong> — ${t('examTargetNote')}</span>
-        <span>${state.strictNoBackspace ? '🔒 Backspace Disabled' : '🔓 Backspace Allowed'}</span>
+        <span>🏛️ <strong>${t('examSubGovt')}</strong> — ${t('examTargetNote')}</span>
+        <span>${state.strictNoBackspace ? '🔒 '+t('strictNoBackspace') : '🔓 Backspace ✓'}</span>
       `;
     } else {
       bar.classList.add('hidden');
@@ -215,9 +228,9 @@
     if (state.mode === 'flow') {
       const count = state.flowSub === 'time' ? Math.max(90, state.flowTime * 3) : state.flowWords;
       if (!state.challengeActive) {
-        state.currentSeed = KF.engine.randomSeed();
+        state.currentSeed = app.engine.randomSeed();
       }
-      return KF.engine.generateFlowText(count, {
+      return app.engine.generateFlowText(count, {
         tier: state.wordTier,
         punctuation: state.punctuation,
         numbers: state.numbers,
@@ -225,30 +238,15 @@
       });
     }
 
-    if (state.challengeActive && state.mode === 'flow') {
-      bar.classList.remove('hidden');
-      bar.innerHTML = `
-        <span>⚔️ <strong>Friend Challenge (Seed #${state.currentSeed})</strong> — Beat your friend's <strong>${state.challengeTargetWpm} WPM</strong> Ghost on the exact same words!</span>
-        <button class="chip" id="btnExitChallenge">Exit Challenge</button>
-      `;
-      const exitBtn = $('btnExitChallenge');
-      if (exitBtn) {
-        exitBtn.addEventListener('click', () => {
-          state.challengeActive = false;
-          state.challengeTargetWpm = 0;
-          state.currentSeed = null;
-          startNewRun(true);
-        });
-      }
-    } else if (state.mode === 'smart') {
-      const res = KF.engine.generateSmartCoachText(state.smartWords);
+    if (state.mode === 'smart') {
+      const res = app.engine.generateSmartCoachText(state.smartWords);
       state.smartTargets = res.targets;
       state.smartColdStart = res.coldStart;
       return res.text;
     }
 
     if (state.mode === 'story') {
-      const st = KF.data.STORIES[state.storyIndex % KF.data.STORIES.length];
+      const st = app.data.STORIES[state.storyIndex % app.data.STORIES.length];
       state.currentStory = st;
       state.currentPassageTitle = st.title;
       state.currentPassageTag = st.category;
@@ -258,17 +256,17 @@
     if (state.mode === 'exam') {
       if (state.examSub === 'govt') {
         const passageCount = state.examTime >= 900 ? 20 : state.examTime >= 600 ? 14 : state.examTime >= 300 ? 8 : 3;
-        const exam = KF.engine.buildShuffledGovtExam(passageCount);
+        const exam = app.engine.buildShuffledGovtExam(passageCount);
         state.currentPassageTitle = exam.title;
-        state.currentPassageTag = 'GOVT EXAM';
+        state.currentPassageTag = t('examSubGovt');
         return exam.text;
       }
-      const list = KF.data.EXAM_PASSAGES[state.examSub] || [];
+      const list = app.data.EXAM_PASSAGES[state.examSub] || [];
       const item = list[state.examIndex % list.length];
-      if (state.examSub === 'biz' && KF.passages && KF.passages.materializeBizPassage) {
-        const dyn = KF.passages.materializeBizPassage(item);
+      if (state.examSub === 'biz' && app.passages && app.passages.materializeBizPassage) {
+        const dyn = app.passages.materializeBizPassage(item);
         state.currentPassageTitle = dyn.title;
-        state.currentPassageTag = 'BPO / DYNAMIC';
+        state.currentPassageTag = t('examSubBiz');
         return dyn.text;
       }
       state.currentPassageTitle = item.title;
@@ -277,12 +275,12 @@
     }
 
     if (state.mode === 'custom') {
-      state.currentPassageTitle = 'Custom Practice';
-      state.currentPassageTag = 'CUSTOM';
+      state.currentPassageTitle = t('customTitle');
+      state.currentPassageTag = t('navCustom');
       return state.customText;
     }
 
-    return KF.engine.generateFlowText(30, {});
+    return app.engine.generateFlowText(30, {});
   }
 
   function isTimedMode() {
@@ -304,7 +302,7 @@
 
     const text = freshText || !state.session ? buildTextForCurrentMode() : state.session.text;
 
-    state.session = KF.engine.createSession({
+    state.session = app.engine.createSession({
       mode: state.mode,
       text,
       timeLimit: getTimeLimitSec(),
@@ -329,8 +327,10 @@
     const bar = $('passageTitleBar');
     if (state.currentPassageTitle) {
       bar.classList.remove('hidden');
-      $('passageTitleText').textContent = state.currentPassageTitle;
-      $('passageTag').textContent = state.currentPassageTag;
+      $('passageTitleText').textContent = state.mode === 'custom' ? t('customTitle') : state.currentPassageTitle;
+      $('passageTag').textContent = state.mode === 'custom' ? t('navCustom') :
+        state.mode === 'exam' ? t({govt:'examSubGovt',biz:'examSubBiz',code:'examSubCode'}[state.examSub]) :
+        state.currentPassageTag;
     } else {
       bar.classList.add('hidden');
     }
@@ -364,13 +364,13 @@
   }
 
   function updateKeyboardGuide() {
-    const profile = KF.storage.getProfile();
+    const profile = app.storage.getProfile();
     if (!profile.settings.showKeyboard) return;
     const nextChar = state.session && !state.session.finished
       ? state.session.chars[state.session.cursor]
       : '';
-    $('kbModeLabel').textContent = KF.i18n.t('keyboardLegendTitle');
-    KF.charts.renderKeyboard($('keyboardContainer'), 'guide', null, nextChar);
+    $('kbModeLabel').textContent = app.i18n.t('keyboardLegendTitle');
+    app.charts.renderKeyboard($('keyboardContainer'), 'guide', null, nextChar);
   }
 
   function updateHUD(reset) {
@@ -382,10 +382,10 @@
       if (isTimedMode()) {
         const lim = getTimeLimitSec();
         $('hudPrimary').textContent = lim >= 60 ? `${Math.floor(lim / 60)}:${String(lim % 60).padStart(2, '0')}` : `${lim}s`;
-        $('hudPrimaryLbl').textContent = KF.i18n.t('timeLabel');
+        $('hudPrimaryLbl').textContent = app.i18n.t('timeLabel');
       } else {
         $('hudPrimary').textContent = `0/${s ? s.chars.length : 0}`;
-        $('hudPrimaryLbl').textContent = KF.i18n.t('wordsLabel');
+        $('hudPrimaryLbl').textContent = app.i18n.t('wordsLabel');
       }
       $('hudWpm').textContent = '0';
       $('hudAcc').textContent = '100%';
@@ -393,14 +393,14 @@
       $('comboVal').textContent = '0';
       $('comboBadge').classList.remove('hot', 'flow-state');
       $('raceFill').style.width = '0%';
-      const ghostMode = KF.storage.getProfile().settings.ghost;
+      const ghostMode = app.storage.getProfile().settings.ghost;
       $('raceGhost').classList.toggle('hidden', ghostMode === 'off');
       $('raceGhost').style.left = '0%';
       return;
     }
 
     const now = performance.now();
-    const m = KF.engine.calcMetrics(s, now);
+    const m = app.engine.calcMetrics(s, now);
 
     if (isTimedMode()) {
       const rem = Math.max(0, Math.ceil(s.config.timeLimit - m.elapsedSec));
@@ -422,10 +422,10 @@
     $('arenaCard').classList.toggle('flow-glow', m.combo >= 40);
 
     // Progress track & Ghost update
-    const profile = KF.storage.getProfile();
+    const profile = app.storage.getProfile();
     const ghostWpm = (state.challengeActive && state.mode === 'flow')
       ? state.challengeTargetWpm
-      : KF.engine.getGhostTargetWpm(profile.settings.ghost, profile);
+      : app.engine.getGhostTargetWpm(profile.settings.ghost, profile);
 
     let pct = 0;
     let gPct = 0;
@@ -445,7 +445,7 @@
 
     if (ghostWpm > 0) {
       $('raceGhost').classList.remove('hidden');
-      const gIdx = KF.engine.getGhostIndex(s, ghostWpm, now);
+      const gIdx = app.engine.getGhostIndex(s, ghostWpm, now);
       if (state.lastGhostIdx >= 0 && state.charNodes[state.lastGhostIdx]) {
         state.charNodes[state.lastGhostIdx].classList.remove('ghost-pos');
       }
@@ -473,7 +473,7 @@
       const now = performance.now();
       state.sampleTick += 1;
       if (state.sampleTick % 5 === 0) {
-        KF.engine.sampleTimeline(s, now);
+        app.engine.sampleTimeline(s, now);
       }
       updateHUD(false);
 
@@ -499,20 +499,20 @@
     stopTimer();
     document.body.classList.remove('typing-active');
     const s = state.session;
-    KF.engine.sampleTimeline(s, s.endTime || performance.now());
-    const m = KF.engine.calcMetrics(s, s.endTime || performance.now());
+    app.engine.sampleTimeline(s, s.endTime || performance.now());
+    const m = app.engine.calcMetrics(s, s.endTime || performance.now());
 
-    const mistakes = KF.engine.analyzeMistakes(s);
-    const profile = KF.storage.getProfile();
+    const mistakes = app.engine.analyzeMistakes(s);
+    const profile = app.storage.getProfile();
     const ghostWpm = (state.challengeActive && state.mode === 'flow')
       ? state.challengeTargetWpm
-      : KF.engine.getGhostTargetWpm(profile.settings.ghost, profile);
+      : app.engine.getGhostTargetWpm(profile.settings.ghost, profile);
     const beatGhost = ghostWpm > 0 && m.wpm > ghostWpm && m.acc >= 90;
     const sscPassed = state.mode === 'exam' && state.examSub === 'govt' && m.wpm >= 35 && mistakes.officialErrorPct <= 5;
     state.lastRunMetrics = m;
 
     // Save to offline profile
-    const { isNewPB, newlyUnlocked } = KF.storage.recordRun({
+    const { isNewPB, newlyUnlocked } = app.storage.recordRun({
       mode: state.mode,
       wpm: m.wpm,
       rawWpm: m.rawWpm,
@@ -532,11 +532,12 @@
     });
 
     if (isNewPB || beatGhost || m.acc >= 97 || (newlyUnlocked && newlyUnlocked.length > 0)) {
-      KF.audio.playMilestone();
+      app.audio.playMilestone();
     }
 
     updateTopBarStats();
-    renderResults(m, isNewPB, { beatGhost, ghostWpm, newlyUnlocked, mistakes });
+    state.result = [m, isNewPB, { beatGhost, ghostWpm, newlyUnlocked, mistakes }];
+    renderResults(...state.result);
   }
 
   function renderResults(m, isNewPB, extra) {
@@ -557,11 +558,11 @@
     if (info.beatGhost) {
       ghostBadge.classList.remove('hidden');
       ghostBadge.textContent = state.challengeActive
-        ? `⚔️ CHALLENGE WON! (Beat ${info.ghostWpm} WPM)`
-        : `👻 BEAT ${info.ghostWpm} WPM GHOST!`;
+        ? `⚔️ ${t('won')} (${info.ghostWpm} WPM)`
+        : `👻 ${t('won')} (${info.ghostWpm} WPM)`;
     } else if (state.challengeActive) {
       ghostBadge.classList.remove('hidden');
-      ghostBadge.textContent = `⚔️ Target: ${info.ghostWpm} WPM — Retry!`;
+      ghostBadge.textContent = `⚔️ ${info.ghostWpm} WPM · ${t('restartBtn')}`;
     } else {
       ghostBadge.classList.add('hidden');
     }
@@ -571,25 +572,25 @@
     const unlockBanner = $('resUnlockBanner');
     if (info.newlyUnlocked && info.newlyUnlocked.length > 0) {
       unlockBanner.classList.remove('hidden');
-      unlockBanner.innerHTML = '🏆 Achievement Unlocked: ' + info.newlyUnlocked.map((a) => `<span>${a.icon} <strong>${a.title}</strong></span>`).join(' · ');
+      unlockBanner.innerHTML = '🏆 ' + t('achieve') + ' · ' + info.newlyUnlocked.map((a) => `<span>${a.icon} <strong>${a.title}</strong></span>`).join(' · ');
     } else {
       unlockBanner.classList.add('hidden');
     }
 
-    const mistakes = info.mistakes || KF.engine.analyzeMistakes(state.session);
+    const mistakes = info.mistakes || app.engine.analyzeMistakes(state.session);
     const examBadge = $('resExamBadge');
     const examBar = $('examBreakdownBar');
     if (state.mode === 'exam' && state.examSub === 'govt') {
       const passed = m.wpm >= 35 && mistakes.officialErrorPct <= 5;
       examBadge.classList.remove('hidden', 'badge-pass', 'badge-fail');
       examBadge.classList.add(passed ? 'badge-pass' : 'badge-fail');
-      examBadge.textContent = passed ? `✓ ${KF.i18n.t('examPass')}` : `✕ ${KF.i18n.t('examFail')}`;
+      examBadge.textContent = passed ? `✓ ${app.i18n.t('examPass')}` : `✕ ${app.i18n.t('examFail')}`;
       examBar.classList.remove('hidden');
       examBar.innerHTML = `
-        <span><strong>SSC / CPCT Official Breakdown:</strong></span>
-        <span>Full Mistakes: <strong style="color:var(--bad);">${mistakes.fullMistakes}</strong></span>
-        <span>Half Mistakes: <strong style="color:var(--accent);">${mistakes.halfMistakes}</strong></span>
-        <span>Official Error %: <strong style="color:${mistakes.officialErrorPct <= 5 ? 'var(--good)' : 'var(--bad)'};">${mistakes.officialErrorPct}%</strong> (Limit ≤5%)</span>
+        <span><strong>SSC / CPCT</strong></span>
+        <span>${t('full')} <strong style="color:var(--bad);">${mistakes.fullMistakes}</strong></span>
+        <span>${t('half')} <strong style="color:var(--accent);">${mistakes.halfMistakes}</strong></span>
+        <span>${t('errors')} <strong style="color:${mistakes.officialErrorPct <= 5 ? 'var(--good)' : 'var(--bad)'};">${mistakes.officialErrorPct}%</strong> (≤5%)</span>
       `;
     } else {
       examBadge.classList.add('hidden');
@@ -602,20 +603,20 @@
       diffCard.classList.remove('hidden');
       const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       $('wordDiffStrip').innerHTML = mistakes.diffItems.map((d) =>
-        `<span class="diff-pill ${d.kind}" title="${d.kind === 'half' ? 'Half Mistake (case/punct)' : 'Full Mistake'}"><span class="exp">${esc(d.expected)}</span><span>→</span><span class="typ">${esc(d.typed)}</span></span>`
+        `<span class="diff-pill ${d.kind}" title="${d.kind === 'half' ? t('half') : t('full')}"><span class="exp">${esc(d.expected)}</span><span>→</span><span class="typ">${esc(d.typed)}</span></span>`
       ).join('');
     } else {
       diffCard.classList.add('hidden');
     }
 
     // Speed & Error Sparkline
-    KF.charts.renderRunChart($('resChartBox'), state.session.timeline);
+    app.charts.renderRunChart($('resChartBox'), state.session.timeline);
 
     // Smart Coach Diagnosis
-    const weak = KF.storage.getWeaknesses(state.session.keyStats, state.session.bigramStats);
+    const weak = app.storage.getWeaknesses(state.session.keyStats, state.session.bigramStats);
     const coachBody = $('coachBody');
     if (weak.weakKeys.length === 0 && weak.weakBigrams.length === 0) {
-      coachBody.innerHTML = `<p>${KF.i18n.t('coachGreatJob')}</p>`;
+      coachBody.innerHTML = `<p>${app.i18n.t('coachGreatJob')}</p>`;
     } else {
       const kChips = weak.weakKeys.map((k) =>
         `<span class="weak-chip">${k.key.toUpperCase()} (${k.avgMs}ms · ${k.acc}%)</span>`
@@ -624,8 +625,8 @@
         `<span class="weak-chip">${b.bigram} (${b.avgMs}ms)</span>`
       ).join('');
       coachBody.innerHTML = `
-        ${kChips ? `<div style="margin-bottom:8px;"><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">${KF.i18n.t('weakKeysLabel')}</div><div class="weak-list">${kChips}</div></div>` : ''}
-        ${bChips ? `<div><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">${KF.i18n.t('weakBigramsLabel')}</div><div class="weak-list">${bChips}</div></div>` : ''}
+        ${kChips ? `<div style="margin-bottom:8px;"><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">${app.i18n.t('weakKeysLabel')}</div><div class="weak-list">${kChips}</div></div>` : ''}
+        ${bChips ? `<div><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">${app.i18n.t('weakBigramsLabel')}</div><div class="weak-list">${bChips}</div></div>` : ''}
       `;
     }
 
@@ -639,14 +640,15 @@
     }
 
     // Switch on-screen keyboard to Post-Run Heatmap!
-    const profile = KF.storage.getProfile();
+    const profile = app.storage.getProfile();
     if (profile.settings.showKeyboard) {
-      $('kbModeLabel').textContent = KF.i18n.t('heatmapTitle');
-      KF.charts.renderKeyboard($('keyboardContainer'), 'heatmap', state.session.keyStats, '');
+      $('kbModeLabel').textContent = app.i18n.t('heatmapTitle');
+      app.charts.renderKeyboard($('keyboardContainer'), 'heatmap', state.session.keyStats, '');
     }
   }
 
   function handleKeyDown(e) {
+    if ($('appGuide').open) return;
     // Ignore when any modal is open
     const openModal = document.querySelector('.modal-backdrop:not(.hidden)');
     if (openModal) {
@@ -685,10 +687,10 @@
     }
 
     const now = performance.now();
-    const res = KF.engine.handleKeyInput(state.session, e.key, now);
+    const res = app.engine.handleKeyInput(state.session, e.key, now);
 
     if (res.type === 'ignored' || res.type === 'blocked') {
-      if (res.type === 'blocked') KF.audio.playKey(false, true);
+      if (res.type === 'blocked') app.audio.playKey(false, true);
       return;
     }
 
@@ -705,7 +707,7 @@
       if (state.charNodes[res.cursor]) {
         state.charNodes[res.cursor].className = 'ch current';
       }
-      KF.audio.playKey(false, false);
+      app.audio.playKey(false, false);
     } else {
       const prevNode = state.charNodes[res.index];
       if (prevNode) {
@@ -716,7 +718,7 @@
       if (nextNode) {
         nextNode.classList.add('current');
       }
-      KF.audio.playKey(e.key === ' ', res.type === 'wrong');
+      app.audio.playKey(e.key === ' ', res.type === 'wrong');
     }
 
     scrollStreamToCursor();
@@ -733,24 +735,37 @@
     $('hiddenInput').focus({ preventScroll: true });
   }
 
+  function achievementHint(a) {
+    if (app.i18n.getLang() === 'en') return a.desc;
+    const labels = {
+      'first-run': t('runs')+' ≥1', 'perfect-acc': t('accuracy')+' 100% · '+t('wordsLabel')+' ≥8',
+      'flow-50': t('combo')+' ≥50', 'ghost-slayer': t('ghostLabel')+' · '+t('won')+' ≥90%',
+      'ssc-ready': 'SSC/CPCT · '+t('examPass'), 'story-5': t('navStory')+' ×5',
+      'smart-3': t('navSmart')+' ×3', 'code-ninja': t('examSubCode')+' ×3',
+      'streak-7': t('streakLabel')+' ≥7'
+    };
+    if (a.id.startsWith('speed-')) return '≥'+a.id.slice(6)+' WPM · '+t('accuracy')+' ≥90%';
+    return labels[a.id] || a.desc;
+  }
+
   function openGrowthModal() {
-    const profile = KF.storage.getProfile();
+    const profile = app.storage.getProfile();
     $('gBestWpm').textContent = String(profile.stats.bestWpm);
-    $('gAvgWpm').textContent = String(KF.storage.getRecentAvgWpm());
+    $('gAvgWpm').textContent = String(app.storage.getRecentAvgWpm());
     $('gTotalWords').textContent = profile.stats.totalWords.toLocaleString();
-    $('gStreak').textContent = `${KF.storage.getStreakDays()}d`;
+    $('gStreak').textContent = `${app.storage.getStreakDays()}d`;
 
-    KF.charts.renderTrendChart($('growthTrendBox'), profile.history);
-    KF.charts.renderKeyboard($('growthHeatmapBox'), 'heatmap', profile.keyStats, '');
-    KF.charts.renderStreakCalendar($('growthStreakBox'), profile.dailyActivity);
+    app.charts.renderTrendChart($('growthTrendBox'), profile.history);
+    app.charts.renderKeyboard($('growthHeatmapBox'), 'heatmap', profile.keyStats, '');
+    app.charts.renderStreakCalendar($('growthStreakBox'), profile.dailyActivity);
 
-    const achs = KF.storage.getAchievements();
+    const achs = app.storage.getAchievements();
     const unlockedCount = achs.filter((a) => a.unlocked).length;
     $('gAchCount').textContent = `${unlockedCount}/${achs.length}`;
     $('growthAchievementsBox').innerHTML = achs.map((a) => `
       <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
         <div class="ach-title">${a.icon} ${a.title}</div>
-        <div class="ach-desc">${a.desc}</div>
+        <div class="ach-desc">${achievementHint(a)}</div>
       </div>
     `).join('');
 
@@ -758,7 +773,7 @@
   }
 
   function openQuestsModal() {
-    const quests = KF.storage.getQuestsList();
+    const quests = app.storage.getQuestsList();
     $('questList').innerHTML = quests.map((q) => {
       const pct = Math.round((q.current / q.target) * 100);
       return `
@@ -816,8 +831,8 @@
       else if (act === 'toggleBlind') state.blindMode = !state.blindMode;
       else if (act === 'smartWords') state.smartWords = parseInt(val, 10);
       else if (act === 'nextStory') {
-        const stories = KF.data.STORIES;
-        const doneIds = KF.storage.getProfile().completedStories || [];
+        const stories = app.data.STORIES;
+        const doneIds = app.storage.getProfile().completedStories || [];
         let nextIdx = (state.storyIndex + 1) % stories.length;
         for (let offset = 1; offset <= stories.length; offset++) {
           const cand = (state.storyIndex + offset) % stories.length;
@@ -851,7 +866,7 @@
     // Arena buttons
     $('btnRestart').addEventListener('click', () => startNewRun(false));
     $('btnNewText').addEventListener('click', () => {
-      if (state.mode === 'story') state.storyIndex = (state.storyIndex + 1) % KF.data.STORIES.length;
+      if (state.mode === 'story') state.storyIndex = (state.storyIndex + 1) % app.data.STORIES.length;
       if (state.mode === 'exam') state.examIndex += 1;
       renderSubControls();
       startNewRun(true);
@@ -860,7 +875,7 @@
     // Results buttons
     $('btnResRetry').addEventListener('click', () => startNewRun(false));
     $('btnResNext').addEventListener('click', () => {
-      if (state.mode === 'story') state.storyIndex = (state.storyIndex + 1) % KF.data.STORIES.length;
+      if (state.mode === 'story') state.storyIndex = (state.storyIndex + 1) % app.data.STORIES.length;
       if (state.mode === 'exam') state.examIndex += 1;
       renderSubControls();
       startNewRun(true);
@@ -874,71 +889,78 @@
 
     $('btnChallengeFriend').addEventListener('click', () => {
       const m = state.lastRunMetrics;
-      if (!m || !state.currentSeed) return;
+      if (!m || !state.currentSeed || state.mode !== 'flow') return;
       const base = (location.protocol === 'http:' || location.protocol === 'https:')
         ? `${location.origin}${location.pathname}`
-        : 'https://peterkuo.github.io/typingTestEng/';
-      const url = `${base}?seed=${state.currentSeed}&t=${state.flowTime}&tier=${state.wordTier}&punct=${state.punctuation ? 1 : 0}&num=${state.numbers ? 1 : 0}&target=${Math.max(15, m.wpm)}`;
+        : 'https://peterkuo.github.io/typing-test-en/';
+      const url = `${base}?list=${app.words.corpus}&wordSeed=${state.currentSeed}&words=${state.flowSub === 'words' ? state.flowWords : 0}&t=${state.flowTime}&tier=${state.wordTier}&punct=${state.punctuation ? 1 : 0}&num=${state.numbers ? 1 : 0}&target=${Math.max(15, m.wpm)}`;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(url).then(() => {
-          $('btnChallengeFriend').textContent = '⚔️ Challenge Link Copied!';
-          setTimeout(() => { $('btnChallengeFriend').textContent = '⚔️ Challenge Friend'; }, 1800);
+          $('btnChallengeFriend').textContent = '⚔️ '+t('copied');
+          setTimeout(() => { $('btnChallengeFriend').textContent = t('challenge'); }, 1800);
         }).catch(() => {});
       }
     });
 
+    const resultMode = () => document.querySelector('#modeTabs [data-mode="' + state.mode + '"]').textContent.trim();
     $('btnDownloadCard').addEventListener('click', () => {
       const m = state.lastRunMetrics;
       if (!m) return;
-      const profile = KF.storage.getProfile();
-      const rank = KF.data.getRank(profile.stats.bestWpm);
-      KF.charts.downloadResultCardPNG({
+      const profile = app.storage.getProfile();
+      const rank = app.data.getRank(profile.stats.bestWpm);
+      app.charts.downloadResultCardPNG({
         wpm: m.wpm,
         rawWpm: m.rawWpm,
         acc: m.acc,
         consistency: m.consistency,
         kdph: m.kdph,
-        mode: state.mode,
+        mode: resultMode(),
         rankBadge: rank.badge,
         rankName: rank.name
       });
     });
 
     $('btnCopyRes').addEventListener('click', () => {
-      const txt = `KeyFlow (${state.mode.toUpperCase()}) | ${$('resWpm').textContent} WPM | Acc ${$('resAcc').textContent} | Raw ${$('resRaw').textContent} | Consistency ${$('resCons').textContent} | KDPH ${$('resKdph').textContent}`;
+      const txt = `${document.title} (${resultMode()}) | ${$('resWpm').textContent} WPM | ${t("accuracy")} ${$('resAcc').textContent} | ${t("rawWpm")} ${$('resRaw').textContent} | ${t("consistency")} ${$('resCons').textContent} | KDPH ${$('resKdph').textContent}`;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(txt).then(() => {
-          $('btnCopyRes').textContent = KF.i18n.t('copied');
-          setTimeout(() => { $('btnCopyRes').textContent = KF.i18n.t('copyResult'); }, 1500);
+          $('btnCopyRes').textContent = app.i18n.t('copied');
+          setTimeout(() => { $('btnCopyRes').textContent = app.i18n.t('copyResult'); }, 1500);
         }).catch(() => {});
       }
     });
 
     // Top bar & HUD controls
     $('langSelect').addEventListener('change', (e) => {
-      KF.storage.updateSettings({ lang: e.target.value });
-      KF.i18n.setLang(e.target.value);
-      KF.i18n.applyToDOM();
+      app.storage.updateSettings({ lang: e.target.value });
+      const url = new URL(location.href);
+      if (url.searchParams.has('lang')) {
+        url.searchParams.delete('lang');
+        try { history.replaceState(history.state, '', url); } catch { /* restricted file URL */ }
+      }
+      app.i18n.setLang(app.i18n.resolve(e.target.value, ''));
+      app.i18n.applyToDOM();
       renderSubControls();
-      const stream = $('typingStream');
-    stream.classList.toggle('blind-mode', !!state.blindMode && (state.mode === 'flow' || state.mode === 'smart'));
-    renderContextBar();
+      renderContextBar();
+      renderPassageHeader();
+      $('hudPrimaryLbl').textContent = t(isTimedMode() ? 'timeLabel' : 'wordsLabel');
+      if (state.result && !$('resultsPanel').classList.contains('hidden')) renderResults(...state.result);
     });
 
     $('soundSelect').addEventListener('change', (e) => {
-      KF.storage.updateSettings({ sound: e.target.value });
-      KF.audio.setProfile(e.target.value);
-      KF.audio.playKey(false, false);
+      app.storage.updateSettings({ sound: e.target.value });
+      app.audio.setProfile(e.target.value);
+      app.audio.playKey(false, false);
     });
 
     $('ghostSelect').addEventListener('change', (e) => {
-      KF.storage.updateSettings({ ghost: e.target.value });
+      app.storage.updateSettings({ ghost: e.target.value });
       updateHUD(false);
     });
 
     $('btnToggleKb').addEventListener('click', () => {
-      const cur = KF.storage.getProfile().settings.showKeyboard;
-      KF.storage.updateSettings({ showKeyboard: !cur });
+      const cur = app.storage.getProfile().settings.showKeyboard;
+      app.storage.updateSettings({ showKeyboard: !cur });
       $('btnToggleKb').classList.toggle('active', !cur);
       $('keyboardSection').classList.toggle('hidden', cur);
       if (!cur) updateKeyboardGuide();
@@ -963,22 +985,22 @@
       const btn = e.target.closest('[data-theme-val]');
       if (!btn) return;
       const theme = btn.getAttribute('data-theme-val');
-      KF.storage.updateSettings({ theme });
-      applySettings(KF.storage.getProfile().settings);
+      app.storage.updateSettings({ theme });
+      applySettings(app.storage.getProfile().settings);
     });
 
     $('caretOptions').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-caret]');
       if (!btn) return;
-      KF.storage.updateSettings({ caretStyle: btn.getAttribute('data-caret') });
-      applySettings(KF.storage.getProfile().settings);
+      app.storage.updateSettings({ caretStyle: btn.getAttribute('data-caret') });
+      applySettings(app.storage.getProfile().settings);
     });
 
     $('fontOptions').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-font]');
       if (!btn) return;
-      KF.storage.updateSettings({ fontSize: btn.getAttribute('data-font') });
-      applySettings(KF.storage.getProfile().settings);
+      app.storage.updateSettings({ fontSize: btn.getAttribute('data-font') });
+      applySettings(app.storage.getProfile().settings);
     });
 
     // Custom text modal
@@ -1004,11 +1026,11 @@
 
     // Backup Export / Import / Reset
     $('btnExportJson').addEventListener('click', () => {
-      const blob = new Blob([KF.storage.exportJSON()], { type: 'application/json' });
+      const blob = new Blob([app.storage.exportJSON()], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `keyflow-backup-${KF.storage.todayStr()}.json`;
+      a.download = `english-typing-test-backup-${app.storage.todayStr()}.json`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -1020,20 +1042,20 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const imported = KF.storage.importJSON(String(reader.result || ''));
+          const imported = app.storage.importJSON(String(reader.result || ''));
           applySettings(imported.settings);
           updateTopBarStats();
           openGrowthModal();
         } catch (err) {
-          alert('Invalid KeyFlow backup file.');
+          alert(app.i18n.t('badFile'));
         }
       };
       reader.readAsText(file);
     });
 
     $('btnResetData').addEventListener('click', () => {
-      if (confirm('Reset all KeyFlow typing history and stats?')) {
-        const fresh = KF.storage.resetAll();
+      if (confirm(app.i18n.t('confirmReset'))) {
+        const fresh = app.storage.resetAll();
         applySettings(fresh.settings);
         updateTopBarStats();
         openGrowthModal();

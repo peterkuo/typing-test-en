@@ -1,0 +1,21 @@
+English typing practice word list
+
+Adapted by TaiOne from "Lists of the most frequently used (top) English
+words" by david47k, https://github.com/david47k/top-english-wordlists
+Revision b7585f32cee8e140001054ad5b0bbf373245c360
+Files: top_english_words_lower_20000.txt and top_english_words_mixed_20000.txt
+Source data: Google Books Ngram Viewer, English 20120701, years 1950-2012.
+https://storage.googleapis.com/books/ngrams/books/datasetsv3.html
+
+Both compilations and the adapted word list are licensed under Creative
+Commons Attribution 3.0 Unported (CC BY 3.0).
+https://creativecommons.org/licenses/by/3.0/
+Changes: kept lowercase English letter sequences in frequency order,
+checked capitalization, selected short words, excluded duplicates and
+some unsuitable terms, and split 9,300 entries into four practice tiers.
+Retain attribution, source, license URL and change notices when sharing.
+No endorsement by the original contributors is implied.
+
+The application license does not replace the word list license.
+Original practice exercises in js/passages.js are covered by LICENSE.
+User-entered text is not part of this distribution.

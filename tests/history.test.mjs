@@ -2,7 +2,7 @@ import {runInNewContext} from 'node:vm';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
-import {versionOf} from '../tools/history.mjs';
+import {isBlocked,versionOf} from '../tools/history.mjs';
 const read=f=>readFileSync(f,'utf8');
 test('history loads only when requested and is not precached',()=>{
   assert.match(read('index.html'),/src="\.\/versions\.js"/);
@@ -14,6 +14,12 @@ test('history loads only when requested and is not precached',()=>{
 test('historical releases are fixed, isolated and complete',()=>{
   const rows=JSON.parse(read('history/index.json'));
   const excluded=JSON.parse(read('tools/blocked-versions.json'));
+  for(let n=1;n<=7;n++) {
+    const version='v'+String(n).padStart(3,'0');
+    assert.ok(isBlocked(version));
+    assert.ok(!readdirSync('history').includes(version+'.html'));
+  }
+  assert.ok(!isBlocked('v008'));
   let prior=Infinity;
   for(const {version,commit,date} of rows){
     assert.match(version,/^v\d{3,}$/);
@@ -27,7 +33,7 @@ test('historical releases are fixed, isolated and complete',()=>{
     assert.match(html,/Content-Security-Policy.*default-src 'none'/);
     assert.match(html,/MIT License/);
     assert.doesNotMatch(html,/navigator\.serviceWorker|goatcounter\.com|gc\.zgo\.at|<script[^>]+src=|\.\/versions\.js/);
-    for(const m of html.matchAll(/(?:local|session)Storage\.(?:getItem|setItem|removeItem)\((.{0,90})/g))assert.ok(m[1].startsWith("'archive:typingTestEng:"+version+":' + "));
+    for(const m of html.matchAll(/(?:local|session)Storage\.(?:getItem|setItem|removeItem)\((.{0,90})/g))assert.ok(m[1].startsWith("'archive:typing-test-en:"+version+":' + "));
   }
   assert.deepEqual(readdirSync('history').sort(),['index.json',...rows.map(r=>r.version+'.html')].sort());
 });

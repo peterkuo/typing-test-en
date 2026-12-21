@@ -1,8 +1,9 @@
-/* KeyFlow Offline Storage, Telemetry, Streaks, Daily Quests & JSON Backup */
+/* TypingTest Offline Storage, Telemetry, Streaks, Daily Quests & JSON Backup */
 (function (global) {
   'use strict';
-  global.KeyFlow = global.KeyFlow || {};
+  global.TypingTest = global.TypingTest || {};
 
+  // Keep the original storage key so upgrades retain settings, progress and achievements.
   const STORAGE_KEY = 'keyflow_profile_v1';
 
   function todayStr() {
@@ -18,7 +19,7 @@
       version: 1,
       settings: {
         theme: 'obsidian',
-        lang: (global.KeyFlow.i18n && global.KeyFlow.i18n.detectBrowserLang) ? global.KeyFlow.i18n.detectBrowserLang() : 'en',
+        lang: 'auto',
         sound: 'thocky',
         ghost: 'pb',
         showKeyboard: true,
@@ -286,7 +287,7 @@
 
   function getQuestsList() {
     const q = profile.quests;
-    const t = (k, fallback) => (global.KeyFlow.i18n ? global.KeyFlow.i18n.t(k) : fallback);
+    const t = (k, fallback) => (global.TypingTest.i18n ? global.TypingTest.i18n.t(k) : fallback);
     return [
       {
         id: 'q-acc',
@@ -326,7 +327,7 @@
   function importJSON(str) {
     const parsed = JSON.parse(str);
     if (!parsed || typeof parsed !== 'object' || !parsed.stats) {
-      throw new Error('Invalid KeyFlow backup file');
+      throw new Error('Invalid typing backup file');
     }
     const base = createDefaultProfile();
     profile = Object.assign(base, parsed);
@@ -342,7 +343,7 @@
     return profile;
   }
 
-  global.KeyFlow.storage = {
+  global.TypingTest.storage = {
     getProfile: () => profile,
     updateSettings(patch) {
       Object.assign(profile.settings, patch);

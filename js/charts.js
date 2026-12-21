@@ -1,12 +1,14 @@
-/* KeyFlow Lightweight Pure SVG Charts & Interactive Keyboard Heatmap */
+/* TypingTest Lightweight Pure SVG Charts & Interactive Keyboard Heatmap */
 (function (global) {
   'use strict';
-  global.KeyFlow = global.KeyFlow || {};
+  global.TypingTest = global.TypingTest || {};
+
+  const t = key => global.TypingTest.i18n.t(key);
 
   function renderRunChart(container, timeline) {
     if (!container) return;
     if (!timeline || timeline.length < 2) {
-      container.innerHTML = '<div class="chart-empty">Type a few more seconds to see your speed curve.</div>';
+      container.innerHTML = '<div class="chart-empty">'+t('curve')+'</div>';
       return;
     }
 
@@ -43,7 +45,7 @@
     let errDots = '';
     timeline.forEach((d, i) => {
       if (d.errors > 0) {
-        errDots += `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(d.wpm).toFixed(1)}" r="4" class="chart-err-dot"><title>${d.sec}s: ${d.wpm} WPM (${d.errors} err)</title></circle>`;
+        errDots += `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(d.wpm).toFixed(1)}" r="4" class="chart-err-dot"><title>${d.sec}s: ${d.wpm} WPM (${t('errors')} · ${d.errors})</title></circle>`;
       }
     });
 
@@ -53,7 +55,7 @@
       .join('');
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${w} ${h}" class="kf-svg-chart" preserveAspectRatio="none">
+      <svg viewBox="0 0 ${w} ${h}" class="typing-svg-chart" preserveAspectRatio="none">
         <defs>
           <linearGradient id="kfWpmGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32" />
@@ -74,7 +76,7 @@
     if (!container) return;
     const recent = (history || []).slice(-30);
     if (recent.length < 2) {
-      container.innerHTML = '<div class="chart-empty">Complete at least 2 runs to unlock your WPM growth trend.</div>';
+      container.innerHTML = '<div class="chart-empty">'+t('trend')+'</div>';
       return;
     }
 
@@ -106,7 +108,7 @@
     }
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${w} ${h}" class="kf-svg-chart">
+      <svg viewBox="0 0 ${w} ${h}" class="typing-svg-chart">
         ${grid}
         <polyline points="${pts}" fill="none" class="chart-line-wpm" />
         ${dots}
@@ -130,7 +132,7 @@
       else if (runs >= 4) level = 3;
       else if (runs >= 2) level = 2;
       else if (runs >= 1) level = 1;
-      cells.push(`<div class="streak-cell lvl-${level}" title="${key}: ${runs} runs, ${words} words"></div>`);
+      cells.push(`<div class="streak-cell lvl-${level}" title="${key}: ${t('runs')} ${runs} · ${t('wordsLabel')} ${words}"></div>`);
     }
     container.innerHTML = `<div class="streak-grid">${cells.join('')}</div>`;
   }
@@ -138,7 +140,7 @@
   // Render QWERTY keyboard either in Finger-Guide mode or Heatmap mode
   function renderKeyboard(container, mode, keyStats, nextChar) {
     if (!container) return;
-    const rows = global.KeyFlow.data.KEYBOARD_ROWS;
+    const rows = global.TypingTest.data.KEYBOARD_ROWS;
     const normNext = (nextChar || '').toLowerCase();
 
     const html = rows.map((row) => {
@@ -157,7 +159,7 @@
           const avgMs = Math.round(st.totalMs / st.hits);
           const acc = Math.round((1 - st.errors / st.hits) * 100);
           sub = `<span class="kb-sub">${avgMs}ms</span>`;
-          title = `${label}: ${avgMs}ms avg • ${acc}% acc (${st.hits} hits)`;
+          title = `${label}: ${avgMs}ms • ${t('accuracy')} ${acc}% (×${st.hits})`;
           if (acc < 88 || avgMs > 200) extraClass += ' heat-weak';
           else if (acc >= 96 && avgMs <= 135) extraClass += ' heat-fast';
           else extraClass += ' heat-mid';
@@ -191,22 +193,16 @@
     ctx.lineWidth = 3;
     ctx.strokeRect(24, 24, 1152, 582);
 
-    // Brand badge
-    const logoGrad = ctx.createLinearGradient(64, 56, 134, 126);
-    logoGrad.addColorStop(0, '#f59e0b');
-    logoGrad.addColorStop(1, '#38bdf8');
-    ctx.fillStyle = logoGrad;
-    ctx.fillRect(64, 56, 70, 70);
-    ctx.fillStyle = '#0c0f17';
-    ctx.font = '900 32px Consolas, monospace';
-    ctx.fillText('KF', 79, 102);
-
+    const icon = document.querySelector('#brandHome img');
+    if (icon.complete && icon.naturalWidth) ctx.drawImage(icon, 64, 56, 70, 70);
+    ctx.direction = 'ltr';
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#e2e8f0';
-    ctx.font = '800 38px -apple-system, Segoe UI, sans-serif';
-    ctx.fillText('KeyFlow', 152, 98);
+    ctx.font = '800 38px "Segoe UI", sans-serif';
+    ctx.fillText(document.title, 152, 98, 970);
     ctx.fillStyle = '#94a3b8';
     ctx.font = '600 20px -apple-system, Segoe UI, sans-serif';
-    ctx.fillText(`${String(info.mode || 'FLOW').toUpperCase()} MODE  •  ${info.rankBadge || ''} ${info.rankName || ''}`, 152, 126);
+    ctx.fillText(`${info.mode}  •  ${info.rankBadge || ''} ${info.rankName || ''}`, 152, 126);
 
     // Hero WPM
     ctx.fillStyle = '#f59e0b';
@@ -218,9 +214,9 @@
 
     // Secondary stat boxes
     const stats = [
-      { lbl: 'ACCURACY', val: `${info.acc}%`, color: '#34d399' },
-      { lbl: 'RAW WPM', val: String(info.rawWpm), color: '#e2e8f0' },
-      { lbl: 'CONSISTENCY', val: `${info.consistency}%`, color: '#38bdf8' },
+      { lbl: t('accuracy'), val: `${info.acc}%`, color: '#34d399' },
+      { lbl: t('rawWpm'), val: String(info.rawWpm), color: '#e2e8f0' },
+      { lbl: t('consistency'), val: `${info.consistency}%`, color: '#38bdf8' },
       { lbl: 'KDPH', val: String(info.kdph), color: '#a78bfa' }
     ];
     stats.forEach((st, i) => {
@@ -236,21 +232,21 @@
       ctx.fillText(st.val, bx + 20, by + 64);
       ctx.fillStyle = '#94a3b8';
       ctx.font = '700 16px -apple-system, Segoe UI, sans-serif';
-      ctx.fillText(st.lbl, bx + 20, by + 96);
+      ctx.fillText(st.lbl, bx + 20, by + 96, 212);
     });
 
     // Footer URL
     ctx.fillStyle = '#64748b';
     ctx.font = '600 20px Consolas, monospace';
-    ctx.fillText('https://peterkuo.github.io/typingTestEng/   •   100% Free & Offline-First', 64, 574);
+    ctx.fillText('https://peterkuo.github.io/typing-test-en/   •   100% Free & Offline-First', 64, 574);
 
     const a = document.createElement('a');
-    a.download = `keyflow-${info.wpm}wpm-${info.acc}acc.png`;
+    a.download = `english-typing-test-${info.wpm}wpm-${info.acc}acc.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
   }
 
-  global.KeyFlow.charts = {
+  global.TypingTest.charts = {
     renderRunChart,
     renderTrendChart,
     renderStreakCalendar,

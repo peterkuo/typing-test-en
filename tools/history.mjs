@@ -2,7 +2,7 @@
 import {execFileSync} from 'node:child_process';
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-const name='typingTestEng';
+const name='typing-test-en';
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:24*1024*1024}).replaceAll('\r\n','\n');
 const read=f=>readFileSync(f,'utf8').replaceAll('\r\n','\n');
 const index='history/index.json';
@@ -40,10 +40,16 @@ function saveCopy(filename,labels) {
   },true);
 }
 
-export function fixedPage(source,license) {
+export function fixedPage(source,license,{portable=false}={}) {
   let html=source('index.html').replace('<script defer src="./versions.js"></script>','');
   const version=versionOf(html);
-  // Bundle the source assets from this release, including KeyFlow's deferred scripts.
+  // Remove the live download action before inlining any code or content.
+  if (html.includes('<!-- download:start -->')) {
+    html=html.replace(/<!-- download:start -->[\s\S]*?<!-- download:end -->/,'')
+      .replace(/\/\/ download:start[\s\S]*?\/\/ download:end/,'');
+    license+='\n\n'+source('THIRD_PARTY.txt');
+  }
+  // Bundle the source assets from this release, including the deferred scripts.
   const scripts=[];
   html=html.replace(/<script defer src="(js\/[\w.-]+\.js)"><\/script>/g,(_,path)=>{
     const body=source(path);
@@ -78,8 +84,8 @@ export function fixedPage(source,license) {
   html=html.replace('<head>','<head>\n<meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="'+policy+'">')
     .replace('</body>',()=>scripts.join('\n')+'\n</body>');
   // Offline snapshots have no multiplayer connection. Keep the training content intact.
-  // The debounce typing passage contains a quoted fetch() example.
-  if(/goatcounter\.com|gc\.zgo\.at|navigator\.serviceWorker|<script[^>]+src=|\bfetch\s*\(|XMLHttpRequest|sendBeacon|indexedDB\.|document\.cookie|localStorage\.(?!setItem\(|getItem\(|removeItem\()|sessionStorage\./i.test(html.replace('const res = await fetch(url); if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); };\u0027','')))throw Error('Unexpected network or storage dependency');
+  if(/goatcounter\.com|gc\.zgo\.at|navigator\.serviceWorker|<script[^>]+src=|\bfetch\s*\(|XMLHttpRequest|sendBeacon|indexedDB\.|document\.cookie|localStorage\.(?!setItem\(|getItem\(|removeItem\()|sessionStorage\./i.test(html))throw Error('Unexpected network or storage dependency');
+  if (portable) return html.replace('</body>',()=>'<pre hidden>'+escape(license)+'</pre>\n</body>').replace(/[ \t]+$/gm,'').trimEnd()+'\n';
   const key='archive:'+name+':'+version+':';
   html=html.replace(/\blocalStorage\.(getItem|setItem|removeItem)\(/g,(_,method)=>"localStorage."+method+"('"+key+"' + ");
   if(name==='typingStudio')license+='\n\n'+source('THIRD_PARTY_LICENSES.md');
@@ -87,16 +93,20 @@ export function fixedPage(source,license) {
   return html.replace('</body>',()=>'\n<pre hidden>'+escape(license)+'</pre>'+save+'\n</body>').replace(/[ \t]+$/gm,'').trimEnd()+'\n';
 }
 
+export function isBlocked(version) {
+  return JSON.parse(read('tools/blocked-versions.json')).includes(version);
+}
+
 export function archiveRelease(sha) {
   if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Full published commit required');
   git('merge-base','--is-ancestor',sha,'origin/main');
   const source=f=>git('show',sha+':'+f);
   const version=versionOf(source('index.html'));
-  if(JSON.parse(read('tools/blocked-versions.json')).includes(version))return [];
+  if (isBlocked(version)) return [];
   const rows=JSON.parse(read(index)),file='history/'+version+'.html';
   const previous=rows.find(row=>row.version===version);
   const date=git('show','-s','--format=%cs',sha).trim();
-  const license=git('ls-tree','--name-only',sha,'--','LICENSE').trim()?source('LICENSE'):"Original program only. Third-party text and data retain their original terms.\nMIT License\n\nCopyright (c) 2026 TaiOne\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n";
+  const license=source('LICENSE');
   if(!license.trim())throw Error('Check license');
   const html=fixedPage(source,license);
   if(previous){

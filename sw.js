@@ -3,10 +3,10 @@ const prefix = 'webapp:' + self.registration.scope + ':';
 const installed = prefix + 'manual';
 const files = [
   './',
-  './index.html', './versions.js',
+  './index.html', './versions.js', './typing-test-en.html',
   './styles.css',
-  './favicon.svg',
-  './og-image.svg',
+  './favicon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
+  './og-image.svg', './icons/og-image.png',
   './manifest.webmanifest',
   './manifest-zh-TW.webmanifest', './manifest-zh-CN.webmanifest', './manifest-ja.webmanifest',
   './manifest-ko.webmanifest', './manifest-es.webmanifest', './manifest-pt.webmanifest',
@@ -71,7 +71,15 @@ function refresh(name, check) {
       await completeHistoryMenu(name);
       if (!check) return current;
       const latest = await versionOf(await fetch('./index.html', {cache:'no-store'}));
-      if (latest <= current) return current;
+      if (latest < current) return current;
+      if (latest === current) {
+        // Earlier v008 previews used different practice data, labels or icons.
+        // A v007 worker can also cache the new page without its downloadable file.
+        if (current !== 8) return current;
+        const page = await cache.match('./index.html');
+        if ((await page.text()).includes('data-i18n="wordCredit" data-copy="v008-3"') &&
+            await cache.match('./typing-test-en.html')) return current;
+      }
     }
     // Cache.addAll commits a complete batch or leaves the old cache untouched.
     await installFiles(cache);
@@ -125,7 +133,7 @@ async function openPage(name) {
   const clean = '<script>{const launchURL=new URL(location.href);launchURL.searchParams.delete("__launch");' +
     'history.replaceState(history.state,"",launchURL.href);}</script>';
   const html = (await page.text()).replace('<head>','<head>'+clean)
-    .replace(/(src|href)="((?:\.\/)?(?:js\/[-\w.]+\.js|styles\.css|favicon\.svg|manifest[\w.-]*))"/g,'$1="$2?__assets='+tag+'"');
+    .replace(/(src|href)="((?:\.\/)?(?:js\/[-\w.]+\.js|typing-test-en\.html|styles\.css|favicon\.svg|manifest[\w.-]*))"/g,'$1="$2?__assets='+tag+'"');
   return new Response(html,{headers:htmlHeaders});
 }
 

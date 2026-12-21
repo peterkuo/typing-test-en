@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const read = f => readFileSync(new URL('../'+f, import.meta.url),'utf8');
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/typingTestEng/';
+  const entry = 'https://peterkuo.github.io/typing-test-en/';
   const code = read('index.html').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -30,13 +30,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/typingTestEng/');
-    assert.equal(u.searchParams.get('t'),'typingTestEng');
+    assert.equal(u.searchParams.get('p'),'/typing-test-en/');
+    assert.equal(u.searchParams.get('t'),'typing-test-en');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///typingTestEng/index.html','http://localhost/typingTestEng/',
-    'https://example.org/typingTestEng/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///typing-test-en/index.html','http://localhost/typing-test-en/',
+    'https://example.org/typing-test-en/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);

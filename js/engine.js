@@ -1,7 +1,7 @@
-/* KeyFlow Core Typing Engine, Smart Weakness Generator & Ghost Pacer */
+/* TypingTest Core Typing Engine, Smart Weakness Generator & Ghost Pacer */
 (function (global) {
   'use strict';
-  global.KeyFlow = global.KeyFlow || {};
+  global.TypingTest = global.TypingTest || {};
 
   function createRng(seed) {
     if (typeof seed !== 'number' || !isFinite(seed)) return Math.random;
@@ -26,7 +26,7 @@
   function generateFlowText(wordCount, opts) {
     const o = opts || {};
     const rng = createRng(o.seed);
-    const words = global.KeyFlow.data.getWordPool(o.tier || 'standard');
+    const words = global.TypingTest.data.getWordPool(o.tier || 'standard');
     const out = [];
     const punct = [',', '.', '.', '!', '?', ';', ':'];
     let capNext = !!o.punctuation;
@@ -61,8 +61,8 @@
 
   function generateSmartCoachText(wordCount) {
     // Search across the rich 5,000-word pool so every weak key/bigram gets fresh, real words
-    const words = global.KeyFlow.data.getWordPool('extended');
-    const weaknesses = global.KeyFlow.storage.getWeaknesses();
+    const words = global.TypingTest.data.getWordPool('extended');
+    const weaknesses = global.TypingTest.storage.getWeaknesses();
     const weakKeys = weaknesses.weakKeys.map((x) => x.key);
     const weakBigrams = weaknesses.weakBigrams.map((x) => x.bigram);
 
@@ -112,7 +112,7 @@
   }
 
   function buildShuffledGovtExam(passageCount) {
-    const list = (global.KeyFlow.data.EXAM_PASSAGES.govt || []).slice();
+    const list = (global.TypingTest.data.EXAM_PASSAGES.govt || []).slice();
     for (let i = list.length - 1; i > 0; i--) {
       const j = randInt(i + 1);
       const tmp = list[i];
@@ -369,7 +369,7 @@
     };
   }
 
-  global.KeyFlow.engine = {
+  global.TypingTest.engine = {
     createRng,
     randomSeed,
     generateFlowText,

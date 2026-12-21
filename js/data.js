@@ -1,7 +1,7 @@
-/* KeyFlow Data Facade — Ranks, QWERTY Finger Map, Word Tiers & Passages */
+/* TypingTest Data Facade — Ranks, QWERTY Finger Map, Word Tiers & Passages */
 (function (global) {
   'use strict';
-  global.KeyFlow = global.KeyFlow || {};
+  global.TypingTest = global.TypingTest || {};
 
   const RANKS = [
     { name: 'Novice', minWpm: 0, badge: '🌱', color: '#94a3b8' },
@@ -32,10 +32,10 @@
     ]
   ];
 
-  const wordsMod = global.KeyFlow.words || { ALL_WORDS: ['the', 'quick', 'brown', 'fox'], getPool: () => ['the', 'quick', 'brown', 'fox'] };
-  const passMod = global.KeyFlow.passages || { STORIES: [], GOVT_EXAMS: [], CODE_SNIPPETS: [], BIZ_TEMPLATES: [] };
+  const wordsMod = global.TypingTest.words || { ALL_WORDS: ['the', 'quick', 'brown', 'fox'], getPool: () => ['the', 'quick', 'brown', 'fox'] };
+  const passMod = global.TypingTest.passages || { STORIES: [], GOVT_EXAMS: [], CODE_SNIPPETS: [], BIZ_TEMPLATES: [] };
 
-  global.KeyFlow.data = {
+  global.TypingTest.data = {
     COMMON_WORDS: wordsMod.getPool('standard'),
     ALL_WORDS: wordsMod.ALL_WORDS,
     getWordPool: (tier) => wordsMod.getPool(tier),
