@@ -1,62 +1,59 @@
-# English Typing Test Technical & Product Specification (`SPEC.md`)
+# English Typing Test · Product and acceptance specification
 
-> **Version**: 2.0 Roadmap Specification  
-> **Live URL**: https://peterkuo.github.io/typing-test-en/
-> **Repository**: https://github.com/peterkuo/typing-test-en
-> **Architecture Constraint**: 100% Pure Static, Zero Build Step, Zero External Runtime Dependencies, `file://` Native Compatible.
+[Live app](https://peterkuo.github.io/typing-test-en/) · [Source](https://github.com/peterkuo/typing-test-en) · [Design rationale](PRODUCT_DESIGN.md) · [Operator notes](docs/HANDOFF.md)
 
----
+This specification records the behavior carried into v010 from v009. The earlier 2.0 roadmap described feature phases. Published versions use the vNNN sequence. This release adds documentation and verification only.
 
-## 1. Completed Foundation (v1.0 – v1.3)
+## Product contract
 
-| Layer | Implementation | Files |
-| :--- | :--- | :--- |
-| **Core Typing Engine** | Zero-latency character state machine, WPM / Raw WPM / Accuracy / Consistency / KDPH, per-key & per-bigram latency telemetry, Ghost cursor, Strict No-Backspace | `js/engine.js` |
-| **Massive Offline Corpus** | 9,300 cleaned English frequency words (Google Books Ngram (CC BY 3.0), see THIRD_PARTY.txt) in 4 tiers (`Top 250`, `Top 1.5k`, `Top 5k`, `All 9.3k`); 30 original Story & Knowledge passages including eight set in Taiwan; 20 mock exam passages (1,200+ unique words, non-repeating shuffle); 14 Code snippets; 10 Dynamic Procedural BPO templates | `js/words.js`, `js/passages.js`, `js/data.js` |
-| **Adaptive Coaching** | Real-word Smart Weakness Coach searching 5,000-word pool; Post-run diagnosis + 1-click drill | `js/engine.js`, `js/storage.js` |
-| **Web Audio Synth** | Real-time synthesized Thocky / Creamy / Clicky / Typewriter sounds & milestone chime (0 audio files) | `js/audio.js` |
-| **Visual Analytics & Persistence** | SVG WPM/Error sparkline, 30-run trend chart, 30-day streak calendar, QWERTY finger guide & heatmap, daily quests, rank ladder, JSON backup/restore | `js/charts.js`, `js/storage.js` |
-| **Global i18n (10 Languages)** | EN, 繁體中文, 简体中文, हिन्दी, ES, PT, ID, JA, KO, FR + browser auto-detect | `js/i18n.js` |
-| **SEO & Analytics** | Canonical, OG/Twitter cards, `og-image.svg`, `favicon.svg`, JSON-LD (`WebApplication` + `FAQPage`), `robots.txt`, `sitemap.xml`, HTTPS-only cookieless GoatCounter (`taione.goatcounter.com`) | `index.html`, `robots.txt`, `sitemap.xml` |
+1. **Two equally supported offline entry points.** Extract the complete project and double-click `index.html`, or open the downloaded HTML alone. Both must support practice without a server, account, build step or network. Node.js, Playwright and image tooling are for maintainers only.
+2. **Keep the typing path local.** Classic deferred scripts share `window.TypingTest`. The portable HTML inlines them. Use system fonts, Canvas and synthesized Web Audio. Keep the per-key handling target below 1 ms. Measure engine and browser handler separately and report device, workload, median and tail latency. Do not infer display latency from a synchronous timer.
+3. **Protect attention.** Prioritize desktop and laptop physical keyboards. Keep the text, caret, progress and optional finger guide readable without layout shifts. After typing starts, secondary controls dim to 22% and the practice footer to 80%. Hover or keyboard focus restores brightness. Keep explanation and FAQ content below practice in a collapsed section or in Help. No ads or login wall.
+4. **Protect progress and privacy.** Keep the existing `keyflow_profile_v1` storage key and JSON import/export. HTML downloads never contain personal results or custom text. Local file storage can differ by browser and path. The online app and installed window may share the same profile. Historical snapshots use separate storage keys.
+5. **Protect deployment and discovery.** The public project is `peterkuo/typing-test-en` on main. Preserve the Google verification tag, canonical URL, robots.txt, sitemap.xml, WebApplication and FAQPage JSON-LD, SVG artwork and PNG social preview. Only a visible top-level online visit to the production root or index.html may count once at `https://taione.goatcounter.com/count`. Send only fixed path, fixed title and cache buster. No challenge parameters, text or personal profile. A network response does not verify analytics reporting or search indexing.
 
----
+Product-specific interaction decisions take precedence over generic layout defaults. Discuss conflicts before implementing them. Preserve the product name and current public path, including in share links and PNG cards.
 
-## 2. Ordered Implementation Roadmap (v2.0 — Zero-Rework Sequence)
+## Behavior to preserve
 
-Each phase builds cleanly on prior layers without refactoring earlier modules. Every phase must pass automated verification before being committed to Git.
+| Area | Contract |
+| --- | --- |
+| Languages | 18 localized interfaces and installation names including Hindi and both Chinese variants. A valid URL language applies to the current visit, then manual choice, first browser preference and English fallback. Automatic clears the manual override. Built-in practice stays in English. See [names](tools/directory-names.json). |
+| Keyboard | Only the focused input scores characters. Ignore IME composition. Tab moves from the typing area to New Test, Shift+Tab moves back and Enter activates the focused button without a timeout. Esc restarts the same text in practice or results, or closes an open dialog first. Moving focus does not pause time. |
+| Flow | Preserve 250, 1,500, 5,000 and 9,300 frequency tiers, punctuation and numbers. Sampling allows repeats. Prioritize useful vocabulary and variety over minimum download size. Blind Zen hides red errors during Flow and Smart practice, then reveals the review. |
+| Smart Coach | Track per-key and bigram delays and errors. With no history use the standard tier. With weaknesses score the 5,000-word pool and mix targeted real words with general practice. Preserve post-run diagnosis and one-click drills. |
+| Stories | 30 original stories including eight set in Taiwan. Keep takeaway cards, unread-first selection, progress counted against current story IDs and the original profile history. |
+| Exam and professional practice | 20 original mock passages, 14 code samples in eight languages and 10 randomized business templates. Timed exam runs draw 3, 8, 14 or 20 distinct passages for 1, 5, 10 or 15 minutes. A run can also end when the text is exhausted. Keep optional strict Backspace blocking, net WPM, KDPH, word review and Hindi UI. Custom practice accepts pasted text and local TXT files. |
+| Ghost and challenges | Preserve PB and fixed pacers, personal-best fallback at 45 WPM, and seeded offline competition. Timed ghost progress follows elapsed time. Player progress follows correct characters divided by expected ghost characters. Victory requires strictly higher net WPM and at least 90% keystroke accuracy. |
+| Retention and sharing | Preserve combo feedback, synthesized sounds, 12 achievements, daily quests, 30-day activity, trends, keyboard heatmap, local backup and the 1200 × 630 PNG results card. |
 
-### Phase 1: Installable Offline PWA (`manifest.webmanifest` + `sw.js`)
-- **Goal**: Allow online visitors on GitHub Pages to install English Typing Test as a native desktop/mobile app that works 100% offline with zero manual ZIP download.
-- **Spec**:
-  - Add `manifest.webmanifest` referencing `favicon.svg` (`any`), `display: standalone`, theme/background `#0c0f17`.
-  - Add `sw.js` pre-caching all local HTML, CSS, SVG, and JS assets with cache-first + background refresh and versioned cache cleanup.
-  - Register `sw.js` in `index.html` **strictly** when `location.protocol === 'https:'` or `localhost` (never on `file://`).
-- **Acceptance**: Manifest JSON valid; every local script/CSS/SVG in `index.html` is listed in `sw.js` `PRECACHE_ASSETS`; `sw.js` passes syntax check.
+## Data and reproducibility
 
-### Phase 2: Blind Zen Mode, Official SSC/CPCT Mistake Breakdown & Word Diff Review
-- **Goal**: Deepen value for both high-speed enthusiasts (Blind Zen) and competitive exam candidates (official Full vs Half Mistakes + Error %).
-- **Spec**:
-  - **Blind Zen Toggle**: Available in Flow & Smart Coach. Adds `.blind-mode` to `#typingStream` so typed characters show uniform neutral color without red error distraction during typing; full accuracy & diff revealed on completion.
-  - **Word-Level Diff & SSC/CPCT Error Breakdown** (`js/engine.js`):
-    - Compare expected words vs typed words.
-    - **Full Mistake**: Wrong spelling (>1 char or letter mismatch), skipped/extra word.
-    - **Half Mistake**: Case-only difference (`Apple` vs `apple`) or trailing punctuation mismatch only.
-    - **Official Error %**: `((fullMistakes + halfMistakes * 0.5) / totalTypedWords) * 100`.
-    - Display Full Mistakes, Half Mistakes, and Official Error % in Exam Results; show a clean **Mistyped Words Review** strip (`expected → typed`) across all modes when mistakes occur.
-- **Acceptance**: Unit tests confirm Full/Half mistake classification, Error % formula, Blind Zen toggle, and DOM ID integrity.
+The filtered Google Books Ngram list retains CC BY 3.0 attribution. See [third-party notices](THIRD_PARTY.txt) and [rights](docs/RIGHTS.md). The 74 original exercises are separate from the word list. Do not reintroduce retired material.
 
-### Phase 3: Gamified Retention & Viral Sharing — Achievements, Ghost Victory & PNG Result Card
-- **Goal**: Maximize long-term engagement and organic word-of-mouth sharing (Reddit, WhatsApp, Telegram exam groups, X/Discord).
-- **Spec**:
-  - **Ghost Slayer Detection**: Detect when user finishes ahead of active Ghost Pacer (`wpm > ghostWpm && acc >= 90`) and display a celebratory `👻 BEAT GHOST` badge on Results.
-  - **12 Offline Achievements (`js/storage.js`)**: Automatically unlocked & persisted in `localStorage` (e.g., *First Steps*, *Perfectionist 100%*, *Flow Master 50+ Combo*, *Speedster 80+ WPM*, *Centurion 100+ WPM*, *Ghost Slayer*, *SSC Exam Ready*, *Story Scholar (5 Stories)*, *Weakness Crusher (3 Smart Drills)*, *Code Ninja*, *7-Day Streak*, *10,000 Words Club*), displayed cleanly inside the Growth modal.
-  - **1-Click Shareable PNG Result Card (`js/charts.js`)**: Pure HTML5 `<canvas>` generator (1200×630) rendering themed gradient card with WPM, Accuracy, KDPH, Consistency, Rank badge, mode label, and `peterkuo.github.io/typing-test-en` URL, downloadable with 1 click (`Download PNG Card`).
-- **Acceptance**: Unit tests verify Ghost Victory detection, achievement unlocking & persistence, and Canvas/DOM bindings.
+A challenge such as `?list=books-1&wordSeed=48291&words=0&t=30&tier=standard&punct=0&num=0&target=78` must reproduce the same text with the same settings. Positive word counts select word mode. Treat the ordered word list and generator as a compatibility contract. Review the list ID and fingerprint before changing either. A legacy seed alone shows a mismatch notice. Never silently compare different texts.
 
-### Phase 4: Serverless Seeded Friend Challenge (`?list=books-1&wordSeed=...&target=...`)
-- **Goal**: Enable head-to-head racing with friends or classrooms on the **exact same word sequence** against the challenger's Ghost — 100% pure static with zero backend!
-- **Spec**:
-  - Deterministic PRNG (`mulberry32`) in `js/engine.js` so `generateFlowText(count, { tier, punctuation, numbers, seed })` produces the exact same text for any given integer seed.
-  - Results screen includes a **"⚔️ Challenge Friend"** button that copies a URL like `?list=books-1&wordSeed=48291&mode=flow&t=30&tier=standard&target=78`.
-  - On page load, if `?list=books-1&wordSeed=` is present, English Typing Test automatically configures the matching mode/time/tier, sets the Ghost Pacer to `target` WPM (Friend's Ghost), displays a live **"⚔️ Friend Challenge: Beat 78 WPM!"** banner, and reports **Victory / Defeat** at the end!
-- **Acceptance**: Unit tests verify deterministic PRNG produces byte-identical word sequences for identical seeds and different sequences for different seeds; URL parser handles all query params cleanly; full regression suite passes.
+## Scoring and known discrepancies
+
+Use an explicit time source in tests. Current elapsed time has a 250 ms floor after starting. Raw WPM counts printable keystrokes divided by five per minute. Net WPM uses currently correct characters divided by five per minute. Accuracy uses correct printable keystrokes divided by all printable keystrokes. KDPH scales all printable keystrokes to one hour. Backspace edits the current text without erasing previous keystroke history.
+
+The app's SSC/CPCT **practice** goal is net WPM ≥35 and weighted error ≤5%. It is independent of the keystroke accuracy display. No single official scoring standard is asserted here.
+
+| Question | Intended model from the original roadmap | Current implementation to characterize |
+| --- | --- | --- |
+| Denominator | Divide full errors plus half the half-errors by the actual number of words typed and multiply by 100. | Uses the expected prefix word count, minimum one. Rounds to two decimals before the threshold comparison. |
+| Alignment | Recognize skipped and extra words as separate errors. | Pairs words by position up to the expected prefix length. A space error can shift later comparisons or leave an extra word uncounted. |
+| Half errors | Case alone or trailing punctuation alone. | Also treats matches after lowercasing and stripping non-alphanumerics as half errors, including some internal punctuation changes. |
+
+Keep known-behavior fixtures explicitly labeled. They expose disagreements for review, not evidence of exam compliance. Verify each exam authority and agree on examples before changing the scoring model.
+
+## Delivery and acceptance
+
+- Browser tabs check for a later embedded release on launch. Installed apps use the separate manual cache and Help to request updates for the next launch. Keep the service worker off local files. Check the scope-specific caches and `files` list whenever local assets change. Keep prior complete assets on failed updates.
+- Ctrl+S, ⌘S and Help on the hosted app deliver the same clean versioned HTML. A downloaded file stays fixed. History is loaded on demand, lists the three latest eligible versions first, and supports opening and downloading isolated snapshots. Exclude v001–v007. Do not restore withdrawn files for testing.
+- Before committing, run the [verification steps](README.md#local-development). Check syntax, DOM bindings, data and manifest integrity, cache coverage, deterministic text, scoring boundaries, backup round trips, offline behavior, keyboard navigation and measured latency. Record what was simulated separately from real-device checks.
+- Align the spec before changing behavior. Verify each small change, review its diff and commit it separately. Release only with approval. Check the deployed commit, actual UI, archive and both directories. Keep the runtime independent of test tooling.
+
+## Separate future decisions
+
+Exam rules, BPO percentage and telephone fields, focus presets, migration-related search traffic and metadata cleanup remain open. The generated offline and historical files currently include both noindex and index directives. Record this discrepancy without editing deployed snapshots.

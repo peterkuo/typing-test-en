@@ -23,6 +23,7 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 ## Quick Start (Online or 100% Offline)
 
 - **Play Online**: Open **[https://peterkuo.github.io/typing-test-en/](https://peterkuo.github.io/typing-test-en/)** — instant start, no login, no ads.
+- **Open the full project offline** by extracting the repository and double-clicking `index.html`. Keep the folders and their relative paths together. No server or build is required. For a single portable file use the next option.
 - **Save a clean copy** with Ctrl+S, ⌘S or **? → Download offline HTML**. Open the downloaded file directly. Its version is fixed, even online. Download it again from a newer page to upgrade. This leaves the installed app unchanged. If your browser reserves the shortcut, use Help.
 - **Keep progress separately** with JSON export and import. The HTML contains no personal progress or custom text. File storage varies across browsers. Keep a backup before moving a file or clearing data.
 - **Install** from Safari on iPhone or iPad with Share → Add to Home Screen, or from the Chrome menu on Android phones or tablets with Install or Add to Home screen. Use a physical keyboard for typing tests. Desktop and laptop computers are the main targets.
@@ -34,12 +35,12 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 | Feature | What It Does | Why You'll Love It |
 | :--- | :--- | :--- |
 | **🧠 Smart Weakness Coach** | Tracks per-key latency (ms) and bigram accuracy, then builds real-word drills from a **5,000-word frequency pool** targeting your exact weak keys. | Build speed and rhythm with real English words. |
-| **📚 9,300 Tiered Words** | Filtered English frequency list (see [data notices](THIRD_PARTY.txt)) split into **250 / 1,500 / 5,000 / 9,300**. | Scales from beginner muscle memory to infinite non-repetitive mastery. |
+| **📚 9,300 Tiered Words** | Filtered English frequency list (see [data notices](THIRD_PARTY.txt)) split into **250 / 1,500 / 5,000 / 9,300**. | Scales from beginner muscle memory to a larger variety of practice words. Random draws can repeat. |
 | **📖 30 Story & Knowledge Passages** | 30 original English stories including eight set in Taiwan, from a Tainan breakfast shop to a ferry crossing in Kaohsiung — with a **Takeaway & Vocab Card** and unread-first tracking. | Never boring. Improve your English vocabulary and learn fascinating facts while typing. |
 | **🏛️ Exam & Pro Simulator** | **20 original mock exam passages (over 1,200 distinct words)** for 1, 5, 10 or 15 minutes of SSC/CPCT practice with **KDPH** and optional **No Backspace**; **14 Code snippets** (JS/TS/Py/SQL/CSS/Go/Rust/Bash); **10 Dynamic BPO templates** with randomized IDs, dates, names & amounts every run. | These fictional exercises are for practice and are independent of official exams. |
 | **👻 Offline Ghost Race & ⚔️ Friend Challenge** | Race your **Personal Best** or fixed-speed pacers (35–115 WPM), or click **Challenge Friend** to generate a deterministic **Seeded Challenge URL** (`?list=books-1&wordSeed=...&target=WPM`) so friends race your exact Ghost on the exact same words — zero backend! | Instant "one more run" motivation and viral head-to-head challenges. |
-| **🧘 Hide errors and review results** | Hide mistakes while typing and compare the original text with your input afterward. For SSC/CPCT practice, each full mistake counts as one error and each half mistake counts as half. Divide the weighted total by the number of words typed. | The practice goal is at least 35 net WPM and a weighted word error rate of 5% or less. The accuracy display measures individual keystrokes separately. |
-| **🎹 Mechanical Keyboard Synth** | Real-time **Web Audio API** sound synthesis: *Thocky*, *Creamy*, *Clicky*, *Typewriter*, or *Mute*. | Zero audio files, zero lag, deeply satisfying tactile feedback. |
+| **🧘 Hide errors and review results** | Hide mistakes while typing and compare the original text with your input afterward. For SSC/CPCT practice, each full mistake counts as one error and each half mistake counts as half. The current calculation divides by the expected word count up to the cursor. Missed or extra spaces can affect comparisons. See [scoring limitations](SPEC.md#scoring-and-known-discrepancies). | The practice goal is at least 35 net WPM and a weighted word error rate of 5% or less. The accuracy display measures individual keystrokes separately. |
+| **🎹 Mechanical Keyboard Synth** | Real-time **Web Audio API** sound synthesis: *Thocky*, *Creamy*, *Clicky*, *Typewriter*, or *Mute*. | Synthesized locally without loading audio files. |
 | **🏆 12 Achievements, PNG Card & Installable PWA** | Unlock 12 offline trophies, download a **1200×630 PNG Result Card** with 1 click, install as a desktop/mobile **PWA**, or carry your profile via **JSON export/import**. | Built for long-term growth and effortless sharing on Reddit, WhatsApp, X & Telegram. |
 
 ---
@@ -77,7 +78,7 @@ Switch between 6 eye-friendly themes in **Settings**:
 
 ## Product Design & Competitor Analysis
 
-Read [PRODUCT_DESIGN.md](PRODUCT_DESIGN.md) for the full design rationale, architectural trade-offs, SEO strategy, and detailed comparison against Monkeytype, Keybr, 10FastFingers, TypeRacer, and IndiaTyping/Sonma.
+See [SPEC.md](SPEC.md) for current behavior, open decisions and acceptance criteria. Read [PRODUCT_DESIGN.md](PRODUCT_DESIGN.md) for the full design rationale, architectural trade-offs, SEO strategy, and detailed comparison against Monkeytype, Keybr, 10FastFingers, TypeRacer, and IndiaTyping/Sonma.
 
 ## Home Screen names
 
@@ -87,7 +88,7 @@ The suggested Home Screen name follows the current interface language. After edi
 
 ## Version history
 
-Open Help (?) and expand **Version history** while online to open a previous release in a new tab or download its standalone HTML. The three latest older releases appear first. Saved settings stay separate. Older builds are fixed and do not get updates. Before publishing, verify the previous deployment and follow the [release checklist](docs/HANDOFF.md) for both directories. The publisher verifies the prepared version and download before archiving the previous release. Releases v001 through v007 are excluded because rights to the former practice data were unclear. The list stays empty until an eligible release is archived. See [handoff](docs/HANDOFF.md).
+Open Help (?) and expand **Version history** while online to open a previous release in a new tab or download its standalone HTML. The three latest older releases appear first. Saved settings stay separate. Older builds are fixed and do not get updates. Before publishing, verify the previous deployment and follow the [release checklist](docs/HANDOFF.md) for both directories. The publisher verifies the prepared version and download before archiving the previous release. Releases v001 through v007 are excluded because rights to the former practice data were unclear. The first eligible snapshot is v008.
 
 ## Local development
 
@@ -101,6 +102,15 @@ Use Node.js 24 from the project root. Verify the local tracking reference agains
 Run `node tools/words.mjs` to check the word order against two pinned upstream files online. Use `node tools/words.mjs --write` only to reproduce the approved list. Routine builds use local files.
 
 To rebuild only the matching standalone file, run `node tools/offline.mjs`. Open `index.html` directly or use the shared preview server for web features. The optional `node tools/browser-check.mjs` uses Playwright and Microsoft Edge with isolated local profiles and a temporary loopback server. Make Playwright available to Node first. No browser testing dependencies are bundled.
+
+For a release, run the following after rebuilding the portable copy.
+
+    node --test
+    node tools/browser-check.mjs
+    node tools/offline-check.mjs
+    node tools/benchmark.mjs
+
+The first command runs deterministic engine, storage, data and delivery checks. The browser suites exercise the served app, isolated local files and cold offline starts. The benchmark reports synchronous engine and page key handling separately. Use the same device and browser for comparisons. The 1 ms target is a goal, not a guarantee of visual response time.
 
 ## Author and license
 

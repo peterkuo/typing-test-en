@@ -3,3 +3,6 @@ Thumbs.db
 *.log
 
 /.retired-local/
+
+# Private historical development notes supplied locally
+/docs/CODEX_HANDOFF.md
