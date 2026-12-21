@@ -235,7 +235,11 @@ body.typing-active .focus-dim {
   opacity: 0.22;
   transition: opacity 400ms ease;
 }
-body.typing-active .focus-dim:hover {
+body.typing-active .arena-footer {
+  opacity: 0.8;
+}
+body.typing-active .focus-dim:is(:hover, :focus-within) {
+  transition: none;
   opacity: 1;
 }
 
@@ -496,6 +500,11 @@ body.typing-active .focus-dim:hover {
   color: var(--accent);
 }
 
+/* Reserve the digits before the first keystroke so the HUD cannot push the text down. */
+#hudPrimary, #hudWpm, #hudAcc, #comboVal { min-inline-size: 4ch; }
+#hudPrimary.word-progress { min-inline-size: 7ch; }
+#hudKdph { min-inline-size: 5ch; }
+
 .hud-val.secondary {
   color: var(--text);
   font-size: 24px;
@@ -587,7 +596,12 @@ body.typing-active .focus-dim:hover {
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-.arena-card.focused {
+:is(button, select, summary, a, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.arena-card:has(.hidden-input:focus) {
   border-color: rgba(245, 158, 11, 0.42);
 }
 
@@ -666,7 +680,7 @@ body.typing-active .focus-dim:hover {
   text-decoration: none;
 }
 
-.ch.current::before {
+:where(.arena-card:has(.hidden-input:focus)) .ch.current::before {
   content: '';
   position: absolute;
   left: -1px;
@@ -678,7 +692,7 @@ body.typing-active .focus-dim:hover {
   animation: caretBlink 1s infinite;
 }
 
-.typing-stream.caret-block .ch.current {
+:where(.arena-card:has(.hidden-input:focus)) .typing-stream.caret-block .ch.current {
   background: var(--accent);
   color: #0c0f17;
 }
@@ -726,6 +740,7 @@ body.typing-active .focus-dim:hover {
 
 .arena-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -1576,16 +1591,16 @@ body.typing-active .focus-dim:hover {
       </div>
 
       <div class="arena-footer focus-dim">
-        <span id="statusHint" data-i18n="restartHint">Esc to retry the same text · Tab then Enter to start a new test</span>
+        <span id="statusHint" data-i18n="restartHint">Esc to retry · Tab to focus New Test · Enter to start</span>
         <div class="arena-actions">
-          <button class="chip" id="btnRestart" data-i18n="restartBtn">Restart (Esc)</button>
           <button class="chip" id="btnNewText" data-i18n="newTestBtn">New Test</button>
+          <button class="chip" id="btnRestart" data-i18n="restartBtn">Restart (Esc)</button>
         </div>
       </div>
     </main>
 
     <!-- Results Dashboard (shown on completion) -->
-    <section class="results-panel hidden" id="resultsPanel">
+    <section class="results-panel hidden" id="resultsPanel" tabindex="-1">
       <div class="results-header">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <h2 style="font-size:20px; font-weight:800;" id="resHeadline" data-i18n="complete">Run Complete</h2>
@@ -1662,7 +1677,7 @@ body.typing-active .focus-dim:hover {
     </section>
 
     <!-- On-Screen Keyboard (Finger Guide during typing / Heatmap on results) -->
-    <section class="keyboard-section focus-dim" dir="ltr" id="keyboardSection">
+    <section class="keyboard-section" dir="ltr" id="keyboardSection">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12px; color:var(--text-muted);">
         <span id="kbModeLabel" data-i18n="keyboardLegendTitle">Keyboard Guide</span>
         <div style="display:flex; gap:12px;">
@@ -1679,6 +1694,7 @@ body.typing-active .focus-dim:hover {
       <summary><span data-i18n="about">Free offline English typing test</span> (FAQ)</summary>
       <div class="seo-guide-body">
         <p data-i18n="restartHint"></p>
+        <p data-i18n="typingHelp"></p>
         <div class="seo-grid">
           <div>
             <h3 data-i18n="navSmart"></h3>
@@ -1856,6 +1872,8 @@ body.typing-active .focus-dim:hover {
     <div id="updateStatus" role="status"></div>
   </div>
 
+  <p data-i18n="restartHint"></p>
+  <p data-i18n="typingHelp"></p>
   <small id="author" data-i18n="author"></small>
   <small dir="ltr" style="display:block;margin-top:.6em">
     <a href="https://github.com/david47k/top-english-wordlists" target="_blank" rel="noopener noreferrer" style="color:inherit">david47k / Google Books Ngram</a>
@@ -1866,7 +1884,7 @@ body.typing-active .focus-dim:hover {
 <script>
 // Keep the current session intact. New files take effect on the next launch.
 (() => {
-  const APP_VERSION = 'v008';
+  const APP_VERSION = 'v009';
   const labels = {
   "en": ["Help","Check for updates and install","Checking…","Already up to date.","Update saved. It will apply next time you open the app.","Update failed. Try again when online.","Your browser checks for updates when you open this page.","To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.","The HTML file never updates itself, even online. Download it again for a newer version."],
   "zh-TW": ["使用說明","檢查更新並安裝","檢查中…","已是最新版。","新版已下載，下次開啟時生效。","更新失敗，請確認連線後再試。","連網開啟或重新載入此頁時，瀏覽器會自動檢查更新。","主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。","離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。"],
@@ -1954,7 +1972,8 @@ body.typing-active .focus-dim:hover {
       examSubCode: 'Code (Dev)',
       examSubBiz: 'Business / BPO',
       strictNoBackspace: 'Strict (No Backspace)',
-      restartHint: 'Esc to retry the same text · Tab then Enter to start a new test',
+      restartHint: "Esc to retry · Tab to focus New Test · Enter to start",
+      typingHelp: "Use English input in the typing area. IME composition does not count. Tab moves forward and Shift+Tab moves back. Press Enter when ready. The timer keeps running while you navigate.",
       wpm: 'WPM',
       rawWpm: 'Raw WPM',
       accuracy: 'Accuracy',
@@ -2038,7 +2057,8 @@ body.typing-active .focus-dim:hover {
       examSubCode: '程式碼 (Dev)',
       examSubBiz: '商務 / BPO',
       strictNoBackspace: '嚴格模式（禁用退格鍵）',
-      restartHint: '按 Esc 重練原文，或依序按 Tab、Enter 開始新測驗',
+      restartHint: "Esc 重練原文 · Tab 移到「換一組題目」· Enter 開始",
+      typingHelp: "請在打字區切換到英文輸入。輸入法組字時不計分。按 Tab 往前移動焦點，Shift+Tab 往回移動，準備好再按 Enter。移動焦點不會暫停計時。",
       wpm: '淨速度 WPM',
       rawWpm: '原始 WPM',
       accuracy: '正確率',
@@ -2122,7 +2142,8 @@ body.typing-active .focus-dim:hover {
       examSubCode: '代码 (Dev)',
       examSubBiz: '商务 / BPO',
       strictNoBackspace: '严格模式（禁用退格键）',
-      restartHint: '按 Esc 重练原文，或依次按 Tab、Enter 开始新测试',
+      restartHint: "Esc 重练原文 · Tab 移到“换一组题目” · Enter 开始",
+      typingHelp: "请在打字区切换到英文输入。输入法组字时不计分。按 Tab 向前移动焦点，Shift+Tab 向后移动，准备好再按 Enter。移动焦点不会暂停计时。",
       wpm: '净速度 WPM',
       rawWpm: '原始 WPM',
       accuracy: '正确率',
@@ -2206,7 +2227,8 @@ body.typing-active .focus-dim:hover {
       examSubCode: 'कोडिंग (Dev)',
       examSubBiz: 'बिज़नेस / BPO',
       strictNoBackspace: 'सख्त मोड (Backspace बंद)',
-      restartHint: 'उसी पाठ को दोहराने के लिए Esc दबाएँ। नए टेस्ट के लिए Tab और फिर Enter दबाएँ।',
+      restartHint: "Esc से दोहराएँ · Tab से नया टेस्ट चुनें · Enter से शुरू करें",
+      typingHelp: "टाइपिंग क्षेत्र में अंग्रेज़ी में टाइप करें। इनपुट विधि से अक्षर बनाते समय दबाई गई कुंजियाँ नहीं गिनी जातीं। आगे जाने के लिए Tab और पीछे जाने के लिए Shift+Tab दबाएँ। तैयार होने पर Enter दबाएँ। फ़ोकस बदलने पर टाइमर चलता रहता है।",
       wpm: 'नेट WPM',
       rawWpm: 'रॉ WPM',
       accuracy: 'सटीकता',
@@ -2290,7 +2312,8 @@ body.typing-active .focus-dim:hover {
       examSubCode: 'Código (Dev)',
       examSubBiz: 'Negocios / BPO',
       strictNoBackspace: 'Estricto (sin retroceso)',
-      restartHint: 'Esc para repetir el texto · Tab y luego Intro para otra prueba',
+      restartHint: "Esc para repetir · Tab para ir a Nuevo Test · Intro para empezar",
+      typingHelp: "Usa la entrada en inglés en el área de escritura. Las teclas pulsadas al componer con un IME no cuentan. Avanza con Tab y retrocede con Shift+Tab. Pulsa Intro cuando quieras empezar. El tiempo sigue corriendo al cambiar el foco.",
       wpm: 'PPM (WPM)',
       rawWpm: 'WPM brutas',
       accuracy: 'Precisión',
@@ -2374,7 +2397,8 @@ body.typing-active .focus-dim:hover {
       examSubCode: 'Código (Dev)',
       examSubBiz: 'Negócios / BPO',
       strictNoBackspace: 'Estrito (Sem Backspace)',
-      restartHint: 'Esc para repetir o texto · Tab e depois Enter para um novo teste',
+      restartHint: "Esc para repetir · Tab para ir a Novo Teste · Enter para iniciar",
+      typingHelp: "Use a entrada em inglês na área de digitação. As teclas usadas na composição com um IME não contam. Avance com Tab e volte com Shift+Tab. Pressione Enter quando quiser começar. O tempo continua correndo ao mudar o foco.",
       wpm: 'PPM (WPM)',
       rawWpm: 'WPM brutas',
       accuracy: 'Precisão',
@@ -2458,7 +2482,8 @@ body.typing-active .focus-dim:hover {
       examSubCode: 'Kode (Dev)',
       examSubBiz: 'Bisnis / BPO',
       strictNoBackspace: 'Ketat (Tanpa Backspace)',
-      restartHint: 'Esc untuk mengulang teks · Tekan Tab lalu Enter untuk tes baru',
+      restartHint: "Esc untuk mengulang · Tab ke Tes Baru · Enter untuk mulai",
+      typingHelp: "Gunakan input bahasa Inggris di area mengetik. Penekanan tombol saat menyusun karakter dengan IME tidak dihitung. Tab untuk maju dan Shift+Tab untuk mundur. Tekan Enter saat siap. Waktu tetap berjalan saat fokus berpindah.",
       wpm: 'WPM Bersih',
       rawWpm: 'WPM Mentah',
       accuracy: 'Akurasi',
@@ -2542,7 +2567,8 @@ body.typing-active .focus-dim:hover {
       examSubCode: 'コード (Dev)',
       examSubBiz: 'ビジネス / BPO',
       strictNoBackspace: '厳格（Backspace禁止）',
-      restartHint: 'Esc で同じ文章を再練習。Tab、Enter の順に押すと新しいテストを開始',
+      restartHint: "Esc で同じ文を再練習 · Tab で「新しい問題」へ · Enter で開始",
+      typingHelp: "入力欄では英数入力に切り替えてください。IME で変換中のキー操作は採点されません。Tab で次へ、Shift+Tab で前へ移動し、準備ができたら Enter を押します。フォーカスを移しても計測は続きます。",
       wpm: 'WPM',
       rawWpm: '総速度（WPM）',
       accuracy: '正確率',
@@ -2626,7 +2652,8 @@ body.typing-active .focus-dim:hover {
       examSubCode: '코딩 (Dev)',
       examSubBiz: '비즈니스 / BPO',
       strictNoBackspace: '엄격 모드 (백스페이스 금지)',
-      restartHint: 'Esc로 같은 글 다시 연습 · Tab을 누른 뒤 Enter로 새 테스트 시작',
+      restartHint: "Esc로 다시 연습 · Tab으로 새 테스트로 이동 · Enter로 시작",
+      typingHelp: "입력란에서 영문 입력으로 전환하세요. 입력기로 글자를 조합하는 동안에는 채점하지 않습니다. Tab으로 앞으로, Shift+Tab으로 뒤로 이동하세요. 준비되면 Enter를 누르세요. 포커스를 옮겨도 시간은 계속 흐릅니다.",
       wpm: 'WPM',
       rawWpm: '총 속도(WPM)',
       accuracy: '정확도',
@@ -2710,7 +2737,8 @@ body.typing-active .focus-dim:hover {
       examSubCode: 'Code (Dev)',
       examSubBiz: 'Affaires / BPO',
       strictNoBackspace: 'Strict (sans retour arrière)',
-      restartHint: 'Échap pour reprendre le texte · Tab puis Entrée pour un nouveau test',
+      restartHint: "Échap pour réessayer · Tab pour aller à Nouveau Test · Entrée pour démarrer",
+      typingHelp: "Passez en saisie anglaise dans la zone de frappe. Les touches utilisées pour composer un caractère avec un IME ne comptent pas. Avancez avec Tab et reculez avec Shift+Tab. Appuyez sur Entrée à votre rythme. Le chronomètre continue pendant la navigation.",
       wpm: 'MPM (WPM)',
       rawWpm: 'WPM bruts',
       accuracy: 'Précision',
@@ -2793,7 +2821,8 @@ body.typing-active .focus-dim:hover {
       "examSubCode": "Programmieren",
       "examSubBiz": "Geschäft / BPO",
       "strictNoBackspace": "Streng (keine Rücktaste)",
-      "restartHint": "Esc zum Wiederholen des Textes · Tab, dann Enter für einen neuen Test",
+      restartHint: "Esc zum Wiederholen · Tab zu „Neuer Test“ · Enter zum Starten",
+      typingHelp: "Verwende im Tippfeld die englische Eingabe. Tastendrücke während der Zeicheneingabe mit einem IME zählen nicht. Mit Tab gehst du vorwärts, mit Shift+Tab zurück. Drücke Enter, wenn du bereit bist. Die Zeit läuft beim Fokuswechsel weiter.",
       "rawWpm": "Brutto-WPM",
       "accuracy": "Genauigkeit",
       "consistency": "Gleichmäßigkeit",
@@ -2877,7 +2906,8 @@ body.typing-active .focus-dim:hover {
       "examSubCode": "Codice",
       "examSubBiz": "Affari / BPO",
       "strictNoBackspace": "Rigido (senza Backspace)",
-      "restartHint": "Esc per ripetere il testo · Tab e poi Invio per un nuovo test",
+      restartHint: "Esc per riprovare · Tab per passare a Nuovo test · Invio per iniziare",
+      typingHelp: "Usa la modalità di input inglese nell’area di digitazione. I tasti premuti durante la composizione con un IME non contano. Avanza con Tab e torna indietro con Shift+Tab. Premi Invio quando vuoi iniziare. Il tempo continua a scorrere durante la navigazione.",
       "rawWpm": "WPM lorde",
       "accuracy": "Precisione",
       "consistency": "Regolarità",
@@ -2961,7 +2991,8 @@ body.typing-active .focus-dim:hover {
       "examSubCode": "Код",
       "examSubBiz": "Бизнес / BPO",
       "strictNoBackspace": "Строгий (без Backspace)",
-      "restartHint": "Esc — повторить текст · Tab, затем Enter — новый тест",
+      restartHint: "Esc — повторить · Tab — перейти к «Новый тест» · Enter — начать",
+      typingHelp: "В поле ввода переключитесь на английскую раскладку. Нажатия при составлении символов с помощью IME не учитываются. Tab перемещает фокус вперёд, Shift+Tab — назад. Нажмите Enter, когда будете готовы. При смене фокуса отсчёт времени продолжается.",
       "rawWpm": "Общая скорость (WPM)",
       "accuracy": "Точность",
       "consistency": "Равномерность",
@@ -3045,7 +3076,8 @@ body.typing-active .focus-dim:hover {
       "examSubCode": "Kod",
       "examSubBiz": "İş / BPO",
       "strictNoBackspace": "Katı (geri silme yok)",
-      "restartHint": "Aynı metin için Esc, yeni test için önce Tab sonra Enter tuşuna basın",
+      restartHint: "Esc ile tekrarla · Tab ile yeni teste geç · Enter ile başlat",
+      typingHelp: "Yazma alanında İngilizce girişe geçin. IME ile karakter oluştururken basılan tuşlar sayılmaz. Tab ile ileri, Shift+Tab ile geri gidin. Hazır olduğunuzda Enter tuşuna basın. Odak değiştiğinde süre işlemeye devam eder.",
       "rawWpm": "Ham WPM",
       "accuracy": "Doğruluk",
       "consistency": "Tutarlılık",
@@ -3129,7 +3161,8 @@ body.typing-active .focus-dim:hover {
       "examSubCode": "برمجة",
       "examSubBiz": "أعمال / BPO",
       "strictNoBackspace": "صارم (دون حذف)",
-      "restartHint": "اضغط Esc لتكرار النص أو Tab ثم Enter لبدء اختبار جديد",
+      restartHint: "Esc للإعادة · Tab للانتقال إلى «اختبار جديد» · Enter للبدء",
+      typingHelp: "استخدم الإدخال بالإنجليزية في منطقة الكتابة. لا تُحتسب ضغطات المفاتيح أثناء تركيب الأحرف بمحرر أسلوب الإدخال. تنقّل للأمام بمفتاح Tab وللخلف بمفتاحي Shift+Tab. اضغط Enter عندما تكون مستعدًا. يستمر المؤقت أثناء التنقّل.",
       "rawWpm": "السرعة الإجمالية",
       "accuracy": "الدقة",
       "consistency": "الانتظام",
@@ -3213,7 +3246,8 @@ body.typing-active .focus-dim:hover {
       "examSubCode": "কোড",
       "examSubBiz": "ব্যবসা / BPO",
       "strictNoBackspace": "কঠোর (ব্যাকস্পেস নেই)",
-      "restartHint": "একই লেখা আবার টাইপ করতে Esc চাপুন। নতুন পরীক্ষার জন্য Tab, তারপর Enter চাপুন।",
+      restartHint: "Esc দিয়ে আবার চেষ্টা করুন · Tab দিয়ে নতুন পরীক্ষায় যান · Enter দিয়ে শুরু করুন",
+      typingHelp: "টাইপ করার জায়গায় ইংরেজি ইনপুট বেছে নিন। ইনপুট পদ্ধতি দিয়ে অক্ষর গঠনের সময় চাপা কী গণনা করা হয় না। সামনে যেতে Tab এবং পিছনে যেতে Shift+Tab চাপুন। প্রস্তুত হলে Enter চাপুন। ফোকাস বদলালেও সময় চলতে থাকে।",
       "rawWpm": "মোট WPM",
       "accuracy": "নির্ভুলতা",
       "consistency": "ধারাবাহিকতা",
@@ -3297,7 +3331,8 @@ body.typing-active .focus-dim:hover {
       "examSubCode": "Lập trình",
       "examSubBiz": "Kinh doanh / BPO",
       "strictNoBackspace": "Nghiêm ngặt (không xóa)",
-      "restartHint": "Nhấn Esc để gõ lại đoạn văn · Nhấn Tab rồi Enter để bắt đầu bài mới",
+      restartHint: "Esc để thử lại · Tab để đến Bài mới · Enter để bắt đầu",
+      typingHelp: "Chuyển sang chế độ nhập tiếng Anh trong vùng gõ. Các phím dùng để ghép ký tự bằng bộ gõ không được tính điểm. Nhấn Tab để tiến, Shift+Tab để lùi. Nhấn Enter khi đã sẵn sàng. Đồng hồ vẫn chạy khi chuyển vị trí chọn.",
       "rawWpm": "WPM thô",
       "accuracy": "Độ chính xác",
       "consistency": "Độ đều",
@@ -3381,7 +3416,8 @@ body.typing-active .focus-dim:hover {
       "examSubCode": "โค้ด",
       "examSubBiz": "ธุรกิจ / BPO",
       "strictNoBackspace": "เข้มงวด (ห้ามลบ)",
-      "restartHint": "กด Esc เพื่อฝึกข้อความเดิม หรือกด Tab แล้วกด Enter เพื่อเริ่มแบบทดสอบใหม่",
+      restartHint: "Esc เพื่อฝึกซ้ำ · Tab ไปที่ทดสอบใหม่ · Enter เพื่อเริ่ม",
+      typingHelp: "สลับเป็นภาษาอังกฤษในพื้นที่พิมพ์ ระบบจะไม่นับการกดแป้นระหว่างประกอบอักขระด้วย IME กด Tab เพื่อไปข้างหน้า หรือ Shift+Tab เพื่อย้อนกลับ กด Enter เมื่อพร้อม ตัวจับเวลาจะยังเดินต่อเมื่อเปลี่ยนโฟกัส",
       "rawWpm": "WPM รวม",
       "accuracy": "ความแม่นยำ",
       "consistency": "ความสม่ำเสมอ",
@@ -6121,7 +6157,7 @@ body.typing-active .focus-dim:hover {
     timerHandle: null,
     sampleTick: 0,
     lastGhostIdx: -1,
-    tabPressedAt: 0,
+    composing: false,
     lastRunMetrics: null,
     currentSeed: null,
     challengeActive: false,
@@ -6172,6 +6208,12 @@ body.typing-active .focus-dim:hover {
     updateTopBarStats();
     renderSubControls();
     startNewRun(true);
+    // A new line width can move the current character even without a keystroke.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(scrollStreamToCursor).observe($('typingStream'));
+    } else {
+      window.addEventListener('resize', scrollStreamToCursor);
+    }
   }
 
   function applySettings(s) {
@@ -6472,6 +6514,7 @@ body.typing-active .focus-dim:hover {
     $('hudKdphWrap').style.display = isExam ? 'flex' : 'none';
 
     if (reset || !s || !s.started) {
+      $('hudPrimary').classList.toggle('word-progress', !isTimedMode());
       if (isTimedMode()) {
         const lim = getTimeLimitSec();
         $('hudPrimary').textContent = lim >= 60 ? `${Math.floor(lim / 60)}:${String(lim % 60).padStart(2, '0')}` : `${lim}s`;
@@ -6630,7 +6673,9 @@ body.typing-active .focus-dim:hover {
 
     updateTopBarStats();
     state.result = [m, isNewPB, { beatGhost, ghostWpm, newlyUnlocked, mistakes }];
+    const wasTyping = document.activeElement === $('hiddenInput');
     renderResults(...state.result);
+    if (wasTyping) $('resultsPanel').focus({ preventScroll: true });
   }
 
   function renderResults(m, isNewPB, extra) {
@@ -6741,37 +6786,22 @@ body.typing-active .focus-dim:hover {
   }
 
   function handleKeyDown(e) {
-    if ($('appGuide').open) return;
-    // Ignore when any modal is open
-    const openModal = document.querySelector('.modal-backdrop:not(.hidden)');
-    if (openModal) {
-      if (e.key === 'Escape') openModal.classList.add('hidden');
+    // IMEs may report 229 on the keystroke before compositionstart or after compositionend.
+    if (e.defaultPrevented || e.isComposing || state.composing || e.keyCode === 229 || $('appGuide').open) return;
+    const modal = document.querySelector('.modal-backdrop:not(.hidden)');
+    if (modal) {
+      if (e.key === 'Escape') closePanel(modal);
       return;
     }
-
-    // Ignore when focused on select/button/textarea
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-    // Quick restart shortcuts: Esc or Tab + Enter
-    if (e.key === 'Escape') {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const typing = e.target === $('hiddenInput') && document.activeElement === e.target;
+    if (e.key === 'Escape' && (typing || $('resultsPanel').contains(e.target))) {
       e.preventDefault();
       startNewRun(false);
       return;
     }
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      state.tabPressedAt = Date.now();
-      return;
-    }
-    if (e.key === 'Enter' && Date.now() - state.tabPressedAt < 900) {
-      e.preventDefault();
-      startNewRun(true);
-      return;
-    }
-
-    if (!state.session || state.session.finished) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Tab and Enter use the native focus order and the same buttons as a pointer.
+    if (!typing || !state.session || state.session.finished) return;
 
     if (e.key === ' ' || e.key === 'Backspace' || e.key.length === 1) {
       e.preventDefault();
@@ -6824,7 +6854,6 @@ body.typing-active .focus-dim:hover {
   }
 
   function focusTypingInput() {
-    $('arenaCard').classList.add('focused');
     $('hiddenInput').focus({ preventScroll: true });
   }
 
@@ -6862,7 +6891,7 @@ body.typing-active .focus-dim:hover {
       </div>
     `).join('');
 
-    $('modalGrowth').classList.remove('hidden');
+    showPanel('modalGrowth');
   }
 
   function openQuestsModal() {
@@ -6879,13 +6908,42 @@ body.typing-active .focus-dim:hover {
         </div>
       `;
     }).join('');
-    $('modalQuests').classList.remove('hidden');
+    showPanel('modalQuests');
+  }
+
+  let panelOpener;
+  function showPanel(id) {
+    const panel = $(id);
+    panelOpener = document.activeElement;
+    panel.classList.remove('hidden');
+    document.querySelector('.app-shell').inert = true;
+    (panel.querySelector('textarea') || panel.querySelector('[data-close]')).focus();
+  }
+
+  function closePanel(panel) {
+    panel.classList.add('hidden');
+    document.querySelector('.app-shell').inert = false;
+    panelOpener?.focus({ preventScroll: true });
+    panelOpener = null;
   }
 
   function bindEvents() {
     document.addEventListener('keydown', handleKeyDown);
 
-    $('arenaCard').addEventListener('click', focusTypingInput);
+    const input = $('hiddenInput');
+    input.addEventListener('compositionstart', () => { state.composing = true; });
+    const clearComposition = () => {
+      state.composing = false;
+      input.value = '';
+    };
+    input.addEventListener('compositionend', clearComposition);
+    input.addEventListener('blur', clearComposition);
+    input.addEventListener('input', e => {
+      if (!state.composing && !e.isComposing) input.value = '';
+    });
+    $('arenaCard').addEventListener('click', e => {
+      if (!e.target.closest('button')) focusTypingInput();
+    });
     $('brandHome').addEventListener('click', () => {
       state.mode = 'flow';
       document.querySelectorAll('.mode-tab').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mode') === 'flow'));
@@ -6903,7 +6961,7 @@ body.typing-active .focus-dim:hover {
       renderSubControls();
       if (mode === 'custom') {
         $('customTextarea').value = state.customText;
-        $('modalCustom').classList.remove('hidden');
+        showPanel('modalCustom');
       } else {
         startNewRun(true);
       }
@@ -6938,7 +6996,7 @@ body.typing-active .focus-dim:hover {
       else if (act === 'toggleStrict') state.strictNoBackspace = !state.strictNoBackspace;
       else if (act === 'openCustom') {
         $('customTextarea').value = state.customText;
-        $('modalCustom').classList.remove('hidden');
+        showPanel('modalCustom');
         return;
       }
 
@@ -7062,14 +7120,14 @@ body.typing-active .focus-dim:hover {
     // Modals
     $('btnGrowth').addEventListener('click', openGrowthModal);
     $('btnQuests').addEventListener('click', openQuestsModal);
-    $('btnSettings').addEventListener('click', () => $('modalSettings').classList.remove('hidden'));
+    $('btnSettings').addEventListener('click', () => showPanel('modalSettings'));
 
     document.querySelectorAll('[data-close]').forEach((btn) => {
-      btn.addEventListener('click', () => $(btn.getAttribute('data-close')).classList.add('hidden'));
+      btn.addEventListener('click', () => closePanel($(btn.getAttribute('data-close'))));
     });
     document.querySelectorAll('.modal-backdrop').forEach((bg) => {
       bg.addEventListener('click', (e) => {
-        if (e.target === bg) bg.classList.add('hidden');
+        if (e.target === bg) closePanel(bg);
       });
     });
 
@@ -7101,7 +7159,7 @@ body.typing-active .focus-dim:hover {
       const val = $('customTextarea').value.trim();
       if (val.length >= 5) {
         state.customText = val;
-        $('modalCustom').classList.add('hidden');
+        closePanel($('modalCustom'));
         startNewRun(true);
       }
     });

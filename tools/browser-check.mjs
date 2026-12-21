@@ -37,6 +37,13 @@ try {
     await page.goto(url,{waitUntil:'commit'});
     await page.waitForSelector('#typingStream .current');
   };
+  const keys=await browser.newContext({locale:'en',viewport:{width:1366,height:820}});
+  const practice=await keys.newPage();
+  check(practice);
+  await open(practice,base);
+  await keyboardChecks(practice);
+  await sustainedTyping(practice);
+  await keys.close();
   const save=async(page,act)=>{
     const [d]=await Promise.all([page.waitForEvent('download'),act()]);
     assert.equal(d.suggestedFilename(),'typing-test-en-'+version+'.html');
@@ -129,6 +136,7 @@ try {
       if(mode!=='file')assert.equal(await page.getAttribute('#installManifest','href'),'./manifest'+(code==='en'?'':'-'+code)+'.webmanifest');
       assert.notEqual(await page.textContent('[data-i18n="about"]'), 'about');
       await page.click('#appHelp');
+      assert.match(await page.textContent('#appGuide [data-i18n="typingHelp"]'),/Shift\+Tab/);
       assert.equal(await page.isVisible('#update'),mode==='installed');
       assert.equal(await page.isVisible('#download'),mode!=='file');
       const status = await page.innerText('#updateStatus');
@@ -145,19 +153,19 @@ try {
     }
     console.log(mode,'18 locales, title, Help, installation metadata');
   };
-  // Simulate the earlier v008 preview in this isolated browser profile only.
-  if (version==='v008') {
-    await p.evaluate(async()=>{
-      const name=(await caches.keys()).find(k=>k.endsWith(':browser'));
-      const cache=await caches.open(name);
-      const page=await (await cache.match('./index.html')).text();
-      await cache.put('./index.html',new Response(page.replace('data-copy="v008-3"','data-copy="v008-2"')));
-      await cache.put('./js/words.js',new Response('throw Error("stale preview");'));
-    });
-    await open(p,base);
-    assert.equal(await p.evaluate(()=>TypingTest.words.corpus),'books-1');
-    console.log('Old preview cache replaced');
-  }
+  // Simulate an older browser cache without publishing or loading retired material.
+  await p.evaluate(async version=>{
+    const name=(await caches.keys()).find(k=>k.endsWith(':browser'));
+    const cache=await caches.open(name);
+    const page=await (await cache.match('./index.html')).text();
+    const older='v'+String(Number(version.slice(1))-1).padStart(3,'0');
+    await cache.put('./index.html',new Response(page.replace("APP_VERSION = '"+version+"'","APP_VERSION = '"+older+"'")));
+    await cache.put('./js/words.js',new Response('throw Error("stale preview");'));
+  },version);
+  await open(p,base);
+  assert.equal(await p.evaluate(()=>TypingTest.words.corpus),'books-1');
+  assert.equal(await p.textContent('#appVersion'),version);
+  console.log('Old browser cache replaced');
   await all(p,'browser');
   await p.selectOption('#langSelect','zh-TW');
   await p.click('[data-mode="smart"]');
@@ -232,4 +240,121 @@ try {
   server.close();
   if(existsSync(copy))unlinkSync(copy);
   rmdirSync(dir);
+}
+
+// Run in a separate context so no test changes language, results or progress elsewhere.
+async function keyboardChecks(page) {
+  const focus = () => page.evaluate(() => document.activeElement.id);
+  const marks = () => page.locator('.ch.correct, .ch.wrong').count();
+  const key = k => page.keyboard.press(k);
+  const type = s => page.keyboard.type(s);
+  const opacity = selector => page.locator(selector).evaluate(el => Number(getComputedStyle(el).opacity));
+  await page.mouse.move(0,0);
+  assert.equal(await focus(),'hiddenInput');
+  const first = await page.locator('.ch.current').textContent();
+  await page.evaluate(k => {
+    const input = document.activeElement;
+    for (const props of [{key:k,isComposing:true},{key:k,keyCode:229}]) {
+      input.dispatchEvent(new KeyboardEvent('keydown',{...props,bubbles:true,cancelable:true}));
+    }
+    input.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
+  },first);
+  await type(first);
+  await page.evaluate(()=>document.activeElement.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true})));
+  assert.equal(await marks(),0);
+  assert.equal(await page.locator('body.typing-active').count(),0);
+  const ime = await page.context().newCDPSession(page);
+  await ime.send('Input.imeSetComposition',{text:'ㄧ',selectionStart:1,selectionEnd:1});
+  await ime.send('Input.insertText',{text:'一'});
+  await ime.detach();
+  assert.equal(await page.inputValue('#hiddenInput'),'');
+  assert.equal(await marks(),0);
+  assert.equal(await page.locator('body.typing-active').count(),0);
+  await type(first);
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.mode-bar')).opacity==='0.22');
+  assert.equal(await opacity('#keyboardSection'),1);
+  assert.equal(await opacity('.arena-footer'),0.8);
+  await key('Tab');
+  assert.equal(await focus(),'btnNewText');
+  assert.equal(await opacity('.arena-footer'),1);
+  await type('x');
+  assert.equal(await marks(),1);
+  await key('Shift+Tab');
+  assert.equal(await focus(),'hiddenInput');
+  await key('Backspace');
+  assert.equal(await marks(),0);
+  await type(first);
+  await page.evaluate(()=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',isComposing:true,bubbles:true})));
+  assert.equal(await marks(),1);
+  await key('Escape');
+  assert.equal(await marks(),0);
+  await key('Shift+Tab');
+  assert.equal(await focus(),'btnToggleKb');
+  await key('Space');
+  assert.equal(await marks(),0);
+  await key('Space');
+  await key('Tab');
+  assert.equal(await focus(),'hiddenInput');
+  await page.click('#btnSettings');
+  await key('Tab');
+  assert.ok(await page.evaluate(()=>document.activeElement.closest('#modalSettings')!==null));
+  await key('Escape');
+  assert.equal(await focus(),'btnSettings');
+  await page.click('[data-mode="story"]');
+  const story = await page.textContent('#typingStream');
+  await key('Tab');
+  assert.equal(await focus(),'btnNewText');
+  await page.waitForTimeout(1100); // Beyond the former 900 ms shortcut window.
+  await key('Enter');
+  assert.equal(await focus(),'hiddenInput');
+  assert.notEqual(await page.textContent('#typingStream'),story);
+  await key('Tab');
+  await key('Tab');
+  assert.equal(await focus(),'btnRestart');
+  await key('Enter');
+  assert.equal(await focus(),'hiddenInput');
+  console.log('Composition, focus, keyboard navigation, delayed Enter and guide contrast');
+}
+
+async function sustainedTyping(page) {
+  await page.setViewportSize({width:768,height:820});
+  await page.click('[data-mode="exam"]');
+  for (const lang of ['ko','tr','ar']) {
+    await page.selectOption('#langSelect',lang);
+    await page.focus('#hiddenInput');
+    await page.keyboard.press('Escape');
+    const before = await page.locator('#typingViewport').boundingBox();
+    await page.keyboard.type(await page.locator('.ch.current').textContent());
+    assert.equal((await page.locator('#typingViewport').boundingBox()).y,before.y,lang);
+  }
+  await page.setViewportSize({width:1366,height:820});
+  await page.click('[data-mode="custom"]');
+  await page.fill('#customTextarea','practice typing '.repeat(80));
+  await page.click('#btnStartCustom');
+  await page.evaluate(async()=>{
+    const input = document.activeElement;
+    for (let i=0;i<1050;i++) {
+      input.dispatchEvent(new KeyboardEvent('keydown',{key:'practice typing '[i%16],bubbles:true,cancelable:true}));
+      if (i%50===49) await new Promise(requestAnimationFrame);
+    }
+  });
+  const check = async () => {
+    await page.waitForFunction(()=>{
+      const c=document.querySelector('.ch.current').getBoundingClientRect();
+      const view=document.querySelector('#typingViewport').getBoundingClientRect();
+      return c.top>=view.top && c.bottom<=view.bottom;
+    },null,{timeout:2000});
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'hiddenInput');
+    assert.equal(await page.locator('.ch.correct').count(),1050);
+  };
+  await check();
+  for (const width of [768,390,1366]) {
+    await page.setViewportSize({width,height:820});
+    await check();
+  }
+  await page.evaluate(()=>document.documentElement.requestFullscreen());
+  await check();
+  await page.evaluate(()=>document.exitFullscreen());
+  await check();
+  console.log('1050 keystrokes, cursor, resizing and full screen');
 }

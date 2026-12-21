@@ -251,16 +251,16 @@
       </div>
 
       <div class="arena-footer focus-dim">
-        <span id="statusHint" data-i18n="restartHint">Esc to retry the same text · Tab then Enter to start a new test</span>
+        <span id="statusHint" data-i18n="restartHint">Esc to retry · Tab to focus New Test · Enter to start</span>
         <div class="arena-actions">
-          <button class="chip" id="btnRestart" data-i18n="restartBtn">Restart (Esc)</button>
           <button class="chip" id="btnNewText" data-i18n="newTestBtn">New Test</button>
+          <button class="chip" id="btnRestart" data-i18n="restartBtn">Restart (Esc)</button>
         </div>
       </div>
     </main>
 
     <!-- Results Dashboard (shown on completion) -->
-    <section class="results-panel hidden" id="resultsPanel">
+    <section class="results-panel hidden" id="resultsPanel" tabindex="-1">
       <div class="results-header">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <h2 style="font-size:20px; font-weight:800;" id="resHeadline" data-i18n="complete">Run Complete</h2>
@@ -337,7 +337,7 @@
     </section>
 
     <!-- On-Screen Keyboard (Finger Guide during typing / Heatmap on results) -->
-    <section class="keyboard-section focus-dim" dir="ltr" id="keyboardSection">
+    <section class="keyboard-section" dir="ltr" id="keyboardSection">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12px; color:var(--text-muted);">
         <span id="kbModeLabel" data-i18n="keyboardLegendTitle">Keyboard Guide</span>
         <div style="display:flex; gap:12px;">
@@ -354,6 +354,7 @@
       <summary><span data-i18n="about">Free offline English typing test</span> (FAQ)</summary>
       <div class="seo-guide-body">
         <p data-i18n="restartHint"></p>
+        <p data-i18n="typingHelp"></p>
         <div class="seo-grid">
           <div>
             <h3 data-i18n="navSmart"></h3>
@@ -592,6 +593,8 @@
     <div role="status" id="saveStatus"></div>
   </section>
   <!-- download:end -->
+  <p data-i18n="restartHint"></p>
+  <p data-i18n="typingHelp"></p>
   <small id="author" data-i18n="author"></small>
   <small dir="ltr" style="display:block;margin-top:.6em">
     <a href="https://github.com/david47k/top-english-wordlists" target="_blank" rel="noopener noreferrer" style="color:inherit">david47k / Google Books Ngram</a>
@@ -602,7 +605,7 @@
 <script>
 // Keep the current session intact. New files take effect on the next launch.
 (() => {
-  const APP_VERSION = 'v008';
+  const APP_VERSION = 'v009';
   const labels = {
   "en": ["Help","Check for updates and install","Checking…","Already up to date.","Update saved. It will apply next time you open the app.","Update failed. Try again when online.","Your browser checks for updates when you open this page.","To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.","The HTML file never updates itself, even online. Download it again for a newer version."],
   "zh-TW": ["使用說明","檢查更新並安裝","檢查中…","已是最新版。","新版已下載，下次開啟時生效。","更新失敗，請確認連線後再試。","連網開啟或重新載入此頁時，瀏覽器會自動檢查更新。","主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。","離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。"],
@@ -651,7 +654,7 @@
   const link = el('download');
   link.download = 'typing-test-en-' + APP_VERSION + '.html';
   document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || e.altKey || e.shiftKey || e.ctrlKey === e.metaKey || e.key.toLowerCase() !== 's') return;
+    if (e.isComposing || e.keyCode === 229 || e.defaultPrevented || e.altKey || e.shiftKey || e.ctrlKey === e.metaKey || e.key.toLowerCase() !== 's') return;
     e.preventDefault();
     if (!e.repeat) link.click();
   }, true);

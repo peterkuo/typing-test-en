@@ -141,7 +141,11 @@ body.typing-active .focus-dim {
   opacity: 0.22;
   transition: opacity 400ms ease;
 }
-body.typing-active .focus-dim:hover {
+body.typing-active .arena-footer {
+  opacity: 0.8;
+}
+body.typing-active .focus-dim:is(:hover, :focus-within) {
+  transition: none;
   opacity: 1;
 }
 
@@ -402,6 +406,11 @@ body.typing-active .focus-dim:hover {
   color: var(--accent);
 }
 
+/* Reserve the digits before the first keystroke so the HUD cannot push the text down. */
+#hudPrimary, #hudWpm, #hudAcc, #comboVal { min-inline-size: 4ch; }
+#hudPrimary.word-progress { min-inline-size: 7ch; }
+#hudKdph { min-inline-size: 5ch; }
+
 .hud-val.secondary {
   color: var(--text);
   font-size: 24px;
@@ -493,7 +502,12 @@ body.typing-active .focus-dim:hover {
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-.arena-card.focused {
+:is(button, select, summary, a, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.arena-card:has(.hidden-input:focus) {
   border-color: rgba(245, 158, 11, 0.42);
 }
 
@@ -572,7 +586,7 @@ body.typing-active .focus-dim:hover {
   text-decoration: none;
 }
 
-.ch.current::before {
+:where(.arena-card:has(.hidden-input:focus)) .ch.current::before {
   content: '';
   position: absolute;
   left: -1px;
@@ -584,7 +598,7 @@ body.typing-active .focus-dim:hover {
   animation: caretBlink 1s infinite;
 }
 
-.typing-stream.caret-block .ch.current {
+:where(.arena-card:has(.hidden-input:focus)) .typing-stream.caret-block .ch.current {
   background: var(--accent);
   color: #0c0f17;
 }
@@ -632,6 +646,7 @@ body.typing-active .focus-dim:hover {
 
 .arena-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }

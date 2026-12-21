@@ -28,7 +28,7 @@
     timerHandle: null,
     sampleTick: 0,
     lastGhostIdx: -1,
-    tabPressedAt: 0,
+    composing: false,
     lastRunMetrics: null,
     currentSeed: null,
     challengeActive: false,
@@ -79,6 +79,12 @@
     updateTopBarStats();
     renderSubControls();
     startNewRun(true);
+    // A new line width can move the current character even without a keystroke.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(scrollStreamToCursor).observe($('typingStream'));
+    } else {
+      window.addEventListener('resize', scrollStreamToCursor);
+    }
   }
 
   function applySettings(s) {
@@ -379,6 +385,7 @@
     $('hudKdphWrap').style.display = isExam ? 'flex' : 'none';
 
     if (reset || !s || !s.started) {
+      $('hudPrimary').classList.toggle('word-progress', !isTimedMode());
       if (isTimedMode()) {
         const lim = getTimeLimitSec();
         $('hudPrimary').textContent = lim >= 60 ? `${Math.floor(lim / 60)}:${String(lim % 60).padStart(2, '0')}` : `${lim}s`;
@@ -537,7 +544,9 @@
 
     updateTopBarStats();
     state.result = [m, isNewPB, { beatGhost, ghostWpm, newlyUnlocked, mistakes }];
+    const wasTyping = document.activeElement === $('hiddenInput');
     renderResults(...state.result);
+    if (wasTyping) $('resultsPanel').focus({ preventScroll: true });
   }
 
   function renderResults(m, isNewPB, extra) {
@@ -648,37 +657,22 @@
   }
 
   function handleKeyDown(e) {
-    if ($('appGuide').open) return;
-    // Ignore when any modal is open
-    const openModal = document.querySelector('.modal-backdrop:not(.hidden)');
-    if (openModal) {
-      if (e.key === 'Escape') openModal.classList.add('hidden');
+    // IMEs may report 229 on the keystroke before compositionstart or after compositionend.
+    if (e.defaultPrevented || e.isComposing || state.composing || e.keyCode === 229 || $('appGuide').open) return;
+    const modal = document.querySelector('.modal-backdrop:not(.hidden)');
+    if (modal) {
+      if (e.key === 'Escape') closePanel(modal);
       return;
     }
-
-    // Ignore when focused on select/button/textarea
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-    // Quick restart shortcuts: Esc or Tab + Enter
-    if (e.key === 'Escape') {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const typing = e.target === $('hiddenInput') && document.activeElement === e.target;
+    if (e.key === 'Escape' && (typing || $('resultsPanel').contains(e.target))) {
       e.preventDefault();
       startNewRun(false);
       return;
     }
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      state.tabPressedAt = Date.now();
-      return;
-    }
-    if (e.key === 'Enter' && Date.now() - state.tabPressedAt < 900) {
-      e.preventDefault();
-      startNewRun(true);
-      return;
-    }
-
-    if (!state.session || state.session.finished) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Tab and Enter use the native focus order and the same buttons as a pointer.
+    if (!typing || !state.session || state.session.finished) return;
 
     if (e.key === ' ' || e.key === 'Backspace' || e.key.length === 1) {
       e.preventDefault();
@@ -731,7 +725,6 @@
   }
 
   function focusTypingInput() {
-    $('arenaCard').classList.add('focused');
     $('hiddenInput').focus({ preventScroll: true });
   }
 
@@ -769,7 +762,7 @@
       </div>
     `).join('');
 
-    $('modalGrowth').classList.remove('hidden');
+    showPanel('modalGrowth');
   }
 
   function openQuestsModal() {
@@ -786,13 +779,42 @@
         </div>
       `;
     }).join('');
-    $('modalQuests').classList.remove('hidden');
+    showPanel('modalQuests');
+  }
+
+  let panelOpener;
+  function showPanel(id) {
+    const panel = $(id);
+    panelOpener = document.activeElement;
+    panel.classList.remove('hidden');
+    document.querySelector('.app-shell').inert = true;
+    (panel.querySelector('textarea') || panel.querySelector('[data-close]')).focus();
+  }
+
+  function closePanel(panel) {
+    panel.classList.add('hidden');
+    document.querySelector('.app-shell').inert = false;
+    panelOpener?.focus({ preventScroll: true });
+    panelOpener = null;
   }
 
   function bindEvents() {
     document.addEventListener('keydown', handleKeyDown);
 
-    $('arenaCard').addEventListener('click', focusTypingInput);
+    const input = $('hiddenInput');
+    input.addEventListener('compositionstart', () => { state.composing = true; });
+    const clearComposition = () => {
+      state.composing = false;
+      input.value = '';
+    };
+    input.addEventListener('compositionend', clearComposition);
+    input.addEventListener('blur', clearComposition);
+    input.addEventListener('input', e => {
+      if (!state.composing && !e.isComposing) input.value = '';
+    });
+    $('arenaCard').addEventListener('click', e => {
+      if (!e.target.closest('button')) focusTypingInput();
+    });
     $('brandHome').addEventListener('click', () => {
       state.mode = 'flow';
       document.querySelectorAll('.mode-tab').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mode') === 'flow'));
@@ -810,7 +832,7 @@
       renderSubControls();
       if (mode === 'custom') {
         $('customTextarea').value = state.customText;
-        $('modalCustom').classList.remove('hidden');
+        showPanel('modalCustom');
       } else {
         startNewRun(true);
       }
@@ -845,7 +867,7 @@
       else if (act === 'toggleStrict') state.strictNoBackspace = !state.strictNoBackspace;
       else if (act === 'openCustom') {
         $('customTextarea').value = state.customText;
-        $('modalCustom').classList.remove('hidden');
+        showPanel('modalCustom');
         return;
       }
 
@@ -969,14 +991,14 @@
     // Modals
     $('btnGrowth').addEventListener('click', openGrowthModal);
     $('btnQuests').addEventListener('click', openQuestsModal);
-    $('btnSettings').addEventListener('click', () => $('modalSettings').classList.remove('hidden'));
+    $('btnSettings').addEventListener('click', () => showPanel('modalSettings'));
 
     document.querySelectorAll('[data-close]').forEach((btn) => {
-      btn.addEventListener('click', () => $(btn.getAttribute('data-close')).classList.add('hidden'));
+      btn.addEventListener('click', () => closePanel($(btn.getAttribute('data-close'))));
     });
     document.querySelectorAll('.modal-backdrop').forEach((bg) => {
       bg.addEventListener('click', (e) => {
-        if (e.target === bg) bg.classList.add('hidden');
+        if (e.target === bg) closePanel(bg);
       });
     });
 
@@ -1008,7 +1030,7 @@
       const val = $('customTextarea').value.trim();
       if (val.length >= 5) {
         state.customText = val;
-        $('modalCustom').classList.add('hidden');
+        closePanel($('modalCustom'));
         startNewRun(true);
       }
     });

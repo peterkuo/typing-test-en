@@ -57,7 +57,8 @@ Old challenge links use another word list. Request a new link to race on the sam
 ## Keyboard Shortcuts
 
 - `Esc` — Instant restart (same text)
-- `Tab` then `Enter` — Generate a fresh test immediately
+- From the typing area, press `Tab` to focus New Test, then `Enter` whenever ready. Use `Shift+Tab` to move back.
+- Only the focused typing area scores keystrokes. Switch to English input before typing. IME composition does not start a test or count as typing. Moving focus does not pause a running timer.
 - Click anywhere in the text box — Refocus instantly
 
 ---
