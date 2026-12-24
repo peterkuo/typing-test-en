@@ -1580,7 +1580,9 @@
       "input": "Typing input",
       "ads": "No ads",
       "wordCredit": "Filtered word list",
-      "differentList": "This challenge used a different word list. Ask for a new link. You can still practice here."
+      "differentList": "This challenge used a different word list. Ask for a new link. You can still practice here.",
+      "moreApps": "View other apps by TaiOne ↗",
+      "moreAppsAria": "View other apps by TaiOne (opens in a new tab)"
     },
     "zh-TW": {
       "blind": "隱藏錯字",
@@ -1622,7 +1624,9 @@
       "input": "打字輸入區",
       "ads": "無廣告",
       "wordCredit": "篩選後的字表",
-      "differentList": "這個挑戰使用不同的字表，請朋友重新分享連結。你可以先自由練習。"
+      "differentList": "這個挑戰使用不同的字表，請朋友重新分享連結。你可以先自由練習。",
+      "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+      "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）"
     },
     "zh-CN": {
       "blind": "隐藏错字",
@@ -1664,7 +1668,9 @@
       "input": "打字输入区",
       "ads": "无广告",
       "wordCredit": "筛选后的词表",
-      "differentList": "这个挑战使用不同的词表，请朋友重新分享链接。你可以先自由练习。"
+      "differentList": "这个挑战使用不同的词表，请朋友重新分享链接。你可以先自由练习。",
+      "moreApps": "查看 TaiOne 的其他应用 ↗",
+      "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）"
     },
     "ja": {
       "blind": "ミスを隠す",
@@ -1706,7 +1712,9 @@
       "input": "文字入力",
       "ads": "広告なし",
       "wordCredit": "抽出した単語リスト",
-      "differentList": "別の単語リストの対戦です。新しいリンクを依頼してください。ここでは通常の練習ができます。"
+      "differentList": "別の単語リストの対戦です。新しいリンクを依頼してください。ここでは通常の練習ができます。",
+      "moreApps": "TaiOne の他のアプリを見る ↗",
+      "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）"
     },
     "ko": {
       "blind": "오류 숨기기",
@@ -1748,7 +1756,9 @@
       "input": "타자 입력",
       "ads": "광고 없음",
       "wordCredit": "선별한 단어 목록",
-      "differentList": "다른 단어 목록으로 만든 대결입니다. 새 링크를 요청하세요. 여기서는 일반 연습이 가능합니다."
+      "differentList": "다른 단어 목록으로 만든 대결입니다. 새 링크를 요청하세요. 여기서는 일반 연습이 가능합니다.",
+      "moreApps": "TaiOne의 다른 앱 보기 ↗",
+      "moreAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열기)"
     },
     "es": {
       "blind": "Ocultar errores",
@@ -1790,7 +1800,9 @@
       "input": "Entrada de texto",
       "ads": "Sin anuncios",
       "wordCredit": "Lista filtrada",
-      "differentList": "Este reto usa otra lista. Pide un enlace nuevo. Puedes seguir practicando aquí."
+      "differentList": "Este reto usa otra lista. Pide un enlace nuevo. Puedes seguir practicando aquí.",
+      "moreApps": "Ver otras apps de TaiOne ↗",
+      "moreAppsAria": "Ver otras apps de TaiOne (se abre en una pestaña nueva)"
     },
     "pt": {
       "blind": "Ocultar erros",
@@ -1832,7 +1844,9 @@
       "input": "Entrada de texto",
       "ads": "Sem anúncios",
       "wordCredit": "Lista filtrada",
-      "differentList": "Este desafio usa outra lista. Peça um novo link. Você pode continuar praticando aqui."
+      "differentList": "Este desafio usa outra lista. Peça um novo link. Você pode continuar praticando aqui.",
+      "moreApps": "Ver outros apps de TaiOne ↗",
+      "moreAppsAria": "Ver outros apps de TaiOne (abre em uma nova aba)"
     },
     "fr": {
       "blind": "Masquer les erreurs",
@@ -1874,7 +1888,9 @@
       "input": "Saisie",
       "ads": "Sans publicité",
       "wordCredit": "Liste filtrée",
-      "differentList": "Ce défi utilise une autre liste. Demandez un nouveau lien. Vous pouvez vous entraîner ici."
+      "differentList": "Ce défi utilise une autre liste. Demandez un nouveau lien. Vous pouvez vous entraîner ici.",
+      "moreApps": "Voir les autres applications de TaiOne ↗",
+      "moreAppsAria": "Voir les autres applications de TaiOne (s’ouvre dans un nouvel onglet)"
     },
     "de": {
       "blind": "Fehler ausblenden",
@@ -1916,7 +1932,9 @@
       "input": "Texteingabe",
       "ads": "Werbefrei",
       "wordCredit": "Gefilterte Wortliste",
-      "differentList": "Diese Herausforderung nutzt eine andere Wortliste. Bitte um einen neuen Link. Hier kannst du weiter üben."
+      "differentList": "Diese Herausforderung nutzt eine andere Wortliste. Bitte um einen neuen Link. Hier kannst du weiter üben.",
+      "moreApps": "Weitere Apps von TaiOne ansehen ↗",
+      "moreAppsAria": "Weitere Apps von TaiOne ansehen (öffnet sich in einem neuen Tab)"
     },
     "it": {
       "blind": "Nascondi errori",
@@ -1958,7 +1976,9 @@
       "input": "Immissione testo",
       "ads": "Senza pubblicità",
       "wordCredit": "Elenco filtrato",
-      "differentList": "La sfida usa un altro elenco. Chiedi un nuovo link. Puoi continuare a esercitarti qui."
+      "differentList": "La sfida usa un altro elenco. Chiedi un nuovo link. Puoi continuare a esercitarti qui.",
+      "moreApps": "Vedi altre app di TaiOne ↗",
+      "moreAppsAria": "Vedi altre app di TaiOne (si apre in una nuova scheda)"
     },
     "ru": {
       "blind": "Скрыть ошибки",
@@ -2000,7 +2020,9 @@
       "input": "Ввод текста",
       "ads": "Без рекламы",
       "wordCredit": "Отобранные слова",
-      "differentList": "В этом задании другой список слов. Попросите новую ссылку. Здесь можно тренироваться."
+      "differentList": "В этом задании другой список слов. Попросите новую ссылку. Здесь можно тренироваться.",
+      "moreApps": "Другие приложения TaiOne ↗",
+      "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)"
     },
     "tr": {
       "blind": "Hataları gizle",
@@ -2042,7 +2064,9 @@
       "input": "Yazma alanı",
       "ads": "Reklamsız",
       "wordCredit": "Filtrelenmiş kelimeler",
-      "differentList": "Bu yarış farklı bir liste kullanıyor. Yeni bir bağlantı isteyin. Burada alıştırma yapabilirsiniz."
+      "differentList": "Bu yarış farklı bir liste kullanıyor. Yeni bir bağlantı isteyin. Burada alıştırma yapabilirsiniz.",
+      "moreApps": "TaiOne’ın diğer uygulamalarını gör ↗",
+      "moreAppsAria": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)"
     },
     "ar": {
       "blind": "إخفاء الأخطاء",
@@ -2084,7 +2108,9 @@
       "input": "إدخال النص",
       "ads": "دون إعلانات",
       "wordCredit": "قائمة كلمات منقحة",
-      "differentList": "يستخدم التحدي قائمة أخرى. اطلب رابطًا جديدًا. يمكنك التدريب هنا."
+      "differentList": "يستخدم التحدي قائمة أخرى. اطلب رابطًا جديدًا. يمكنك التدريب هنا.",
+      "moreApps": "تصفّح تطبيقات TaiOne الأخرى ↗",
+      "moreAppsAria": "تصفّح تطبيقات TaiOne الأخرى (يُفتح في علامة تبويب جديدة)"
     },
     "hi": {
       "blind": "गलतियाँ छिपाएँ",
@@ -2126,7 +2152,9 @@
       "input": "टाइपिंग क्षेत्र",
       "ads": "बिना विज्ञापन",
       "wordCredit": "चुनी हुई शब्द सूची",
-      "differentList": "इस चुनौती की शब्द सूची अलग है। नया लिंक माँगें। यहाँ अभ्यास कर सकते हैं।"
+      "differentList": "इस चुनौती की शब्द सूची अलग है। नया लिंक माँगें। यहाँ अभ्यास कर सकते हैं।",
+      "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+      "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
     },
     "bn": {
       "blind": "ভুল লুকান",
@@ -2168,7 +2196,9 @@
       "input": "টাইপ করার জায়গা",
       "ads": "বিজ্ঞাপন নেই",
       "wordCredit": "বাছাই করা শব্দ",
-      "differentList": "এই চ্যালেঞ্জে অন্য শব্দতালিকা ব্যবহৃত হয়েছে। নতুন লিংক চান। এখানে অনুশীলন করতে পারেন।"
+      "differentList": "এই চ্যালেঞ্জে অন্য শব্দতালিকা ব্যবহৃত হয়েছে। নতুন লিংক চান। এখানে অনুশীলন করতে পারেন।",
+      "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
+      "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
     },
     "id": {
       "blind": "Sembunyikan kesalahan",
@@ -2210,7 +2240,9 @@
       "input": "Masukan teks",
       "ads": "Tanpa iklan",
       "wordCredit": "Daftar tersaring",
-      "differentList": "Tantangan ini memakai daftar lain. Minta tautan baru. Anda tetap bisa berlatih di sini."
+      "differentList": "Tantangan ini memakai daftar lain. Minta tautan baru. Anda tetap bisa berlatih di sini.",
+      "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
+      "moreAppsAria": "Lihat aplikasi TaiOne lainnya (terbuka di tab baru)"
     },
     "vi": {
       "blind": "Ẩn lỗi",
@@ -2252,7 +2284,9 @@
       "input": "Nhập văn bản",
       "ads": "Không quảng cáo",
       "wordCredit": "Danh sách đã lọc",
-      "differentList": "Thử thách dùng danh sách từ khác. Hãy xin liên kết mới. Bạn vẫn có thể luyện tại đây."
+      "differentList": "Thử thách dùng danh sách từ khác. Hãy xin liên kết mới. Bạn vẫn có thể luyện tại đây.",
+      "moreApps": "Xem các ứng dụng khác của TaiOne ↗",
+      "moreAppsAria": "Xem các ứng dụng khác của TaiOne (mở trong thẻ mới)"
     },
     "th": {
       "blind": "ซ่อนข้อผิดพลาด",
@@ -2294,7 +2328,9 @@
       "input": "ช่องพิมพ์",
       "ads": "ไม่มีโฆษณา",
       "wordCredit": "รายการคำที่คัดแล้ว",
-      "differentList": "การแข่งขันนี้ใช้รายการคำอื่น โปรดขอลิงก์ใหม่ คุณยังฝึกที่นี่ได้"
+      "differentList": "การแข่งขันนี้ใช้รายการคำอื่น โปรดขอลิงก์ใหม่ คุณยังฝึกที่นี่ได้",
+      "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
+      "moreAppsAria": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)"
     }
   };
   for (const code of Object.keys(controls)) Object.assign(TRANSLATIONS[code], controls[code]);
@@ -2393,6 +2429,9 @@
       }
       document.querySelectorAll('.modal-close,[data-close]').forEach(el => el.setAttribute('aria-label', this.t('close')));
       document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = this.t(el.dataset.i18nTitle); });
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+        el.setAttribute('aria-label', this.t(el.dataset.i18nAria));
+      });
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
         el.textContent = this.t(key);

@@ -106,6 +106,11 @@
 #appVersion { line-height: 44px; margin-inline-end: 12px }
 #update:not([hidden]) { display: block; padding: 10px 16px; font: inherit; background: #206150; color: white; border: 0; border-radius: 12px; cursor: pointer; min-height: 44px }
 #updateStatus:not(:empty) { margin-top: 8px }
+.app-release-inline { display:inline-flex; align-items:baseline; gap:4px; font:13px/1 var(--font-mono); color:var(--text); white-space:nowrap; user-select:text }
+.app-release-inline .app-by { color:var(--text-muted) }
+.guide-more-apps { border-top:1px solid #cad9d4; margin-top:1em; padding-top:.8em }
+#moreApps { display:inline-flex; align-items:center; min-height:44px; color:#206150; font-weight:600; text-decoration:underline; overflow-wrap:anywhere }
+#moreApps:focus-visible { outline:2px solid #206150; outline-offset:2px; border-radius:6px }
 </style>
   <script defer src="./versions.js"></script>
 </head>
@@ -122,6 +127,7 @@
       </div>
 
       <div class="top-actions">
+        <span class="app-release-inline" dir="ltr"><span id="headerVersion"></span> <span class="app-by">by TaiOne</span></span>
         <button type="button" id="appHelp" aria-haspopup="dialog" aria-label="Help">?</button>
         <div class="rank-pill" id="rankPill" data-i18n-title="growthTitle" title="Your current typing rank">
           <span id="rankBadge">🌱</span>
@@ -601,11 +607,14 @@
     · <span data-i18n="wordCredit" data-copy="v008-3">Filtered word list</span> ·
     <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" style="color:inherit">CC BY 3.0</a>
   </small>
+  <div class="guide-more-apps">
+    <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-i18n="moreApps" data-i18n-aria="moreAppsAria">View other apps by TaiOne ↗</a>
+  </div>
 </dialog>
 <script>
 // Keep the current session intact. New files take effect on the next launch.
 (() => {
-  const APP_VERSION = 'v010';
+  const APP_VERSION = 'v011';
   const labels = {
   "en": ["Help","Check for updates and install","Checking…","Already up to date.","Update saved. It will apply next time you open the app.","Update failed. Try again when online.","Your browser checks for updates when you open this page.","To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.","The HTML file never updates itself, even online. Download it again for a newer version."],
   "zh-TW": ["使用說明","檢查更新並安裝","檢查中…","已是最新版。","新版已下載，下次開啟時生效。","更新失敗，請確認連線後再試。","連網開啟或重新載入此頁時，瀏覽器會自動檢查更新。","主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。","離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。"],
@@ -643,6 +652,8 @@
     const t = text();
     help.setAttribute('aria-label', t[0]);
     el('appVersion').textContent = APP_VERSION;
+    const headerVersion = el('headerVersion');
+    if (headerVersion) headerVersion.textContent = APP_VERSION;
     button.textContent = t[1];
     status.textContent = t[message] || (location.protocol === 'file:' ? t[8] : installedMode && "serviceWorker" in navigator ? t[7] : t[6]);
   }

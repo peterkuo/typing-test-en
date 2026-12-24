@@ -1,5 +1,23 @@
 # typing-test-en 交接紀錄
 
+## v011 規範檢查、修補與發布（2026-12-25）
+
+- 基準 `main` / `origin/main`：`dfb5a95`（`v010`）。已依 `publishing.md` 編為 `v011` 並重建離線單檔 `typing-test-en.html`。
+- **已送交共通規範提案**：**R083**（`id=2755`，R042 說明底部公開清單連結防 `versions.js` 插在其後方）、**R088**（`id=2760`，離線／歷史封存產製時先移除原 `robots` 標記避免與 `noindex` 衝突）。
+- **已完成（無爭議規範與版面修補）**：
+  - 補齊精簡版專案 `AGENTS.md` 與三層結構 `docs/KNOWLEDGE.md`。
+  - 補齊 **R042**：於 `.top-actions`（非可點擊容器，避開 `#brandHome`）新增可選取純文字 `v011 by TaiOne`（`dir="ltr"`，與版號同字級、署名色較淡且 6 主題對比度皆達 5.6:1 以上）；於 `#appGuide` 最底端新增 18 語系翻譯連結 `#moreApps` 指向 `https://peterkuo.github.io/webApps/`（`target="_blank" rel="noopener noreferrer"`，含 `aria-label` 另開分頁說明）；同步調整 `versions.js` 將 `#versions` 插在 `.guide-more-apps` 前，確保連結始終在說明最末段；`js/i18n.js` 支援 `data-i18n-aria`。
+  - 修正手機 `390x844` 下 `#keyboardSection` 內部微幅水平溢位（`scrollWidth` 349px → 344px，對齊 `clientWidth` 344px）。
+- **已驗證（本機自動化，未提交）**：
+  - `node --test` 24/24 通過（含經典腳本語法、DOM 綁定、18 語系字典與 manifest、離線單檔與雙授權聲明、SW 快取隔離、GoatCounter 隱私隔離、歷史快照與計分邊界）。
+  - 單一暫存驗證腳本（Node v24 原生 CDP 驅動 headless Edge 執行，已結束並清理暫存目錄）：靜態檢查 0 重複 `id`／0 寫死根路徑／0 外部 CDN；桌面 `1280x800` 與手機 `390x844` 皆 0 水平溢位（含 `#keyboardSection`）；6 主題 `v011`/`by TaiOne` 對比度 5.61–21.0、`#moreApps` 對比度 7.27；18 語系 `#appGuide` 無溢位且順序正確、阿語 RTL 下版號維持 LTR；打字／組字忽略／退格／Custom 完成至結算／重開與 `localStorage` 重整還原通過；獨立暫存目錄 `file://` 冷啟動離線單檔 0 外部請求、0 `console.error`、0 `pageerror`、0 失敗請求。
+- **留待討論與後續**：
+  - **R053** 分享按鈕位置（目前挑戰朋友／PNG 圖卡／複製成績都在結算頁 `#resultsPanel`，待決定是否另於主頁或「？」頂端加一般分享鍵）。
+  - **R037** `from=webApps` 清單入口參數尚未接入 `sw.js`（目前僅辨認 `__launch`）。
+  - 離線與歷史檔同時含 `noindex` 與 `index, follow`（沿用 `SPEC.md` 紀錄，未改動既有快照）。
+  - 另見 `SPEC.md` 既有待決：SSC/CPCT 計分差異、BPO 欄位、`viewport-fit=cover` 與剪貼簿 API 失敗時的視覺備援、同步按鍵延遲分段量測。
+  - 未測項目：Playwright 既有腳本 `tools/browser-check.mjs`／`tools/offline-check.mjs`（本機環境未安裝 `playwright` 套件）、實機手機／iPad／Mac／實體輸入法與原生主畫面安裝。
+
 ## v010 規格對齊與自動化驗收（2026-12-21，批次 412）
 
 - 本次只做使用者確認的前兩項。SPEC.md、PRODUCT_DESIGN.md 和 README.md 區分目前行為與預期，原交接文件留在本機。沿用 v008 的名稱、網址、授權詞表和題庫，以及 v009 的鍵盤與專注行為。線上、單檔的產品程式只變更版號。歷史封存 2891d19 的 v009，保留 v008，依授權紀錄繼續排除 v001 至 v007。

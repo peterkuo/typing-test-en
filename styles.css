@@ -1333,7 +1333,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 @media (max-width: 700px) {
   .arena-card { padding: 18px 16px; }
   .typing-stream { font-size: 20px; }
-  .kb-key { width: 30px; height: 36px; font-size: 11px; }
-  .kb-key.kb-wide { width: 150px; }
+  .keyboard-section { padding: 12px 10px; }
+  .kb-row { width: 100%; gap: 4px; }
+  .kb-key { flex: 0 1 30px; min-width: 0; height: 36px; font-size: 11px; }
+  .kb-key.kb-wide { flex: 0 1 150px; width: auto; }
   .hud-val { font-size: 24px; }
 }
