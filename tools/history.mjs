@@ -57,7 +57,7 @@ export function fixedPage(source,license,{portable=false}={}) {
     scripts.push('<script>\n'+body+'\n</script>');
     return '';
   }).replace(/<link rel="stylesheet" href="styles\.css"\s*\/?>/g,()=>'<style>'+source('styles.css')+'</style>');
-  html=html.replace(/<link\b[^>]*>/gi,'').replace(/<meta [^>]*(?:google-site-verification|property="og:|name="twitter:)[^>]*>/gi,'')
+  html=html.replace(/<link\b[^>]*>/gi,'').replace(/<meta [^>]*(?:name="robots"|google-site-verification|property="og:|name="twitter:)[^>]*>/gi,'')
     .replace(/<script [^>]*(?:goatcounter|gc\.zgo\.at)[^>]*><\/script>/gi,'')
     .replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi,(block,attrs,body)=>{
       if (/goatcounter\.com|gc\.zgo\.at/i.test(body)) {

@@ -37,5 +37,8 @@ test('browser launches advance independently from installed windows, including o
   assert.match(await open('?__launch=installed'),/__assets=installed.*1$/);
   assert.equal(checks,2);
   assert.match(await open('?__launch=browser'),/__assets=browser.*3$/);
-  assert.deepEqual(state,{manual:1,browser:3});
+  online=4;
+  assert.match(await open('?from=webApps&lang=zh-TW'),/__fromWebApps=true[\s\S]*__assets=browser.*4$/);
+  assert.equal(checks,4);
+  assert.deepEqual(state,{manual:1,browser:4});
 });

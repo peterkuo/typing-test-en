@@ -909,6 +909,27 @@
       startNewRun(true);
     });
 
+    function copyText(text, onDone) {
+      const fallback = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+          document.body.append(ta);
+          ta.select();
+          const ok = document.execCommand && document.execCommand('copy');
+          ta.remove();
+          if (ok) onDone();
+        } catch (_) {}
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(onDone, fallback);
+      } else {
+        fallback();
+      }
+    }
+
     $('btnChallengeFriend').addEventListener('click', () => {
       const m = state.lastRunMetrics;
       if (!m || !state.currentSeed || state.mode !== 'flow') return;
@@ -916,12 +937,10 @@
         ? `${location.origin}${location.pathname}`
         : 'https://peterkuo.github.io/typing-test-en/';
       const url = `${base}?list=${app.words.corpus}&wordSeed=${state.currentSeed}&words=${state.flowSub === 'words' ? state.flowWords : 0}&t=${state.flowTime}&tier=${state.wordTier}&punct=${state.punctuation ? 1 : 0}&num=${state.numbers ? 1 : 0}&target=${Math.max(15, m.wpm)}`;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => {
-          $('btnChallengeFriend').textContent = '⚔️ '+t('copied');
-          setTimeout(() => { $('btnChallengeFriend').textContent = t('challenge'); }, 1800);
-        }).catch(() => {});
-      }
+      copyText(url, () => {
+        $('btnChallengeFriend').textContent = '⚔️ '+t('copied');
+        setTimeout(() => { $('btnChallengeFriend').textContent = t('challenge'); }, 1800);
+      });
     });
 
     const resultMode = () => document.querySelector('#modeTabs [data-mode="' + state.mode + '"]').textContent.trim();
@@ -944,12 +963,10 @@
 
     $('btnCopyRes').addEventListener('click', () => {
       const txt = `${document.title} (${resultMode()}) | ${$('resWpm').textContent} WPM | ${t("accuracy")} ${$('resAcc').textContent} | ${t("rawWpm")} ${$('resRaw').textContent} | ${t("consistency")} ${$('resCons').textContent} | KDPH ${$('resKdph').textContent}`;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(txt).then(() => {
-          $('btnCopyRes').textContent = app.i18n.t('copied');
-          setTimeout(() => { $('btnCopyRes').textContent = app.i18n.t('copyResult'); }, 1500);
-        }).catch(() => {});
-      }
+      copyText(txt, () => {
+        $('btnCopyRes').textContent = app.i18n.t('copied');
+        setTimeout(() => { $('btnCopyRes').textContent = app.i18n.t('copyResult'); }, 1500);
+      });
     });
 
     // Top bar & HUD controls

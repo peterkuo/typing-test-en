@@ -1,5 +1,16 @@
 # typing-test-en 交接紀錄
 
+## v012 底層穩定性與規範補齊（2026-12-25）
+
+- 基準 `main` / `origin/main`：`e9a2786`（`v011`）。已依使用者「不影響流程的底層穩健與規範問題直接修掉」原則完成 4 項無感修補，編為 `v012` 並重建離線單檔 `typing-test-en.html`：
+  - **R037 `from=webApps` 接入**：`sw.js` 遇 `from=webApps` 直接走 `browser` 快取（不觸動 `installed` 快取）並注入 `window.__fromWebApps = true` 同時移除 `from` 與 `__launch`；`index.html` 同步將 `installedMode` 判為瀏覽器模式並清除 `from=webApps`；`tests/update-modes.test.mjs` 新增回歸測試。
+  - **離線與未來歷史檔 `robots` 去重**：`tools/history.mjs` 的 `fixedPage()` 先剝除原 `<meta name="robots" ...>` 再插入單一 `noindex`（不動已封存的 `v008`–`v010`）；`tests/offline.test.mjs` 新增斷言。
+  - **剪貼簿 `execCommand` 備援**：`js/app.js` 的 `#btnChallengeFriend` 與 `#btnCopyRes` 改用 `copyText()`，在 `navigator.clipboard` 不可用或拒絕（如 `file://` 或區網 HTTP）時自動退回隱藏 `<textarea>` 複製。
+  - **iOS 安全區生效**：`index.html` 的 `<meta name="viewport">` 補上 `viewport-fit=cover`，使既有的 `env(safe-area-inset-top)` 實際生效。
+  - **R053 專家拍板**：歸為「成果／帶參數挑戰型」，主畫面維持專注不加分享鍵，保留結算頁 3 項分享操作。
+- **已驗證**：`node --test` **24/24 通過**；無頭 Edge CDP 驗證 `?from=webApps&lang=zh-TW`（即使 `navigator.standalone = true` 仍判瀏覽器模式並清除 `from`）、`viewport-fit=cover`、桌面 `1280x800` 與手機 `390x844` 零溢位、獨立 `file://` 單檔單一 `robots=noindex` 與剪貼簿備援成功、0 外部請求、0 錯誤。
+- **後續**：待使用者確認 `v012` 是否 `git & gh`（提交、推送 GitHub Pages，並補齊先前因佇列延後的 `webApps` 公開目錄同步與 Local 清單刷新）。
+
 ## v011 規範檢查、修補與發布（2026-12-25）
 
 - 基準 `main` / `origin/main`：`dfb5a95`（`v010`）。已依 `publishing.md` 編為 `v011` 並重建離線單檔 `typing-test-en.html`。

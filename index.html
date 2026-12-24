@@ -2,7 +2,7 @@
 <html lang="en" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>English Typing Test</title>
   <meta name="description" content="Practice English typing offline with Smart Weakness Coach, Story &amp; Knowledge mode, SSC CGL/CHSL &amp; CPCT Exam simulator (KDPH, No Backspace), Ghost Race, Mechanical Keyboard sounds, and 18 UI languages." />
   <meta name="keywords" content="typing test, english typing speed test, wpm test, offline typing test, touch typing practice, SSC CGL typing test, CPCT typing test, KDPH calculator, typing heatmap, typing coach, mechanical keyboard sound typing, free typing test no ads" />
@@ -614,7 +614,7 @@
 <script>
 // Keep the current session intact. New files take effect on the next launch.
 (() => {
-  const APP_VERSION = 'v011';
+  const APP_VERSION = 'v012';
   const labels = {
   "en": ["Help","Check for updates and install","Checking…","Already up to date.","Update saved. It will apply next time you open the app.","Update failed. Try again when online.","Your browser checks for updates when you open this page.","To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.","The HTML file never updates itself, even online. Download it again for a newer version."],
   "zh-TW": ["使用說明","檢查更新並安裝","檢查中…","已是最新版。","新版已下載，下次開啟時生效。","更新失敗，請確認連線後再試。","連網開啟或重新載入此頁時，瀏覽器會自動檢查更新。","主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。","離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。"],
@@ -645,8 +645,15 @@
     return labels[code] || labels[code.split('-')[0]] ||
       (/^zh/i.test(code) ? labels[/Hans|CN/i.test(code) ? 'zh-CN' : 'zh-TW'] : labels.en);
   }
-  const installedMode = navigator.standalone === true ||
-  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
+  const launchParams = new URLSearchParams(location.search);
+  const fromWebApps = window.__fromWebApps === true || launchParams.get('from') === 'webApps';
+  if (launchParams.get('from') === 'webApps') {
+    const cleanUrl = new URL(location.href);
+    cleanUrl.searchParams.delete('from');
+    try { history.replaceState(history.state, '', cleanUrl.href); } catch {}
+  }
+  const installedMode = !fromWebApps && (navigator.standalone === true ||
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches));
   let message;
   function render() {
     const t = text();

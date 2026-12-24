@@ -53,6 +53,8 @@ test('standalone download is current, self contained and carries both notices', 
   assert.ok(html.includes(read('LICENSE').trim()));
   assert.ok(html.includes(read('THIRD_PARTY.txt').trim()));
   assert.match(html,/default-src 'none'/);
+  assert.equal((html.match(/<meta\b[^>]*name="robots"/gi) || []).length,1);
+  assert.match(html,/<meta name="robots" content="noindex">/);
   assert.doesNotMatch(html,/goatcounter|<script[^>]+src=|navigator\.serviceWorker|__launch|check-and-update|history\/index.json/i);
   assert.match(read('sw.js'),/'\.\/typing-test-en\.html'/);
 });

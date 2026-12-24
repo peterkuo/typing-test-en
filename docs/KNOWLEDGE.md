@@ -5,10 +5,8 @@
 
 ## ⚠️ 待裁決衝突／待確認是否過時
 
-- **R053 分享按鈕位置**：目前挑戰朋友（`#btnChallengeFriend`）、PNG 圖卡（`#btnDownloadCard`）與複製成績（`#btnCopyRes`）皆位於結算畫面 `#resultsPanel`（屬成果／帶參數分享型）。待確認是否維持現狀，或另於主頁／「？」頂端補一般分享網址鍵。
-- **R037 清單入口參數**：`sw.js` 目前只辨認 `__launch=browser|installed`，尚未處理 `from=webApps`；待核准更新 Service Worker 時補齊。
-- **離線與歷史檔 robots 標記衝突**：`tools/history.mjs` 會在 `<head>` 前置 `<meta name="robots" content="noindex">`，但原始 `index.html` 仍留有 `index, follow`（`SPEC.md` 已紀錄，勿動既有歷史快照）。
-- **SSC/CPCT 計分、BPO 欄位與 `viewport-fit=cover`**：見 `SPEC.md#scoring-and-known-discrepancies` 與 `SPEC.md#separate-future-decisions`；另待確認是否為 iPhone 補 `viewport-fit=cover` 與剪貼簿 API 失敗時的視覺備援。
+- **SSC/CPCT 計分模型與 BPO 欄位**（屬可見功能與規格取捨）：見 `SPEC.md#scoring-and-known-discrepancies` 與 `SPEC.md#separate-future-decisions`；建議維持現行穩定行為，待確認採納之官方考制標準與例題後再調整。
+- **同步按鍵延遲優化**：v010 實測開指法與音效時長文 p95 達 14.7 ms（純引擎 0.00021 ms），後續若有需求再先分段量測後優化。
 
 ## 🏛️ 第一層：憲法原則（不可動底線）
 
@@ -26,7 +24,9 @@
 - `2026-12-21`｜鍵盤與專注（R019/R027）｜僅聚焦的 `#hiddenInput` 計分並忽略 IME 組字／`keyCode 229`；`Tab` 原生移至 `#btnNewText`、`Enter` 操作無逾時限制、`Esc` 重練或關閉對話框；離開輸入區不暫停計時｜v009。
 - `2026-12-21`｜題庫與挑戰相容｜採 `list=books-1` 與 `wordSeed` 決定性生成；舊 `seed` 連結只提示字表不同，絕不錯誤比較｜v008。
 - `2026-12-21`｜更新隔離與歷史｜瀏覽器分頁走 `browser` 快取自動查版，安裝版走 `manual` 快取僅於「？」手動更新；歷史清單採按需載入，首個合規快照為 `v008`｜v003/v005/v008。
-- `2026-12-25`｜R042 署名配置｜`#brandHome` 為可點擊回首頁按鈕，因此將純文字 `v011 by TaiOne` 置於 `.top-actions`（非可點擊容器）；`#moreApps` 固定置於 `#appGuide` 最末段，`versions.js` 插入於其上方｜R042。
+- `2026-12-25`｜R042 署名配置｜`#brandHome` 為可點擊回首頁按鈕，因此將純文字 `v011+ by TaiOne` 置於 `.top-actions`（非可點擊容器）；`#moreApps` 固定置於 `#appGuide` 最末段，`versions.js` 插入於其上方｜R042。
+- `2026-12-25`｜R053 分享按鈕歸類（專家拍板）｜歸類為「成果／帶參數挑戰型 App」；主打字頁維持極簡專注（80/20 + R019），挑戰連結、PNG 圖卡與複製成績留在高動機結算頁 `#resultsPanel`，不在主頁另加分享鍵｜v012。
+- `2026-12-25`｜R037 清單入口與離線穩健性｜`sw.js` 與 `index.html` 正式接入 `from=webApps`（強制走 `browser` 快取與更新說明，讀取後清除參數不污染設定）；`tools/history.mjs` 產製固定檔前先移除原 `robots` meta 避免與 `noindex` 衝突；補 `viewport-fit=cover` 與剪貼簿 `execCommand` 備援｜v012。
 
 ### 踩坑與解法（防重踩）
 - `2026-12-21`｜舊 SW 缺少 `versions.js`｜啟用與開啟時執行 `completeHistoryMenu()` 僅補回缺檔，不推進安裝版版號｜v006。
