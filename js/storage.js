@@ -14,9 +14,16 @@
     return `${y}-${m}-${day}`;
   }
 
+  const SCHEMA_VERSION = 1;
+
+  function isPlainObject(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+
   function createDefaultProfile() {
     return {
       version: 1,
+      schemaVersion: SCHEMA_VERSION,
       settings: {
         theme: 'obsidian',
         lang: 'auto',
@@ -59,27 +66,47 @@
     };
   }
 
+  function normalizeProfile(parsed) {
+    const base = createDefaultProfile();
+    if (!isPlainObject(parsed)) return base;
+    const merged = Object.assign({}, base, parsed);
+    merged.version = 1;
+    merged.schemaVersion = SCHEMA_VERSION;
+    merged.settings = Object.assign({}, base.settings, isPlainObject(parsed.settings) ? parsed.settings : {});
+    merged.stats = Object.assign({}, base.stats, isPlainObject(parsed.stats) ? parsed.stats : {});
+    merged.achievements = Array.isArray(parsed.achievements) ? parsed.achievements.filter((id) => typeof id === 'string') : [];
+    merged.keyStats = isPlainObject(parsed.keyStats) ? parsed.keyStats : {};
+    merged.bigramStats = isPlainObject(parsed.bigramStats) ? parsed.bigramStats : {};
+    merged.history = Array.isArray(parsed.history) ? parsed.history.filter(isPlainObject) : [];
+    merged.dailyActivity = isPlainObject(parsed.dailyActivity) ? parsed.dailyActivity : {};
+    merged.completedStories = Array.isArray(parsed.completedStories) ? parsed.completedStories.filter((id) => typeof id === 'string') : [];
+    // Reset daily quests if new day or malformed
+    const today = todayStr();
+    if (!isPlainObject(parsed.quests) || parsed.quests.date !== today) {
+      merged.quests = {
+        date: today,
+        runs95Acc: 0,
+        wordsToday: 0,
+        weaknessDrills: 0,
+        storiesDone: 0
+      };
+    } else {
+      merged.quests = {
+        date: today,
+        runs95Acc: Number(parsed.quests.runs95Acc) || 0,
+        wordsToday: Number(parsed.quests.wordsToday) || 0,
+        weaknessDrills: Number(parsed.quests.weaknessDrills) || 0,
+        storiesDone: Number(parsed.quests.storiesDone) || 0
+      };
+    }
+    return merged;
+  }
+
   function loadProfile() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return createDefaultProfile();
-      const parsed = JSON.parse(raw);
-      const base = createDefaultProfile();
-      const merged = Object.assign(base, parsed);
-      merged.settings = Object.assign(base.settings, parsed.settings || {});
-      merged.stats = Object.assign(base.stats, parsed.stats || {});
-      // Reset daily quests if new day
-      const today = todayStr();
-      if (!merged.quests || merged.quests.date !== today) {
-        merged.quests = {
-          date: today,
-          runs95Acc: 0,
-          wordsToday: 0,
-          weaknessDrills: 0,
-          storiesDone: 0
-        };
-      }
-      return merged;
+      return normalizeProfile(JSON.parse(raw));
     } catch (e) {
       return createDefaultProfile();
     }
@@ -329,10 +356,13 @@
     if (!parsed || typeof parsed !== 'object' || !parsed.stats) {
       throw new Error('Invalid typing backup file');
     }
-    const base = createDefaultProfile();
-    profile = Object.assign(base, parsed);
-    profile.settings = Object.assign(base.settings, parsed.settings || {});
-    profile.stats = Object.assign(base.stats, parsed.stats || {});
+    profile = normalizeProfile(parsed);
+    saveProfile();
+    return profile;
+  }
+
+  function resetSettings() {
+    profile.settings = createDefaultProfile().settings;
     saveProfile();
     return profile;
   }
@@ -346,7 +376,7 @@
   global.TypingTest.storage = {
     getProfile: () => profile,
     updateSettings(patch) {
-      Object.assign(profile.settings, patch);
+      if (isPlainObject(patch)) Object.assign(profile.settings, patch);
       saveProfile();
     },
     recordRun,
@@ -357,6 +387,7 @@
     getAchievements,
     exportJSON,
     importJSON,
+    resetSettings,
     resetAll,
     todayStr
   };

@@ -1582,7 +1582,13 @@
       "wordCredit": "Filtered word list",
       "differentList": "This challenge used a different word list. Ask for a new link. You can still practice here.",
       "moreApps": "View other apps by TaiOne ↗",
-      "moreAppsAria": "View other apps by TaiOne (opens in a new tab)"
+      "moreAppsAria": "View other apps by TaiOne (opens in a new tab)",
+      "share": "Share",
+      "shareAria": "Share English Typing Test",
+      "shareCopied": "Share link copied!",
+      "errorHint": "Something went wrong. You can reload or reset settings.",
+      "reloadPage": "Reload",
+      "resetSettings": "Reset settings"
     },
     "zh-TW": {
       "blind": "隱藏錯字",
@@ -1626,7 +1632,13 @@
       "wordCredit": "篩選後的字表",
       "differentList": "這個挑戰使用不同的字表，請朋友重新分享連結。你可以先自由練習。",
       "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-      "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）"
+      "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+      "share": "分享",
+      "shareAria": "分享英文打字測速",
+      "shareCopied": "已複製分享連結！",
+      "errorHint": "發生未預期的錯誤，可重新載入或重設設定。",
+      "reloadPage": "重新載入",
+      "resetSettings": "重設設定"
     },
     "zh-CN": {
       "blind": "隐藏错字",
@@ -1670,7 +1682,13 @@
       "wordCredit": "筛选后的词表",
       "differentList": "这个挑战使用不同的词表，请朋友重新分享链接。你可以先自由练习。",
       "moreApps": "查看 TaiOne 的其他应用 ↗",
-      "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）"
+      "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+      "share": "分享",
+      "shareAria": "分享英文打字测速",
+      "shareCopied": "已复制分享链接！",
+      "errorHint": "发生意外错误，可重新加载或重置设置。",
+      "reloadPage": "重新加载",
+      "resetSettings": "重置设置"
     },
     "ja": {
       "blind": "ミスを隠す",
@@ -1714,7 +1732,13 @@
       "wordCredit": "抽出した単語リスト",
       "differentList": "別の単語リストの対戦です。新しいリンクを依頼してください。ここでは通常の練習ができます。",
       "moreApps": "TaiOne の他のアプリを見る ↗",
-      "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）"
+      "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
+      "share": "共有",
+      "shareAria": "英語入力テストを共有",
+      "shareCopied": "共有リンクをコピーしました！",
+      "errorHint": "予期しないエラーが発生しました。再読み込みまたは設定リセットを行えます。",
+      "reloadPage": "再読み込み",
+      "resetSettings": "設定をリセット"
     },
     "ko": {
       "blind": "오류 숨기기",
@@ -1758,7 +1782,13 @@
       "wordCredit": "선별한 단어 목록",
       "differentList": "다른 단어 목록으로 만든 대결입니다. 새 링크를 요청하세요. 여기서는 일반 연습이 가능합니다.",
       "moreApps": "TaiOne의 다른 앱 보기 ↗",
-      "moreAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열기)"
+      "moreAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열기)",
+      "share": "공유",
+      "shareAria": "영어 타자 시험 공유",
+      "shareCopied": "공유 링크를 복사했습니다!",
+      "errorHint": "오류가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
+      "reloadPage": "새로고침",
+      "resetSettings": "설정 초기화"
     },
     "es": {
       "blind": "Ocultar errores",
@@ -1802,7 +1832,13 @@
       "wordCredit": "Lista filtrada",
       "differentList": "Este reto usa otra lista. Pide un enlace nuevo. Puedes seguir practicando aquí.",
       "moreApps": "Ver otras apps de TaiOne ↗",
-      "moreAppsAria": "Ver otras apps de TaiOne (se abre en una pestaña nueva)"
+      "moreAppsAria": "Ver otras apps de TaiOne (se abre en una pestaña nueva)",
+      "share": "Compartir",
+      "shareAria": "Compartir Escritura en inglés",
+      "shareCopied": "¡Enlace copiado!",
+      "errorHint": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
+      "reloadPage": "Recargar",
+      "resetSettings": "Restablecer ajustes"
     },
     "pt": {
       "blind": "Ocultar erros",
@@ -1846,7 +1882,13 @@
       "wordCredit": "Lista filtrada",
       "differentList": "Este desafio usa outra lista. Peça um novo link. Você pode continuar praticando aqui.",
       "moreApps": "Ver outros apps de TaiOne ↗",
-      "moreAppsAria": "Ver outros apps de TaiOne (abre em uma nova aba)"
+      "moreAppsAria": "Ver outros apps de TaiOne (abre em uma nova aba)",
+      "share": "Compartilhar",
+      "shareAria": "Compartilhar Digitação em inglês",
+      "shareCopied": "Link copiado!",
+      "errorHint": "Algo deu errado. Recarregue a página ou redefina as configurações.",
+      "reloadPage": "Recarregar",
+      "resetSettings": "Redefinir ajustes"
     },
     "fr": {
       "blind": "Masquer les erreurs",
@@ -1890,7 +1932,13 @@
       "wordCredit": "Liste filtrée",
       "differentList": "Ce défi utilise une autre liste. Demandez un nouveau lien. Vous pouvez vous entraîner ici.",
       "moreApps": "Voir les autres applications de TaiOne ↗",
-      "moreAppsAria": "Voir les autres applications de TaiOne (s’ouvre dans un nouvel onglet)"
+      "moreAppsAria": "Voir les autres applications de TaiOne (s’ouvre dans un nouvel onglet)",
+      "share": "Partager",
+      "shareAria": "Partager Saisie en anglais",
+      "shareCopied": "Lien copié !",
+      "errorHint": "Une erreur est survenue. Rechargez la page ou réinitialisez les réglages.",
+      "reloadPage": "Recharger",
+      "resetSettings": "Réinitialiser"
     },
     "de": {
       "blind": "Fehler ausblenden",
@@ -1934,7 +1982,13 @@
       "wordCredit": "Gefilterte Wortliste",
       "differentList": "Diese Herausforderung nutzt eine andere Wortliste. Bitte um einen neuen Link. Hier kannst du weiter üben.",
       "moreApps": "Weitere Apps von TaiOne ansehen ↗",
-      "moreAppsAria": "Weitere Apps von TaiOne ansehen (öffnet sich in einem neuen Tab)"
+      "moreAppsAria": "Weitere Apps von TaiOne ansehen (öffnet sich in einem neuen Tab)",
+      "share": "Teilen",
+      "shareAria": "Tipptest Englisch teilen",
+      "shareCopied": "Link kopiert!",
+      "errorHint": "Ein Fehler ist aufgetreten. Du kannst neu laden oder die Einstellungen zurücksetzen.",
+      "reloadPage": "Neu laden",
+      "resetSettings": "Zurücksetzen"
     },
     "it": {
       "blind": "Nascondi errori",
@@ -1978,7 +2032,13 @@
       "wordCredit": "Elenco filtrato",
       "differentList": "La sfida usa un altro elenco. Chiedi un nuovo link. Puoi continuare a esercitarti qui.",
       "moreApps": "Vedi altre app di TaiOne ↗",
-      "moreAppsAria": "Vedi altre app di TaiOne (si apre in una nuova scheda)"
+      "moreAppsAria": "Vedi altre app di TaiOne (si apre in una nuova scheda)",
+      "share": "Condividi",
+      "shareAria": "Condividi Scrittura in inglese",
+      "shareCopied": "Link copiato!",
+      "errorHint": "Si è verificato un errore. Ricarica la pagina o reimposta le impostazioni.",
+      "reloadPage": "Ricarica",
+      "resetSettings": "Reimposta"
     },
     "ru": {
       "blind": "Скрыть ошибки",
@@ -2022,7 +2082,13 @@
       "wordCredit": "Отобранные слова",
       "differentList": "В этом задании другой список слов. Попросите новую ссылку. Здесь можно тренироваться.",
       "moreApps": "Другие приложения TaiOne ↗",
-      "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)"
+      "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
+      "share": "Поделиться",
+      "shareAria": "Поделиться Печать на английском",
+      "shareCopied": "Ссылка скопирована!",
+      "errorHint": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
+      "reloadPage": "Перезагрузить",
+      "resetSettings": "Сбросить настройки"
     },
     "tr": {
       "blind": "Hataları gizle",
@@ -2066,7 +2132,13 @@
       "wordCredit": "Filtrelenmiş kelimeler",
       "differentList": "Bu yarış farklı bir liste kullanıyor. Yeni bir bağlantı isteyin. Burada alıştırma yapabilirsiniz.",
       "moreApps": "TaiOne’ın diğer uygulamalarını gör ↗",
-      "moreAppsAria": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)"
+      "moreAppsAria": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)",
+      "share": "Paylaş",
+      "shareAria": "İngilizce yazma testi paylaş",
+      "shareCopied": "Bağlantı kopyalandı!",
+      "errorHint": "Bir hata oluştu. Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.",
+      "reloadPage": "Yenile",
+      "resetSettings": "Ayarları sıfırla"
     },
     "ar": {
       "blind": "إخفاء الأخطاء",
@@ -2110,7 +2182,13 @@
       "wordCredit": "قائمة كلمات منقحة",
       "differentList": "يستخدم التحدي قائمة أخرى. اطلب رابطًا جديدًا. يمكنك التدريب هنا.",
       "moreApps": "تصفّح تطبيقات TaiOne الأخرى ↗",
-      "moreAppsAria": "تصفّح تطبيقات TaiOne الأخرى (يُفتح في علامة تبويب جديدة)"
+      "moreAppsAria": "تصفّح تطبيقات TaiOne الأخرى (يُفتح في علامة تبويب جديدة)",
+      "share": "مشاركة",
+      "shareAria": "مشاركة الكتابة بالإنجليزية",
+      "shareCopied": "تم نسخ رابط المشاركة!",
+      "errorHint": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+      "reloadPage": "إعادة التحميل",
+      "resetSettings": "إعادة الضبط"
     },
     "hi": {
       "blind": "गलतियाँ छिपाएँ",
@@ -2154,7 +2232,13 @@
       "wordCredit": "चुनी हुई शब्द सूची",
       "differentList": "इस चुनौती की शब्द सूची अलग है। नया लिंक माँगें। यहाँ अभ्यास कर सकते हैं।",
       "moreApps": "TaiOne के अन्य ऐप देखें ↗",
-      "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+      "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
+      "share": "साझा करें",
+      "shareAria": "अंग्रेज़ी टाइपिंग साझा करें",
+      "shareCopied": "शेयर लिंक कॉपी हो गया!",
+      "errorHint": "कुछ गड़बड़ हो गई। आप पृष्ठ पुनः लोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
+      "reloadPage": "पुनः लोड करें",
+      "resetSettings": "सेटिंग्स रीसेट करें"
     },
     "bn": {
       "blind": "ভুল লুকান",
@@ -2198,7 +2282,13 @@
       "wordCredit": "বাছাই করা শব্দ",
       "differentList": "এই চ্যালেঞ্জে অন্য শব্দতালিকা ব্যবহৃত হয়েছে। নতুন লিংক চান। এখানে অনুশীলন করতে পারেন।",
       "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
-      "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+      "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
+      "share": "শেয়ার",
+      "shareAria": "ইংরেজি টাইপিং শেয়ার করুন",
+      "shareCopied": "শেয়ার লিংক কপি হয়েছে!",
+      "errorHint": "একটি ত্রুটি হয়েছে। পৃষ্ঠা রিলোড করুন বা সেটিংস রিসেট করুন।",
+      "reloadPage": "রিলোড",
+      "resetSettings": "সেটিংস রিসেট"
     },
     "id": {
       "blind": "Sembunyikan kesalahan",
@@ -2242,7 +2332,13 @@
       "wordCredit": "Daftar tersaring",
       "differentList": "Tantangan ini memakai daftar lain. Minta tautan baru. Anda tetap bisa berlatih di sini.",
       "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
-      "moreAppsAria": "Lihat aplikasi TaiOne lainnya (terbuka di tab baru)"
+      "moreAppsAria": "Lihat aplikasi TaiOne lainnya (terbuka di tab baru)",
+      "share": "Bagikan",
+      "shareAria": "Bagikan Tes ketik Inggris",
+      "shareCopied": "Tautan disalin!",
+      "errorHint": "Terjadi kesalahan. Anda dapat memuat ulang atau mengatur ulang setelan.",
+      "reloadPage": "Muat ulang",
+      "resetSettings": "Atur ulang"
     },
     "vi": {
       "blind": "Ẩn lỗi",
@@ -2286,7 +2382,13 @@
       "wordCredit": "Danh sách đã lọc",
       "differentList": "Thử thách dùng danh sách từ khác. Hãy xin liên kết mới. Bạn vẫn có thể luyện tại đây.",
       "moreApps": "Xem các ứng dụng khác của TaiOne ↗",
-      "moreAppsAria": "Xem các ứng dụng khác của TaiOne (mở trong thẻ mới)"
+      "moreAppsAria": "Xem các ứng dụng khác của TaiOne (mở trong thẻ mới)",
+      "share": "Chia sẻ",
+      "shareAria": "Chia sẻ Gõ tiếng Anh",
+      "shareCopied": "Đã sao chép liên kết!",
+      "errorHint": "Đã xảy ra lỗi. Bạn có thể tải lại trang hoặc đặt lại cài đặt.",
+      "reloadPage": "Tải lại",
+      "resetSettings": "Đặt lại cài đặt"
     },
     "th": {
       "blind": "ซ่อนข้อผิดพลาด",
@@ -2330,7 +2432,13 @@
       "wordCredit": "รายการคำที่คัดแล้ว",
       "differentList": "การแข่งขันนี้ใช้รายการคำอื่น โปรดขอลิงก์ใหม่ คุณยังฝึกที่นี่ได้",
       "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
-      "moreAppsAria": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)"
+      "moreAppsAria": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+      "share": "แชร์",
+      "shareAria": "แชร์ ทดสอบพิมพ์ภาษาอังกฤษ",
+      "shareCopied": "คัดลอกลิงก์แชร์แล้ว!",
+      "errorHint": "เกิดข้อผิดพลาด คุณสามารถโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่าได้",
+      "reloadPage": "โหลดใหม่",
+      "resetSettings": "รีเซ็ตการตั้งค่า"
     }
   };
   for (const code of Object.keys(controls)) Object.assign(TRANSLATIONS[code], controls[code]);

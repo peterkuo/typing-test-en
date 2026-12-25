@@ -1,5 +1,18 @@
 # typing-test-en 交接紀錄
 
+## v013 R2 共通規範升級、R053 分享、UI 打磨與 CI（2026-12-25）
+
+- 基準 `main` / `origin/main`：`f1f372e`（`v012`）。依 `webapp-kit` `d6540e5` 完成 R2 全面升級、UI 打磨、CI 與發布準備，編為 `v013` 並重建 `typing-test-en.html`，同時由 `tools/publish.mjs` 封存 `v012` 至 `history/v012.html`：
+  - **四層 `docs/KNOWLEDGE.md`**：對齊 `webapp-kit/template/docs/KNOWLEDGE.md` 四層結構（願景/憲法/真人原話 → 給人看的技術真相 → 核心決策與踩坑 → 近期收件區），保留所有既有憲法原則與重點，壓縮 ≤ 150 行。
+  - **防禦性前端與逃生出口**：`js/storage.js` 補齊 `schemaVersion: 1`、`normalizeProfile()` 型別防禦（安全降級 `null`/`[]`/`{broken`/錯誤型別 JSON）與 `resetSettings()`；`index.html` 加入全域 `window.error`/`unhandledrejection` 低調逃生列 `#errorEscape`（忽略無害 `ResizeObserver loop`，提供「重新載入／重設設定」自救鈕與 18 語系翻譯）。
+  - **R053 分享按鈕（`main`）與 1.8s Toast**：於 `.top-actions` 新增 `#btnShareApp`（inline SVG 圖示＋18 語系 `share`/`shareAria`/`shareCopied`，打字時隨 `.topbar.focus-dim` 柔和淡化不干擾）；點擊優先呼叫 `navigator.share`，降級複製乾淨正式網址（無查詢參數／私密資料）並顯示底部固定 `#appToast`（1.8s 自動淡出、零擠動版面）。`#btnChallengeFriend` 與 `#btnCopyRes` 改用同款 Toast + `.is-copied` 邊框提示（按鈕寬度 `80→80px` 零抖動）。
+  - **系列 Design Tokens、WCAG AA 與微互動打磨**：於 `:root, [data-theme]` 補 `--surface`、`--ink`、`--line`、`--radius`、`--tap-min: 44px`、`--accent-ink`；修正 `ivory` 與 `solarized` 強調色/輔助色/錯誤色/頁尾對比度（6 主題實測全數達 WCAG AA ≥ 4.5:1）；主要互動按鍵統一 ≥ 44px；焦點框改用主題色 `color-mix`；補齊 `@media (prefers-reduced-motion: reduce)`；新增非輸入態 `?` 開說明快捷鍵（打字區與輸入框內 `?` 照常計分／輸入）；優化 `.app-shell`（`max-width: 1180px`）讓桌機 `1280x800` 頂列與模式列維持俐落單行（`modeBar` 58px、打字區底緣 442px）。
+  - **GitHub Actions CI**：新增 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`（執行 `node --test`、Playwright Chromium 桌面/手機/`file://` 煙霧測試與部署後 Pages 4 端點版本核對）。
+- **已驗證**：
+  - `node --test` **24/24 通過**。
+  - 無頭 Edge CDP 全項煙霧測試 PASS：0 `console.error` / `pageerror` / HTTP ≥ 400 / 外部 CDN / 重複 `id`；桌面 `1280x800` 單行頂列與模式列、所有主按鍵/tab/chip ≥ 44px、手機 `390x844` 與 `#keyboardSection`（`360===360`）零水平溢位；6 主題 WCAG AA 實測 5.08–17.76；R053 分享退路 Toast 與 `navigator.share` 乾淨網址通過；`?` 快捷鍵不誤觸打字通過；4 種損毀 JSON 降級＋`schemaVersion: 1` 重整還原通過；逃生出口觸發顯示通過；獨立 `file://` 單檔單一 `robots=noindex`、打字與分享 Toast 通過。
+- **未測與備註**：Playwright 本機未安裝（CI 會於 `ubuntu-latest` 安裝 Chromium 執行 `tools/smoke.mjs`）；實機手機／iPad／Mac／原生安裝／實體輸入法待日後抽驗；`webApps` 公開清單依協調者規則本輪未改動，留待統一批次同步。
+
 ## v012 底層穩定性與規範補齊（2026-12-25）
 
 - 基準 `main` / `origin/main`：`e9a2786`（`v011`）。已依使用者「不影響流程的底層穩健與規範問題直接修掉」原則完成 4 項無感修補，編為 `v012` 並重建離線單檔 `typing-test-en.html`：

@@ -666,6 +666,12 @@
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const typing = e.target === $('hiddenInput') && document.activeElement === e.target;
+    const inEditable = !!(e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)));
+    if (e.key === '?' && !typing && !inEditable && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      $('appHelp').click();
+      return;
+    }
     if (e.key === 'Escape' && (typing || $('resultsPanel').contains(e.target))) {
       e.preventDefault();
       startNewRun(false);
@@ -909,6 +915,32 @@
       startNewRun(true);
     });
 
+    let toastTimer;
+    function showToast(msg, duration = 1800) {
+      const el = $('appToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function flashCopied(btn, duration = 1800) {
+      if (!btn) return;
+      btn.classList.add('is-copied');
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(() => btn.classList.remove('is-copied'), duration);
+    }
+
+    function getCleanShareUrl() {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        return location.hostname === 'peterkuo.github.io'
+          ? 'https://peterkuo.github.io/typing-test-en/'
+          : `${location.origin}${location.pathname}`;
+      }
+      return 'https://peterkuo.github.io/typing-test-en/';
+    }
+
     function copyText(text, onDone) {
       const fallback = () => {
         try {
@@ -930,16 +962,36 @@
       }
     }
 
+    $('btnShareApp').addEventListener('click', () => {
+      const shareUrl = getCleanShareUrl();
+      const copyFallback = () => {
+        copyText(shareUrl, () => {
+          showToast(t('shareCopied'));
+          flashCopied($('btnShareApp'));
+        });
+      };
+      if (navigator.share && typeof navigator.share === 'function') {
+        Promise.resolve(navigator.share({
+          title: document.title,
+          text: t('tagline'),
+          url: shareUrl
+        })).catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          copyFallback();
+        });
+      } else {
+        copyFallback();
+      }
+    });
+
     $('btnChallengeFriend').addEventListener('click', () => {
       const m = state.lastRunMetrics;
       if (!m || !state.currentSeed || state.mode !== 'flow') return;
-      const base = (location.protocol === 'http:' || location.protocol === 'https:')
-        ? `${location.origin}${location.pathname}`
-        : 'https://peterkuo.github.io/typing-test-en/';
+      const base = getCleanShareUrl();
       const url = `${base}?list=${app.words.corpus}&wordSeed=${state.currentSeed}&words=${state.flowSub === 'words' ? state.flowWords : 0}&t=${state.flowTime}&tier=${state.wordTier}&punct=${state.punctuation ? 1 : 0}&num=${state.numbers ? 1 : 0}&target=${Math.max(15, m.wpm)}`;
       copyText(url, () => {
-        $('btnChallengeFriend').textContent = '⚔️ '+t('copied');
-        setTimeout(() => { $('btnChallengeFriend').textContent = t('challenge'); }, 1800);
+        showToast(t('copied'));
+        flashCopied($('btnChallengeFriend'));
       });
     });
 
@@ -964,8 +1016,8 @@
     $('btnCopyRes').addEventListener('click', () => {
       const txt = `${document.title} (${resultMode()}) | ${$('resWpm').textContent} WPM | ${t("accuracy")} ${$('resAcc').textContent} | ${t("rawWpm")} ${$('resRaw').textContent} | ${t("consistency")} ${$('resCons').textContent} | KDPH ${$('resKdph').textContent}`;
       copyText(txt, () => {
-        $('btnCopyRes').textContent = app.i18n.t('copied');
-        setTimeout(() => { $('btnCopyRes').textContent = app.i18n.t('copyResult'); }, 1500);
+        showToast(t('copied'));
+        flashCopied($('btnCopyRes'));
       });
     });
 

@@ -128,11 +128,15 @@
 
       <div class="top-actions">
         <span class="app-release-inline" dir="ltr"><span id="headerVersion"></span> <span class="app-by">by TaiOne</span></span>
+        <button type="button" class="icon-btn btn-share-app" id="btnShareApp" data-i18n-aria="shareAria" aria-label="Share English Typing Test">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-i18n="share">Share</span>
+        </button>
         <button type="button" id="appHelp" aria-haspopup="dialog" aria-label="Help">?</button>
         <div class="rank-pill" id="rankPill" data-i18n-title="growthTitle" title="Your current typing rank">
           <span id="rankBadge">🌱</span>
           <span id="rankName">Novice</span>
-          <span id="rankBest" style="color: var(--accent); font-family: var(--font-mono);">0 WPM</span>
+          <span id="rankBest" style="color: var(--accent-ink); font-family: var(--font-mono); font-variant-numeric: tabular-nums;">0 WPM</span>
         </div>
 
         <button class="icon-btn" id="btnGrowth">
@@ -383,9 +387,58 @@
     </details>
 
     <footer class="footer-note focus-dim">
-      <span data-i18n="about">Free offline English typing test</span> • 18 🌐 • <span data-i18n="ads">No ads</span> • <a href="https://github.com/peterkuo/typing-test-en" target="_blank" rel="noopener" style="color:var(--text-muted);">GitHub</a>
+      <span data-i18n="about">Free offline English typing test</span> • 18 🌐 • <span data-i18n="ads">No ads</span> • <a href="https://github.com/peterkuo/typing-test-en" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </div>
+
+  <div id="appToast" class="app-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="errorEscape" class="error-escape" role="alert" hidden>
+    <span id="errorEscapeMsg" data-i18n="errorHint">Something went wrong. You can reload or reset settings.</span>
+    <div class="error-escape-actions">
+      <button type="button" class="btn-secondary" id="btnErrorReload" data-i18n="reloadPage">Reload</button>
+      <button type="button" class="btn-secondary" id="btnErrorReset" data-i18n="resetSettings">Reset settings</button>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const bar = document.getElementById('errorEscape');
+    const reloadBtn = document.getElementById('btnErrorReload');
+    const resetBtn = document.getElementById('btnErrorReset');
+    if (!bar) return;
+    const isBenign = msg => /ResizeObserver loop|Script error\.?$/i.test(String(msg || ''));
+    const showEscape = (msg) => {
+      if (isBenign(msg)) return;
+      const label = document.getElementById('errorEscapeMsg');
+      const i18n = window.TypingTest && window.TypingTest.i18n;
+      if (i18n && label) {
+        label.textContent = i18n.t('errorHint');
+        if (reloadBtn) reloadBtn.textContent = i18n.t('reloadPage');
+        if (resetBtn) resetBtn.textContent = i18n.t('resetSettings');
+      }
+      bar.hidden = false;
+    };
+    window.addEventListener('error', (e) => showEscape(e && e.message));
+    window.addEventListener('unhandledrejection', (e) => {
+      const r = e && e.reason;
+      showEscape(r && r.message ? r.message : r);
+    });
+    if (reloadBtn) reloadBtn.addEventListener('click', () => location.reload());
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      const i18n = window.TypingTest && window.TypingTest.i18n;
+      const msg = i18n ? i18n.t('confirmReset') : 'Reset settings and reload?';
+      if (!confirm(msg)) return;
+      try {
+        if (window.TypingTest && window.TypingTest.storage && window.TypingTest.storage.resetSettings) {
+          window.TypingTest.storage.resetSettings();
+        } else {
+          localStorage.removeItem('keyflow_profile_v1');
+        }
+      } catch {}
+      location.reload();
+    });
+  })();
+  </script>
 
   <!-- Growth & Analytics Modal -->
   <div class="modal-backdrop hidden" id="modalGrowth">
@@ -614,7 +667,7 @@
 <script>
 // Keep the current session intact. New files take effect on the next launch.
 (() => {
-  const APP_VERSION = 'v012';
+  const APP_VERSION = 'v013';
   const labels = {
   "en": ["Help","Check for updates and install","Checking…","Already up to date.","Update saved. It will apply next time you open the app.","Update failed. Try again when online.","Your browser checks for updates when you open this page.","To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.","The HTML file never updates itself, even online. Download it again for a newer version."],
   "zh-TW": ["使用說明","檢查更新並安裝","檢查中…","已是最新版。","新版已下載，下次開啟時生效。","更新失敗，請確認連線後再試。","連網開啟或重新載入此頁時，瀏覽器會自動檢查更新。","主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。","離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。"],

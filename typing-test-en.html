@@ -111,6 +111,7 @@
   --text-dim: #64748b;
   --text-muted: #94a3b8;
   --accent: #f59e0b;
+  --accent-ink: #f59e0b;
   --accent-2: #38bdf8;
   --accent-soft: rgba(245, 158, 11, 0.14);
   --good: #34d399;
@@ -120,21 +121,31 @@
   --shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
 }
 
+:root, [data-theme] {
+  /* Unified series Design Tokens */
+  --surface: var(--bg-card);
+  --ink: var(--text);
+  --line: var(--border);
+  --radius: var(--radius-md);
+  --tap-min: 44px;
+}
+
 [data-theme="ivory"] {
   --bg: #f6f3ec;
   --bg-elev: #ede8dc;
   --bg-card: #ffffff;
-  --border: rgba(41, 37, 36, 0.12);
+  --border: rgba(41, 37, 36, 0.14);
   --text: #1c1917;
   --text-dim: #a8a29e;
   --text-muted: #57534e;
   --accent: #d97706;
-  --accent-2: #0284c7;
+  --accent-ink: #a84d06;
+  --accent-2: #0369a1;
   --accent-soft: rgba(217, 119, 6, 0.12);
-  --good: #059669;
-  --bad: #e11d48;
-  --bad-bg: rgba(225, 29, 72, 0.12);
-  --ghost: #0284c7;
+  --good: #047857;
+  --bad: #be123c;
+  --bad-bg: rgba(190, 18, 60, 0.12);
+  --ghost: #0369a1;
   --shadow: 0 10px 30px rgba(28, 25, 23, 0.08);
 }
 
@@ -147,6 +158,7 @@
   --text-dim: #6b8f7b;
   --text-muted: #a7c4b5;
   --accent: #6ee7b7;
+  --accent-ink: #6ee7b7;
   --accent-2: #fde68a;
   --accent-soft: rgba(110, 231, 183, 0.14);
   --good: #34d399;
@@ -165,6 +177,7 @@
   --text-dim: #6d6196;
   --text-muted: #b8aedb;
   --accent: #f43f5e;
+  --accent-ink: #fb7185;
   --accent-2: #22d3ee;
   --accent-soft: rgba(244, 63, 94, 0.16);
   --good: #22d3ee;
@@ -178,17 +191,18 @@
   --bg: #002b36;
   --bg-elev: #073642;
   --bg-card: #0b3f4c;
-  --border: rgba(147, 161, 161, 0.18);
+  --border: rgba(147, 161, 161, 0.2);
   --text: #eee8d5;
   --text-dim: #586e75;
-  --text-muted: #93a1a1;
+  --text-muted: #a8b6b6;
   --accent: #b58900;
-  --accent-2: #2aa198;
+  --accent-ink: #eab308;
+  --accent-2: #4fd1c5;
   --accent-soft: rgba(181, 137, 0, 0.18);
-  --good: #859900;
-  --bad: #dc322f;
-  --bad-bg: rgba(220, 50, 47, 0.2);
-  --ghost: #2aa198;
+  --good: #a3be1f;
+  --bad: #fca5a5;
+  --bad-bg: rgba(248, 113, 113, 0.22);
+  --ghost: #4fd1c5;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
@@ -201,6 +215,7 @@
   --text-dim: #737373;
   --text-muted: #d4d4d4;
   --accent: #facc15;
+  --accent-ink: #facc15;
   --accent-2: #38bdf8;
   --accent-soft: rgba(250, 204, 21, 0.2);
   --good: #4ade80;
@@ -245,12 +260,12 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .app-shell {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 18px 22px 36px;
+  padding: 18px 20px 32px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   flex: 1;
 }
 
@@ -259,7 +274,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -292,7 +307,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
@@ -300,7 +315,8 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  min-height: var(--tap-min);
+  padding: 0 12px;
   border-radius: 999px;
   background: var(--bg-elev);
   border: 1px solid var(--border);
@@ -312,22 +328,33 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .icon-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--tap-min);
+  padding: 0 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-elev);
   color: var(--text);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   transition: all var(--transition);
+  white-space: nowrap;
 }
 
 .icon-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
   transform: translateY(-1px);
+}
+
+.btn-share-app {
+  min-width: var(--tap-min);
+}
+
+.btn-share-app svg {
+  flex: none;
 }
 
 .badge-dot {
@@ -342,10 +369,12 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   color: #0c0f17;
   font-size: 11px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .select-pill {
-  padding: 7px 10px;
+  min-height: var(--tap-min);
+  padding: 0 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-elev);
@@ -355,35 +384,44 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   outline: none;
 }
 
+.select-pill:hover {
+  border-color: var(--text-muted);
+}
+
 /* Mode Nav & Control Strip */
 .mode-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 8px 12px;
+  padding: 6px 10px;
 }
 
 .mode-tabs {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
 .mode-tab {
-  padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: 0 11px;
   border-radius: 9px;
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition);
+  white-space: nowrap;
 }
 
 .mode-tab:hover {
@@ -400,20 +438,26 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .sub-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
 .chip {
-  padding: 5px 11px;
-  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--tap-min);
+  padding: 0 9px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition);
+  white-space: nowrap;
 }
 
 .chip:hover {
@@ -424,7 +468,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .chip.active {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.is-copied {
+  border-color: var(--good) !important;
+  color: var(--good) !important;
+  box-shadow: 0 0 0 1px var(--good);
 }
 
 .divider-v {
@@ -464,10 +514,11 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   padding: 2px 9px;
   border-radius: 6px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Live HUD */
@@ -494,10 +545,11 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .hud-val {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 30px;
   font-weight: 800;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Reserve the digits before the first keystroke so the HUD cannot push the text down. */
@@ -535,7 +587,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .combo-badge.hot {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-soft);
   transform: scale(1.04);
 }
@@ -596,13 +648,14 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-:is(button, select, summary, a, textarea):focus-visible {
-  outline: 2px solid var(--accent);
+:is(button, select, summary, a, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-ink);
   outline-offset: 3px;
 }
 
 .arena-card:has(.hidden-input:focus) {
-  border-color: rgba(245, 158, 11, 0.42);
+  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
 }
 
 .arena-card.flow-glow {
@@ -979,13 +1032,14 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .metric-box .val {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 28px;
   font-weight: 800;
   color: var(--text);
 }
 
 .metric-box.primary .val {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 34px;
 }
 
@@ -1074,7 +1128,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .insight-card h3 {
   font-size: 14px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .insight-card.takeaway h3 {
@@ -1149,10 +1203,15 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .diff-pill .exp { color: var(--good); font-weight: 700; }
 .diff-pill .typ { color: var(--bad); text-decoration: line-through; }
-.diff-pill.half .typ { color: var(--accent); }
+.diff-pill.half .typ { color: var(--accent-ink); }
 
 .btn-primary {
-  padding: 10px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 0 18px;
   border-radius: 10px;
   border: none;
   background: var(--accent);
@@ -1169,7 +1228,12 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 }
 
 .btn-secondary {
-  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 0 16px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-elev);
@@ -1182,7 +1246,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .btn-secondary:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .results-actions {
@@ -1235,13 +1299,16 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 }
 
 .close-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-elev);
   color: var(--text);
-  font-size: 18px;
+  font-size: 20px;
   cursor: pointer;
 }
 
@@ -1331,7 +1398,8 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 }
 
 .theme-btn {
-  padding: 12px;
+  min-height: var(--tap-min);
+  padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-elev);
@@ -1375,6 +1443,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 }
 
 .seo-guide summary {
+  min-height: var(--tap-min);
   cursor: pointer;
   font-weight: 600;
   color: var(--text-muted);
@@ -1388,7 +1457,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   content: '+';
   font-family: var(--font-mono);
   font-size: 15px;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .seo-guide[open] summary::after {
@@ -1420,11 +1489,81 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .footer-note {
   text-align: center;
   font-size: 12px;
-  color: var(--text-dim);
+  color: var(--text-muted);
   padding: 12px;
 }
 
+.footer-note a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-note a:hover {
+  color: var(--accent-ink);
+}
+
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px) + 12px);
+  transform: translate(-50%, 10px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--good);
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 250;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.app-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.error-escape {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px) + 12px);
+  transform: translateX(-50%);
+  width: min(calc(100vw - 24px), 560px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--bad);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  z-index: 300;
+}
+
+.error-escape[hidden] {
+  display: none;
+}
+
+.error-escape-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 700px) {
+  .app-shell { padding: 14px 14px 28px; }
   .arena-card { padding: 18px 16px; }
   .typing-stream { font-size: 20px; }
   .keyboard-section { padding: 12px 10px; }
@@ -1432,6 +1571,19 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   .kb-key { flex: 0 1 30px; min-width: 0; height: 36px; font-size: 11px; }
   .kb-key.kb-wide { flex: 0 1 150px; width: auto; }
   .hud-val { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  :where(.arena-card:has(.hidden-input:focus)) .ch.current::before {
+    animation: none !important;
+    opacity: 1 !important;
+  }
 }
 </style>
 <style>
@@ -1470,11 +1622,15 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
       <div class="top-actions">
         <span class="app-release-inline" dir="ltr"><span id="headerVersion"></span> <span class="app-by">by TaiOne</span></span>
+        <button type="button" class="icon-btn btn-share-app" id="btnShareApp" data-i18n-aria="shareAria" aria-label="Share English Typing Test">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-i18n="share">Share</span>
+        </button>
         <button type="button" id="appHelp" aria-haspopup="dialog" aria-label="Help">?</button>
         <div class="rank-pill" id="rankPill" data-i18n-title="growthTitle" title="Your current typing rank">
           <span id="rankBadge">🌱</span>
           <span id="rankName">Novice</span>
-          <span id="rankBest" style="color: var(--accent); font-family: var(--font-mono);">0 WPM</span>
+          <span id="rankBest" style="color: var(--accent-ink); font-family: var(--font-mono); font-variant-numeric: tabular-nums;">0 WPM</span>
         </div>
 
         <button class="icon-btn" id="btnGrowth">
@@ -1725,9 +1881,58 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     </details>
 
     <footer class="footer-note focus-dim">
-      <span data-i18n="about">Free offline English typing test</span> • 18 🌐 • <span data-i18n="ads">No ads</span> • <a href="https://github.com/peterkuo/typing-test-en" target="_blank" rel="noopener" style="color:var(--text-muted);">GitHub</a>
+      <span data-i18n="about">Free offline English typing test</span> • 18 🌐 • <span data-i18n="ads">No ads</span> • <a href="https://github.com/peterkuo/typing-test-en" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </div>
+
+  <div id="appToast" class="app-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="errorEscape" class="error-escape" role="alert" hidden>
+    <span id="errorEscapeMsg" data-i18n="errorHint">Something went wrong. You can reload or reset settings.</span>
+    <div class="error-escape-actions">
+      <button type="button" class="btn-secondary" id="btnErrorReload" data-i18n="reloadPage">Reload</button>
+      <button type="button" class="btn-secondary" id="btnErrorReset" data-i18n="resetSettings">Reset settings</button>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const bar = document.getElementById('errorEscape');
+    const reloadBtn = document.getElementById('btnErrorReload');
+    const resetBtn = document.getElementById('btnErrorReset');
+    if (!bar) return;
+    const isBenign = msg => /ResizeObserver loop|Script error\.?$/i.test(String(msg || ''));
+    const showEscape = (msg) => {
+      if (isBenign(msg)) return;
+      const label = document.getElementById('errorEscapeMsg');
+      const i18n = window.TypingTest && window.TypingTest.i18n;
+      if (i18n && label) {
+        label.textContent = i18n.t('errorHint');
+        if (reloadBtn) reloadBtn.textContent = i18n.t('reloadPage');
+        if (resetBtn) resetBtn.textContent = i18n.t('resetSettings');
+      }
+      bar.hidden = false;
+    };
+    window.addEventListener('error', (e) => showEscape(e && e.message));
+    window.addEventListener('unhandledrejection', (e) => {
+      const r = e && e.reason;
+      showEscape(r && r.message ? r.message : r);
+    });
+    if (reloadBtn) reloadBtn.addEventListener('click', () => location.reload());
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      const i18n = window.TypingTest && window.TypingTest.i18n;
+      const msg = i18n ? i18n.t('confirmReset') : 'Reset settings and reload?';
+      if (!confirm(msg)) return;
+      try {
+        if (window.TypingTest && window.TypingTest.storage && window.TypingTest.storage.resetSettings) {
+          window.TypingTest.storage.resetSettings();
+        } else {
+          localStorage.removeItem('keyflow_profile_v1');
+        }
+      } catch {}
+      location.reload();
+    });
+  })();
+  </script>
 
   <!-- Growth & Analytics Modal -->
   <div class="modal-backdrop hidden" id="modalGrowth">
@@ -1895,7 +2100,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 <script>
 // Keep the current session intact. New files take effect on the next launch.
 (() => {
-  const APP_VERSION = 'v012';
+  const APP_VERSION = 'v013';
   const labels = {
   "en": ["Help","Check for updates and install","Checking…","Already up to date.","Update saved. It will apply next time you open the app.","Update failed. Try again when online.","Your browser checks for updates when you open this page.","To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.","The HTML file never updates itself, even online. Download it again for a newer version."],
   "zh-TW": ["使用說明","檢查更新並安裝","檢查中…","已是最新版。","新版已下載，下次開啟時生效。","更新失敗，請確認連線後再試。","連網開啟或重新載入此頁時，瀏覽器會自動檢查更新。","主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。","離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。"],
@@ -3538,7 +3743,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "Filtered word list",
       "differentList": "This challenge used a different word list. Ask for a new link. You can still practice here.",
       "moreApps": "View other apps by TaiOne ↗",
-      "moreAppsAria": "View other apps by TaiOne (opens in a new tab)"
+      "moreAppsAria": "View other apps by TaiOne (opens in a new tab)",
+      "share": "Share",
+      "shareAria": "Share English Typing Test",
+      "shareCopied": "Share link copied!",
+      "errorHint": "Something went wrong. You can reload or reset settings.",
+      "reloadPage": "Reload",
+      "resetSettings": "Reset settings"
     },
     "zh-TW": {
       "blind": "隱藏錯字",
@@ -3582,7 +3793,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "篩選後的字表",
       "differentList": "這個挑戰使用不同的字表，請朋友重新分享連結。你可以先自由練習。",
       "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-      "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）"
+      "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+      "share": "分享",
+      "shareAria": "分享英文打字測速",
+      "shareCopied": "已複製分享連結！",
+      "errorHint": "發生未預期的錯誤，可重新載入或重設設定。",
+      "reloadPage": "重新載入",
+      "resetSettings": "重設設定"
     },
     "zh-CN": {
       "blind": "隐藏错字",
@@ -3626,7 +3843,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "筛选后的词表",
       "differentList": "这个挑战使用不同的词表，请朋友重新分享链接。你可以先自由练习。",
       "moreApps": "查看 TaiOne 的其他应用 ↗",
-      "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）"
+      "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+      "share": "分享",
+      "shareAria": "分享英文打字测速",
+      "shareCopied": "已复制分享链接！",
+      "errorHint": "发生意外错误，可重新加载或重置设置。",
+      "reloadPage": "重新加载",
+      "resetSettings": "重置设置"
     },
     "ja": {
       "blind": "ミスを隠す",
@@ -3670,7 +3893,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "抽出した単語リスト",
       "differentList": "別の単語リストの対戦です。新しいリンクを依頼してください。ここでは通常の練習ができます。",
       "moreApps": "TaiOne の他のアプリを見る ↗",
-      "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）"
+      "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
+      "share": "共有",
+      "shareAria": "英語入力テストを共有",
+      "shareCopied": "共有リンクをコピーしました！",
+      "errorHint": "予期しないエラーが発生しました。再読み込みまたは設定リセットを行えます。",
+      "reloadPage": "再読み込み",
+      "resetSettings": "設定をリセット"
     },
     "ko": {
       "blind": "오류 숨기기",
@@ -3714,7 +3943,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "선별한 단어 목록",
       "differentList": "다른 단어 목록으로 만든 대결입니다. 새 링크를 요청하세요. 여기서는 일반 연습이 가능합니다.",
       "moreApps": "TaiOne의 다른 앱 보기 ↗",
-      "moreAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열기)"
+      "moreAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열기)",
+      "share": "공유",
+      "shareAria": "영어 타자 시험 공유",
+      "shareCopied": "공유 링크를 복사했습니다!",
+      "errorHint": "오류가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
+      "reloadPage": "새로고침",
+      "resetSettings": "설정 초기화"
     },
     "es": {
       "blind": "Ocultar errores",
@@ -3758,7 +3993,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "Lista filtrada",
       "differentList": "Este reto usa otra lista. Pide un enlace nuevo. Puedes seguir practicando aquí.",
       "moreApps": "Ver otras apps de TaiOne ↗",
-      "moreAppsAria": "Ver otras apps de TaiOne (se abre en una pestaña nueva)"
+      "moreAppsAria": "Ver otras apps de TaiOne (se abre en una pestaña nueva)",
+      "share": "Compartir",
+      "shareAria": "Compartir Escritura en inglés",
+      "shareCopied": "¡Enlace copiado!",
+      "errorHint": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
+      "reloadPage": "Recargar",
+      "resetSettings": "Restablecer ajustes"
     },
     "pt": {
       "blind": "Ocultar erros",
@@ -3802,7 +4043,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "Lista filtrada",
       "differentList": "Este desafio usa outra lista. Peça um novo link. Você pode continuar praticando aqui.",
       "moreApps": "Ver outros apps de TaiOne ↗",
-      "moreAppsAria": "Ver outros apps de TaiOne (abre em uma nova aba)"
+      "moreAppsAria": "Ver outros apps de TaiOne (abre em uma nova aba)",
+      "share": "Compartilhar",
+      "shareAria": "Compartilhar Digitação em inglês",
+      "shareCopied": "Link copiado!",
+      "errorHint": "Algo deu errado. Recarregue a página ou redefina as configurações.",
+      "reloadPage": "Recarregar",
+      "resetSettings": "Redefinir ajustes"
     },
     "fr": {
       "blind": "Masquer les erreurs",
@@ -3846,7 +4093,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "Liste filtrée",
       "differentList": "Ce défi utilise une autre liste. Demandez un nouveau lien. Vous pouvez vous entraîner ici.",
       "moreApps": "Voir les autres applications de TaiOne ↗",
-      "moreAppsAria": "Voir les autres applications de TaiOne (s’ouvre dans un nouvel onglet)"
+      "moreAppsAria": "Voir les autres applications de TaiOne (s’ouvre dans un nouvel onglet)",
+      "share": "Partager",
+      "shareAria": "Partager Saisie en anglais",
+      "shareCopied": "Lien copié !",
+      "errorHint": "Une erreur est survenue. Rechargez la page ou réinitialisez les réglages.",
+      "reloadPage": "Recharger",
+      "resetSettings": "Réinitialiser"
     },
     "de": {
       "blind": "Fehler ausblenden",
@@ -3890,7 +4143,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "Gefilterte Wortliste",
       "differentList": "Diese Herausforderung nutzt eine andere Wortliste. Bitte um einen neuen Link. Hier kannst du weiter üben.",
       "moreApps": "Weitere Apps von TaiOne ansehen ↗",
-      "moreAppsAria": "Weitere Apps von TaiOne ansehen (öffnet sich in einem neuen Tab)"
+      "moreAppsAria": "Weitere Apps von TaiOne ansehen (öffnet sich in einem neuen Tab)",
+      "share": "Teilen",
+      "shareAria": "Tipptest Englisch teilen",
+      "shareCopied": "Link kopiert!",
+      "errorHint": "Ein Fehler ist aufgetreten. Du kannst neu laden oder die Einstellungen zurücksetzen.",
+      "reloadPage": "Neu laden",
+      "resetSettings": "Zurücksetzen"
     },
     "it": {
       "blind": "Nascondi errori",
@@ -3934,7 +4193,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "Elenco filtrato",
       "differentList": "La sfida usa un altro elenco. Chiedi un nuovo link. Puoi continuare a esercitarti qui.",
       "moreApps": "Vedi altre app di TaiOne ↗",
-      "moreAppsAria": "Vedi altre app di TaiOne (si apre in una nuova scheda)"
+      "moreAppsAria": "Vedi altre app di TaiOne (si apre in una nuova scheda)",
+      "share": "Condividi",
+      "shareAria": "Condividi Scrittura in inglese",
+      "shareCopied": "Link copiato!",
+      "errorHint": "Si è verificato un errore. Ricarica la pagina o reimposta le impostazioni.",
+      "reloadPage": "Ricarica",
+      "resetSettings": "Reimposta"
     },
     "ru": {
       "blind": "Скрыть ошибки",
@@ -3978,7 +4243,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "Отобранные слова",
       "differentList": "В этом задании другой список слов. Попросите новую ссылку. Здесь можно тренироваться.",
       "moreApps": "Другие приложения TaiOne ↗",
-      "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)"
+      "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
+      "share": "Поделиться",
+      "shareAria": "Поделиться Печать на английском",
+      "shareCopied": "Ссылка скопирована!",
+      "errorHint": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
+      "reloadPage": "Перезагрузить",
+      "resetSettings": "Сбросить настройки"
     },
     "tr": {
       "blind": "Hataları gizle",
@@ -4022,7 +4293,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "Filtrelenmiş kelimeler",
       "differentList": "Bu yarış farklı bir liste kullanıyor. Yeni bir bağlantı isteyin. Burada alıştırma yapabilirsiniz.",
       "moreApps": "TaiOne’ın diğer uygulamalarını gör ↗",
-      "moreAppsAria": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)"
+      "moreAppsAria": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)",
+      "share": "Paylaş",
+      "shareAria": "İngilizce yazma testi paylaş",
+      "shareCopied": "Bağlantı kopyalandı!",
+      "errorHint": "Bir hata oluştu. Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.",
+      "reloadPage": "Yenile",
+      "resetSettings": "Ayarları sıfırla"
     },
     "ar": {
       "blind": "إخفاء الأخطاء",
@@ -4066,7 +4343,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "قائمة كلمات منقحة",
       "differentList": "يستخدم التحدي قائمة أخرى. اطلب رابطًا جديدًا. يمكنك التدريب هنا.",
       "moreApps": "تصفّح تطبيقات TaiOne الأخرى ↗",
-      "moreAppsAria": "تصفّح تطبيقات TaiOne الأخرى (يُفتح في علامة تبويب جديدة)"
+      "moreAppsAria": "تصفّح تطبيقات TaiOne الأخرى (يُفتح في علامة تبويب جديدة)",
+      "share": "مشاركة",
+      "shareAria": "مشاركة الكتابة بالإنجليزية",
+      "shareCopied": "تم نسخ رابط المشاركة!",
+      "errorHint": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+      "reloadPage": "إعادة التحميل",
+      "resetSettings": "إعادة الضبط"
     },
     "hi": {
       "blind": "गलतियाँ छिपाएँ",
@@ -4110,7 +4393,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "चुनी हुई शब्द सूची",
       "differentList": "इस चुनौती की शब्द सूची अलग है। नया लिंक माँगें। यहाँ अभ्यास कर सकते हैं।",
       "moreApps": "TaiOne के अन्य ऐप देखें ↗",
-      "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+      "moreAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)",
+      "share": "साझा करें",
+      "shareAria": "अंग्रेज़ी टाइपिंग साझा करें",
+      "shareCopied": "शेयर लिंक कॉपी हो गया!",
+      "errorHint": "कुछ गड़बड़ हो गई। आप पृष्ठ पुनः लोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
+      "reloadPage": "पुनः लोड करें",
+      "resetSettings": "सेटिंग्स रीसेट करें"
     },
     "bn": {
       "blind": "ভুল লুকান",
@@ -4154,7 +4443,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "বাছাই করা শব্দ",
       "differentList": "এই চ্যালেঞ্জে অন্য শব্দতালিকা ব্যবহৃত হয়েছে। নতুন লিংক চান। এখানে অনুশীলন করতে পারেন।",
       "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
-      "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+      "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
+      "share": "শেয়ার",
+      "shareAria": "ইংরেজি টাইপিং শেয়ার করুন",
+      "shareCopied": "শেয়ার লিংক কপি হয়েছে!",
+      "errorHint": "একটি ত্রুটি হয়েছে। পৃষ্ঠা রিলোড করুন বা সেটিংস রিসেট করুন।",
+      "reloadPage": "রিলোড",
+      "resetSettings": "সেটিংস রিসেট"
     },
     "id": {
       "blind": "Sembunyikan kesalahan",
@@ -4198,7 +4493,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "Daftar tersaring",
       "differentList": "Tantangan ini memakai daftar lain. Minta tautan baru. Anda tetap bisa berlatih di sini.",
       "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
-      "moreAppsAria": "Lihat aplikasi TaiOne lainnya (terbuka di tab baru)"
+      "moreAppsAria": "Lihat aplikasi TaiOne lainnya (terbuka di tab baru)",
+      "share": "Bagikan",
+      "shareAria": "Bagikan Tes ketik Inggris",
+      "shareCopied": "Tautan disalin!",
+      "errorHint": "Terjadi kesalahan. Anda dapat memuat ulang atau mengatur ulang setelan.",
+      "reloadPage": "Muat ulang",
+      "resetSettings": "Atur ulang"
     },
     "vi": {
       "blind": "Ẩn lỗi",
@@ -4242,7 +4543,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "Danh sách đã lọc",
       "differentList": "Thử thách dùng danh sách từ khác. Hãy xin liên kết mới. Bạn vẫn có thể luyện tại đây.",
       "moreApps": "Xem các ứng dụng khác của TaiOne ↗",
-      "moreAppsAria": "Xem các ứng dụng khác của TaiOne (mở trong thẻ mới)"
+      "moreAppsAria": "Xem các ứng dụng khác của TaiOne (mở trong thẻ mới)",
+      "share": "Chia sẻ",
+      "shareAria": "Chia sẻ Gõ tiếng Anh",
+      "shareCopied": "Đã sao chép liên kết!",
+      "errorHint": "Đã xảy ra lỗi. Bạn có thể tải lại trang hoặc đặt lại cài đặt.",
+      "reloadPage": "Tải lại",
+      "resetSettings": "Đặt lại cài đặt"
     },
     "th": {
       "blind": "ซ่อนข้อผิดพลาด",
@@ -4286,7 +4593,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "wordCredit": "รายการคำที่คัดแล้ว",
       "differentList": "การแข่งขันนี้ใช้รายการคำอื่น โปรดขอลิงก์ใหม่ คุณยังฝึกที่นี่ได้",
       "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
-      "moreAppsAria": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)"
+      "moreAppsAria": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+      "share": "แชร์",
+      "shareAria": "แชร์ ทดสอบพิมพ์ภาษาอังกฤษ",
+      "shareCopied": "คัดลอกลิงก์แชร์แล้ว!",
+      "errorHint": "เกิดข้อผิดพลาด คุณสามารถโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่าได้",
+      "reloadPage": "โหลดใหม่",
+      "resetSettings": "รีเซ็ตการตั้งค่า"
     }
   };
   for (const code of Object.keys(controls)) Object.assign(TRANSLATIONS[code], controls[code]);
@@ -5188,9 +5501,16 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     return `${y}-${m}-${day}`;
   }
 
+  const SCHEMA_VERSION = 1;
+
+  function isPlainObject(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+
   function createDefaultProfile() {
     return {
       version: 1,
+      schemaVersion: SCHEMA_VERSION,
       settings: {
         theme: 'obsidian',
         lang: 'auto',
@@ -5233,27 +5553,47 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     };
   }
 
+  function normalizeProfile(parsed) {
+    const base = createDefaultProfile();
+    if (!isPlainObject(parsed)) return base;
+    const merged = Object.assign({}, base, parsed);
+    merged.version = 1;
+    merged.schemaVersion = SCHEMA_VERSION;
+    merged.settings = Object.assign({}, base.settings, isPlainObject(parsed.settings) ? parsed.settings : {});
+    merged.stats = Object.assign({}, base.stats, isPlainObject(parsed.stats) ? parsed.stats : {});
+    merged.achievements = Array.isArray(parsed.achievements) ? parsed.achievements.filter((id) => typeof id === 'string') : [];
+    merged.keyStats = isPlainObject(parsed.keyStats) ? parsed.keyStats : {};
+    merged.bigramStats = isPlainObject(parsed.bigramStats) ? parsed.bigramStats : {};
+    merged.history = Array.isArray(parsed.history) ? parsed.history.filter(isPlainObject) : [];
+    merged.dailyActivity = isPlainObject(parsed.dailyActivity) ? parsed.dailyActivity : {};
+    merged.completedStories = Array.isArray(parsed.completedStories) ? parsed.completedStories.filter((id) => typeof id === 'string') : [];
+    // Reset daily quests if new day or malformed
+    const today = todayStr();
+    if (!isPlainObject(parsed.quests) || parsed.quests.date !== today) {
+      merged.quests = {
+        date: today,
+        runs95Acc: 0,
+        wordsToday: 0,
+        weaknessDrills: 0,
+        storiesDone: 0
+      };
+    } else {
+      merged.quests = {
+        date: today,
+        runs95Acc: Number(parsed.quests.runs95Acc) || 0,
+        wordsToday: Number(parsed.quests.wordsToday) || 0,
+        weaknessDrills: Number(parsed.quests.weaknessDrills) || 0,
+        storiesDone: Number(parsed.quests.storiesDone) || 0
+      };
+    }
+    return merged;
+  }
+
   function loadProfile() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return createDefaultProfile();
-      const parsed = JSON.parse(raw);
-      const base = createDefaultProfile();
-      const merged = Object.assign(base, parsed);
-      merged.settings = Object.assign(base.settings, parsed.settings || {});
-      merged.stats = Object.assign(base.stats, parsed.stats || {});
-      // Reset daily quests if new day
-      const today = todayStr();
-      if (!merged.quests || merged.quests.date !== today) {
-        merged.quests = {
-          date: today,
-          runs95Acc: 0,
-          wordsToday: 0,
-          weaknessDrills: 0,
-          storiesDone: 0
-        };
-      }
-      return merged;
+      return normalizeProfile(JSON.parse(raw));
     } catch (e) {
       return createDefaultProfile();
     }
@@ -5503,10 +5843,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     if (!parsed || typeof parsed !== 'object' || !parsed.stats) {
       throw new Error('Invalid typing backup file');
     }
-    const base = createDefaultProfile();
-    profile = Object.assign(base, parsed);
-    profile.settings = Object.assign(base.settings, parsed.settings || {});
-    profile.stats = Object.assign(base.stats, parsed.stats || {});
+    profile = normalizeProfile(parsed);
+    saveProfile();
+    return profile;
+  }
+
+  function resetSettings() {
+    profile.settings = createDefaultProfile().settings;
     saveProfile();
     return profile;
   }
@@ -5520,7 +5863,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   global.TypingTest.storage = {
     getProfile: () => profile,
     updateSettings(patch) {
-      Object.assign(profile.settings, patch);
+      if (isPlainObject(patch)) Object.assign(profile.settings, patch);
       saveProfile();
     },
     recordRun,
@@ -5531,6 +5874,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     getAchievements,
     exportJSON,
     importJSON,
+    resetSettings,
     resetAll,
     todayStr
   };
@@ -6854,6 +7198,12 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const typing = e.target === $('hiddenInput') && document.activeElement === e.target;
+    const inEditable = !!(e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)));
+    if (e.key === '?' && !typing && !inEditable && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      $('appHelp').click();
+      return;
+    }
     if (e.key === 'Escape' && (typing || $('resultsPanel').contains(e.target))) {
       e.preventDefault();
       startNewRun(false);
@@ -7097,6 +7447,32 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       startNewRun(true);
     });
 
+    let toastTimer;
+    function showToast(msg, duration = 1800) {
+      const el = $('appToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function flashCopied(btn, duration = 1800) {
+      if (!btn) return;
+      btn.classList.add('is-copied');
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(() => btn.classList.remove('is-copied'), duration);
+    }
+
+    function getCleanShareUrl() {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        return location.hostname === 'peterkuo.github.io'
+          ? 'https://peterkuo.github.io/typing-test-en/'
+          : `${location.origin}${location.pathname}`;
+      }
+      return 'https://peterkuo.github.io/typing-test-en/';
+    }
+
     function copyText(text, onDone) {
       const fallback = () => {
         try {
@@ -7118,16 +7494,36 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       }
     }
 
+    $('btnShareApp').addEventListener('click', () => {
+      const shareUrl = getCleanShareUrl();
+      const copyFallback = () => {
+        copyText(shareUrl, () => {
+          showToast(t('shareCopied'));
+          flashCopied($('btnShareApp'));
+        });
+      };
+      if (navigator.share && typeof navigator.share === 'function') {
+        Promise.resolve(navigator.share({
+          title: document.title,
+          text: t('tagline'),
+          url: shareUrl
+        })).catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          copyFallback();
+        });
+      } else {
+        copyFallback();
+      }
+    });
+
     $('btnChallengeFriend').addEventListener('click', () => {
       const m = state.lastRunMetrics;
       if (!m || !state.currentSeed || state.mode !== 'flow') return;
-      const base = (location.protocol === 'http:' || location.protocol === 'https:')
-        ? `${location.origin}${location.pathname}`
-        : 'https://peterkuo.github.io/typing-test-en/';
+      const base = getCleanShareUrl();
       const url = `${base}?list=${app.words.corpus}&wordSeed=${state.currentSeed}&words=${state.flowSub === 'words' ? state.flowWords : 0}&t=${state.flowTime}&tier=${state.wordTier}&punct=${state.punctuation ? 1 : 0}&num=${state.numbers ? 1 : 0}&target=${Math.max(15, m.wpm)}`;
       copyText(url, () => {
-        $('btnChallengeFriend').textContent = '⚔️ '+t('copied');
-        setTimeout(() => { $('btnChallengeFriend').textContent = t('challenge'); }, 1800);
+        showToast(t('copied'));
+        flashCopied($('btnChallengeFriend'));
       });
     });
 
@@ -7152,8 +7548,8 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     $('btnCopyRes').addEventListener('click', () => {
       const txt = `${document.title} (${resultMode()}) | ${$('resWpm').textContent} WPM | ${t("accuracy")} ${$('resAcc').textContent} | ${t("rawWpm")} ${$('resRaw').textContent} | ${t("consistency")} ${$('resCons').textContent} | KDPH ${$('resKdph').textContent}`;
       copyText(txt, () => {
-        $('btnCopyRes').textContent = app.i18n.t('copied');
-        setTimeout(() => { $('btnCopyRes').textContent = app.i18n.t('copyResult'); }, 1500);
+        showToast(t('copied'));
+        flashCopied($('btnCopyRes'));
       });
     });
 

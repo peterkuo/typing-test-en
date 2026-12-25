@@ -17,6 +17,7 @@
   --text-dim: #64748b;
   --text-muted: #94a3b8;
   --accent: #f59e0b;
+  --accent-ink: #f59e0b;
   --accent-2: #38bdf8;
   --accent-soft: rgba(245, 158, 11, 0.14);
   --good: #34d399;
@@ -26,21 +27,31 @@
   --shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
 }
 
+:root, [data-theme] {
+  /* Unified series Design Tokens */
+  --surface: var(--bg-card);
+  --ink: var(--text);
+  --line: var(--border);
+  --radius: var(--radius-md);
+  --tap-min: 44px;
+}
+
 [data-theme="ivory"] {
   --bg: #f6f3ec;
   --bg-elev: #ede8dc;
   --bg-card: #ffffff;
-  --border: rgba(41, 37, 36, 0.12);
+  --border: rgba(41, 37, 36, 0.14);
   --text: #1c1917;
   --text-dim: #a8a29e;
   --text-muted: #57534e;
   --accent: #d97706;
-  --accent-2: #0284c7;
+  --accent-ink: #a84d06;
+  --accent-2: #0369a1;
   --accent-soft: rgba(217, 119, 6, 0.12);
-  --good: #059669;
-  --bad: #e11d48;
-  --bad-bg: rgba(225, 29, 72, 0.12);
-  --ghost: #0284c7;
+  --good: #047857;
+  --bad: #be123c;
+  --bad-bg: rgba(190, 18, 60, 0.12);
+  --ghost: #0369a1;
   --shadow: 0 10px 30px rgba(28, 25, 23, 0.08);
 }
 
@@ -53,6 +64,7 @@
   --text-dim: #6b8f7b;
   --text-muted: #a7c4b5;
   --accent: #6ee7b7;
+  --accent-ink: #6ee7b7;
   --accent-2: #fde68a;
   --accent-soft: rgba(110, 231, 183, 0.14);
   --good: #34d399;
@@ -71,6 +83,7 @@
   --text-dim: #6d6196;
   --text-muted: #b8aedb;
   --accent: #f43f5e;
+  --accent-ink: #fb7185;
   --accent-2: #22d3ee;
   --accent-soft: rgba(244, 63, 94, 0.16);
   --good: #22d3ee;
@@ -84,17 +97,18 @@
   --bg: #002b36;
   --bg-elev: #073642;
   --bg-card: #0b3f4c;
-  --border: rgba(147, 161, 161, 0.18);
+  --border: rgba(147, 161, 161, 0.2);
   --text: #eee8d5;
   --text-dim: #586e75;
-  --text-muted: #93a1a1;
+  --text-muted: #a8b6b6;
   --accent: #b58900;
-  --accent-2: #2aa198;
+  --accent-ink: #eab308;
+  --accent-2: #4fd1c5;
   --accent-soft: rgba(181, 137, 0, 0.18);
-  --good: #859900;
-  --bad: #dc322f;
-  --bad-bg: rgba(220, 50, 47, 0.2);
-  --ghost: #2aa198;
+  --good: #a3be1f;
+  --bad: #fca5a5;
+  --bad-bg: rgba(248, 113, 113, 0.22);
+  --ghost: #4fd1c5;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
@@ -107,6 +121,7 @@
   --text-dim: #737373;
   --text-muted: #d4d4d4;
   --accent: #facc15;
+  --accent-ink: #facc15;
   --accent-2: #38bdf8;
   --accent-soft: rgba(250, 204, 21, 0.2);
   --good: #4ade80;
@@ -151,12 +166,12 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .app-shell {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 18px 22px 36px;
+  padding: 18px 20px 32px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   flex: 1;
 }
 
@@ -165,7 +180,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -198,7 +213,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
@@ -206,7 +221,8 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  min-height: var(--tap-min);
+  padding: 0 12px;
   border-radius: 999px;
   background: var(--bg-elev);
   border: 1px solid var(--border);
@@ -218,22 +234,33 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .icon-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--tap-min);
+  padding: 0 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-elev);
   color: var(--text);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   transition: all var(--transition);
+  white-space: nowrap;
 }
 
 .icon-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
   transform: translateY(-1px);
+}
+
+.btn-share-app {
+  min-width: var(--tap-min);
+}
+
+.btn-share-app svg {
+  flex: none;
 }
 
 .badge-dot {
@@ -248,10 +275,12 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   color: #0c0f17;
   font-size: 11px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .select-pill {
-  padding: 7px 10px;
+  min-height: var(--tap-min);
+  padding: 0 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-elev);
@@ -261,35 +290,44 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   outline: none;
 }
 
+.select-pill:hover {
+  border-color: var(--text-muted);
+}
+
 /* Mode Nav & Control Strip */
 .mode-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 8px 12px;
+  padding: 6px 10px;
 }
 
 .mode-tabs {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
 .mode-tab {
-  padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: 0 11px;
   border-radius: 9px;
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition);
+  white-space: nowrap;
 }
 
 .mode-tab:hover {
@@ -306,20 +344,26 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .sub-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
 .chip {
-  padding: 5px 11px;
-  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--tap-min);
+  padding: 0 9px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition);
+  white-space: nowrap;
 }
 
 .chip:hover {
@@ -330,7 +374,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .chip.active {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.is-copied {
+  border-color: var(--good) !important;
+  color: var(--good) !important;
+  box-shadow: 0 0 0 1px var(--good);
 }
 
 .divider-v {
@@ -370,10 +420,11 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   padding: 2px 9px;
   border-radius: 6px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Live HUD */
@@ -400,10 +451,11 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .hud-val {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 30px;
   font-weight: 800;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Reserve the digits before the first keystroke so the HUD cannot push the text down. */
@@ -441,7 +493,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .combo-badge.hot {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-soft);
   transform: scale(1.04);
 }
@@ -502,13 +554,14 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-:is(button, select, summary, a, textarea):focus-visible {
-  outline: 2px solid var(--accent);
+:is(button, select, summary, a, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-ink);
   outline-offset: 3px;
 }
 
 .arena-card:has(.hidden-input:focus) {
-  border-color: rgba(245, 158, 11, 0.42);
+  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
 }
 
 .arena-card.flow-glow {
@@ -885,13 +938,14 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .metric-box .val {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 28px;
   font-weight: 800;
   color: var(--text);
 }
 
 .metric-box.primary .val {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 34px;
 }
 
@@ -980,7 +1034,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .insight-card h3 {
   font-size: 14px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .insight-card.takeaway h3 {
@@ -1055,10 +1109,15 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .diff-pill .exp { color: var(--good); font-weight: 700; }
 .diff-pill .typ { color: var(--bad); text-decoration: line-through; }
-.diff-pill.half .typ { color: var(--accent); }
+.diff-pill.half .typ { color: var(--accent-ink); }
 
 .btn-primary {
-  padding: 10px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 0 18px;
   border-radius: 10px;
   border: none;
   background: var(--accent);
@@ -1075,7 +1134,12 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 }
 
 .btn-secondary {
-  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 0 16px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-elev);
@@ -1088,7 +1152,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
 .btn-secondary:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .results-actions {
@@ -1141,13 +1205,16 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 }
 
 .close-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-elev);
   color: var(--text);
-  font-size: 18px;
+  font-size: 20px;
   cursor: pointer;
 }
 
@@ -1237,7 +1304,8 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 }
 
 .theme-btn {
-  padding: 12px;
+  min-height: var(--tap-min);
+  padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--bg-elev);
@@ -1281,6 +1349,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 }
 
 .seo-guide summary {
+  min-height: var(--tap-min);
   cursor: pointer;
   font-weight: 600;
   color: var(--text-muted);
@@ -1294,7 +1363,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   content: '+';
   font-family: var(--font-mono);
   font-size: 15px;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .seo-guide[open] summary::after {
@@ -1326,11 +1395,81 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 .footer-note {
   text-align: center;
   font-size: 12px;
-  color: var(--text-dim);
+  color: var(--text-muted);
   padding: 12px;
 }
 
+.footer-note a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-note a:hover {
+  color: var(--accent-ink);
+}
+
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px) + 12px);
+  transform: translate(-50%, 10px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--good);
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 250;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.app-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.error-escape {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px) + 12px);
+  transform: translateX(-50%);
+  width: min(calc(100vw - 24px), 560px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--bad);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  z-index: 300;
+}
+
+.error-escape[hidden] {
+  display: none;
+}
+
+.error-escape-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 700px) {
+  .app-shell { padding: 14px 14px 28px; }
   .arena-card { padding: 18px 16px; }
   .typing-stream { font-size: 20px; }
   .keyboard-section { padding: 12px 10px; }
@@ -1338,4 +1477,17 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   .kb-key { flex: 0 1 30px; min-width: 0; height: 36px; font-size: 11px; }
   .kb-key.kb-wide { flex: 0 1 150px; width: auto; }
   .hud-val { font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  :where(.arena-card:has(.hidden-input:focus)) .ch.current::before {
+    animation: none !important;
+    opacity: 1 !important;
+  }
 }
