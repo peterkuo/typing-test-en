@@ -137,12 +137,24 @@
     container.innerHTML = `<div class="streak-grid">${cells.join('')}</div>`;
   }
 
-  // Render QWERTY keyboard either in Finger-Guide mode or Heatmap mode
+  // Render QWERTY keyboard either in Finger-Guide mode or Heatmap mode.
+  // In guide mode, reuse existing DOM and toggle .kb-next in O(1) to avoid per-keystroke innerHTML rebuilds.
   function renderKeyboard(container, mode, keyStats, nextChar) {
     if (!container) return;
-    const rows = global.TypingTest.data.KEYBOARD_ROWS;
     const normNext = (nextChar || '').toLowerCase();
 
+    if (mode === 'guide' && container._kbMode === 'guide' && container._kbMap) {
+      const prevEl = container._kbActiveEl;
+      const nextEl = container._kbMap.get(normNext) || null;
+      if (prevEl !== nextEl) {
+        if (prevEl) prevEl.classList.remove('kb-next');
+        if (nextEl) nextEl.classList.add('kb-next');
+        container._kbActiveEl = nextEl;
+      }
+      return;
+    }
+
+    const rows = global.TypingTest.data.KEYBOARD_ROWS;
     const html = rows.map((row) => {
       const keysHtml = row.map((item) => {
         const isNext = mode === 'guide' && normNext === item.k;
@@ -171,9 +183,24 @@
     }).join('');
 
     container.innerHTML = `<div class="kb-wrap kb-mode-${mode}">${html}</div>`;
+    container._kbMode = mode;
+    if (mode === 'guide') {
+      const map = new Map();
+      let activeEl = null;
+      container.querySelectorAll('.kb-key[data-key]').forEach((el) => {
+        const k = el.getAttribute('data-key');
+        map.set(k, el);
+        if (k === normNext) activeEl = el;
+      });
+      container._kbMap = map;
+      container._kbActiveEl = activeEl;
+    } else {
+      container._kbMap = null;
+      container._kbActiveEl = null;
+    }
   }
 
-  // Pure Canvas 1200x630 Shareable PNG Result Card (Zero Dependencies!)
+  // Pure Canvas 1200x630 Shareable PNG Result Card (Zero Dependencies, Theme-Aware!)
   function downloadResultCardPNG(info) {
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
@@ -181,62 +208,76 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Background gradient
+    const cs = getComputedStyle(document.documentElement);
+    const cv = (name, fallback) => (cs.getPropertyValue(name) || '').trim() || fallback;
+    const colBg = cv('--bg', '#0c0f17');
+    const colCard = cv('--bg-card', '#192030');
+    const colElev = cv('--bg-elev', '#141926');
+    const colText = cv('--text', '#e2e8f0');
+    const colMuted = cv('--text-muted', '#94a3b8');
+    const colAccent = cv('--accent-ink', cv('--accent', '#f59e0b'));
+    const colGood = cv('--good', '#34d399');
+    const colAccent2 = cv('--accent-2', '#38bdf8');
+    const colBorder = cv('--border', 'rgba(148, 163, 184, 0.25)');
+
+    // Background gradient following active theme
     const bg = ctx.createLinearGradient(0, 0, 1200, 630);
-    bg.addColorStop(0, '#0c0f17');
-    bg.addColorStop(1, '#192030');
+    bg.addColorStop(0, colBg);
+    bg.addColorStop(1, colCard);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1200, 630);
 
     // Subtle border frame
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+    ctx.strokeStyle = colAccent;
+    ctx.globalAlpha = 0.45;
     ctx.lineWidth = 3;
     ctx.strokeRect(24, 24, 1152, 582);
+    ctx.globalAlpha = 1;
 
     const icon = document.querySelector('#brandHome img');
-    if (icon.complete && icon.naturalWidth) ctx.drawImage(icon, 64, 56, 70, 70);
+    if (icon && icon.complete && icon.naturalWidth) ctx.drawImage(icon, 64, 56, 70, 70);
     ctx.direction = 'ltr';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = colText;
     ctx.font = '800 38px "Segoe UI", sans-serif';
     ctx.fillText(document.title, 152, 98, 970);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = colMuted;
     ctx.font = '600 20px -apple-system, Segoe UI, sans-serif';
-    ctx.fillText(`${info.mode}  •  ${info.rankBadge || ''} ${info.rankName || ''}`, 152, 126);
+    ctx.fillText(`${info.mode}  •  ${info.rankName || ''}`, 152, 126);
 
     // Hero WPM
-    ctx.fillStyle = '#f59e0b';
+    ctx.fillStyle = colAccent;
     ctx.font = '900 148px Consolas, monospace';
     ctx.fillText(String(info.wpm), 64, 315);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = colMuted;
     ctx.font = '700 26px -apple-system, Segoe UI, sans-serif';
     ctx.fillText('NET WPM', 70, 355);
 
     // Secondary stat boxes
     const stats = [
-      { lbl: t('accuracy'), val: `${info.acc}%`, color: '#34d399' },
-      { lbl: t('rawWpm'), val: String(info.rawWpm), color: '#e2e8f0' },
-      { lbl: t('consistency'), val: `${info.consistency}%`, color: '#38bdf8' },
-      { lbl: 'KDPH', val: String(info.kdph), color: '#a78bfa' }
+      { lbl: t('accuracy'), val: `${info.acc}%`, color: colGood },
+      { lbl: t('rawWpm'), val: String(info.rawWpm), color: colText },
+      { lbl: t('consistency'), val: `${info.consistency}%`, color: colAccent2 },
+      { lbl: 'KDPH', val: String(info.kdph), color: colAccent }
     ];
     stats.forEach((st, i) => {
       const bx = 64 + i * 274;
       const by = 400;
-      ctx.fillStyle = 'rgba(20, 25, 38, 0.9)';
+      ctx.fillStyle = colElev;
       ctx.fillRect(bx, by, 252, 118);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.strokeStyle = colBorder;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(bx, by, 252, 118);
       ctx.fillStyle = st.color;
       ctx.font = '800 44px Consolas, monospace';
       ctx.fillText(st.val, bx + 20, by + 64);
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = colMuted;
       ctx.font = '700 16px -apple-system, Segoe UI, sans-serif';
       ctx.fillText(st.lbl, bx + 20, by + 96, 212);
     });
 
     // Footer URL
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = colMuted;
     ctx.font = '600 20px Consolas, monospace';
     ctx.fillText('https://peterkuo.github.io/typing-test-en/   •   100% Free & Offline-First', 64, 574);
 

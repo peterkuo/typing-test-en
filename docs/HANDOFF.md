@@ -1,5 +1,17 @@
 # typing-test-en 交接紀錄
 
+## v014 產品評審團 REVIEW.md Top 3 與關鍵效能／互動修繕（2026-12-26）
+
+- 基準 `main` / `origin/main`：`v013`。依 `docs/REVIEW.md`（原評分 78）完成 Top 3 升級、R098/R099/R100 規範落實與 `stability-lint` 清零，編為 `v014` 並重建離線單檔 `typing-test-en.html`：
+  - **Top 1 頂列與 HUD 80/20 大瘦身＋全面去 Emoji 化**：移除 `.top-actions` 獨立的 `#rankPill` 與 `#btnQuests`（完整整併進 `#modalGrowth` 頂部卡片與微任務清單）；`#btnShareApp` 收斂為 44×44px 純 SVG 分享圖示鈕；`.hud-bar` 移除 `#ghostSelect`、`#soundSelect`、`#btnToggleKb`（移入 `#modalSettings`「練習偏好」分區），`#comboBadge` 改於連擊 ≥ 15 時柔和現身。主頁、結算頁、彈窗與頁尾改用統一筆寬 `1.8px` inline SVG 取代系統 Emoji；`#appGuide` 彈窗樣式全面改吃主題 CSS 變數（`--bg-card`/`--text`/`--border`/`--accent`/`--accent-ink`）；`downloadResultCardPNG` 同步跟隨現行主題配色。
+  - **Top 2 消除每鍵 `innerHTML` 重繪鍵盤**：`js/charts.js` 的 `renderKeyboard()` 在 `guide` 模式下快取 `key -> element` 映射表，打字過程僅 O(1) 切換 `.kb-next` class，不再每敲一鍵重建 31 顆按鍵 DOM；`js/storage.js` 與 `js/app.js` 讓行動裝置／窄螢幕（`<= 700px` 或 `pointer: coarse`）預設收合 `#keyboardSection`，手動切換仍持久化。
+  - **Top 3 補齊 4 處互動微摩擦與規範清零**：`#modalCustom` 輸入不足 5 字時顯示 18 語紅字提示 `#customError` 並於取消時復原原模式 tab；結算頁 `#resultsPanel` 非 `exam` 模式隱藏 `#resKdphBox`，`#btnResNext` 依模式動態切換文案並保留唯一 `.btn-primary`（`#btnDrillWeak` 降為 `.btn-secondary`）；`Exam & Pro` 的 `Code` / `Business` 補齊 `#examPicker` 題目下拉；`#modalGrowth` 以獨立 `.danger-zone` 分隔區隔離 `#btnResetData`；`#appToast` 加上 `popover="manual"`（R098）；`js/storage.js` `importJSON` 的 `JSON.parse()` 加上 `try/catch`。同步補齊 18 語系 `customTooShort` / `practicePrefs` / `dangerZone` 鍵值。
+- **已驗證**：
+  - `node --test`：**24/24 PASS**。
+  - `stability-lint typing-test-en`：**0 error(s), 0 warn(s)**。
+  - `stability-smoke typing-test-en`：**5/5 gates PASS**。
+- **後續**：本 repo 已推送 `origin/main`（`v014`），公開清單已排入 `directory-queue`，留待總控統一同步。
+
 ## v013 R2 共通規範升級、R053 分享、UI 打磨與 CI（2026-12-25）
 
 - 基準 `main` / `origin/main`：`f1f372e`（`v012`）。依 `webapp-kit` `d6540e5` 完成 R2 全面升級、UI 打磨、CI 與發布準備，編為 `v013` 並重建 `typing-test-en.html`，同時由 `tools/publish.mjs` 封存 `v012` 至 `history/v012.html`：

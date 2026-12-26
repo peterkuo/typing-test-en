@@ -38,8 +38,16 @@
     currentPassageTitle: '',
     currentPassageTag: '',
     smartTargets: [],
-    smartColdStart: false
+    smartColdStart: false,
+    prevMode: 'flow'
   };
+
+  function isKeyboardVisible(s) {
+    if (typeof s.showKeyboard === 'boolean') return s.showKeyboard;
+    const narrow = typeof window !== 'undefined' && window.innerWidth <= 700;
+    const coarse = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    return !narrow && !coarse;
+  }
 
   function parseChallengeFromURL() {
     try {
@@ -95,8 +103,9 @@
     app.audio.setProfile(s.sound || 'thocky');
     $('soundSelect').value = s.sound || 'thocky';
     $('ghostSelect').value = s.ghost || 'pb';
-    $('btnToggleKb').classList.toggle('active', !!s.showKeyboard);
-    $('keyboardSection').classList.toggle('hidden', !s.showKeyboard);
+    const kbVisible = isKeyboardVisible(s);
+    $('btnToggleKb').classList.toggle('active', kbVisible);
+    $('keyboardSection').classList.toggle('hidden', !kbVisible);
 
     const stream = $('typingStream');
     stream.classList.remove('caret-line', 'caret-block', 'caret-underline', 'font-sm', 'font-md', 'font-lg');
@@ -116,7 +125,6 @@
   function updateTopBarStats() {
     const profile = app.storage.getProfile();
     const rank = app.data.getRank(profile.stats.bestWpm);
-    $('rankBadge').textContent = rank.badge;
     $('rankName').textContent = rank.name;
     $('rankBest').textContent = `${profile.stats.bestWpm} WPM`;
 
@@ -165,6 +173,13 @@
         <button class="chip" data-act="nextStory">${t('nextChapterBtn')} →</button>
       `;
     } else if (state.mode === 'exam') {
+      const list = state.examSub !== 'govt' ? (app.data.EXAM_PASSAGES[state.examSub] || []) : [];
+      const curIdx = list.length ? (state.examIndex % list.length) : 0;
+      const examPickerHtml = list.length
+        ? `<select class="select-pill" id="examPicker">${list.map((it, idx) =>
+            `<option value="${idx}" ${idx === curIdx ? 'selected' : ''}>${it.title}</option>`
+          ).join('')}</select>`
+        : '';
       wrap.innerHTML = `
         <button class="chip ${state.examSub === 'govt' ? 'active' : ''}" data-act="examSub" data-val="govt">${t('examSubGovt')}</button>
         <button class="chip ${state.examSub === 'code' ? 'active' : ''}" data-act="examSub" data-val="code">${t('examSubCode')}</button>
@@ -172,7 +187,7 @@
         <span class="divider-v"></span>
         ${state.examSub === 'govt'
           ? [60, 300, 600, 900].map((v) => `<button class="chip ${state.examTime === v ? 'active' : ''}" data-act="examTime" data-val="${v}">${v / 60}m</button>`).join('')
-          : ''
+          : examPickerHtml
         }
         <button class="chip ${state.strictNoBackspace ? 'active' : ''}" data-act="toggleStrict">${t('strictNoBackspace')}</button>
       `;
@@ -205,19 +220,19 @@
     } else if (state.mode === 'smart') {
       bar.classList.remove('hidden');
       if (state.smartColdStart) {
-        bar.innerHTML = `<span>🧠 ${t('smartColdStart')}</span>`;
+        bar.innerHTML = `<span>${t('smartColdStart')}</span>`;
       } else {
         const pills = state.smartTargets.map((x) => `<span class="target-pill">${x}</span>`).join('');
         bar.innerHTML = `
-          <span>🧠 ${t('smartInfo')}</span>
+          <span>${t('smartInfo')}</span>
           <div class="target-pills">${pills}</div>
         `;
       }
     } else if (state.mode === 'exam' && state.examSub === 'govt') {
       bar.classList.remove('hidden');
       bar.innerHTML = `
-        <span>🏛️ <strong>${t('examSubGovt')}</strong> — ${t('examTargetNote')}</span>
-        <span>${state.strictNoBackspace ? '🔒 '+t('strictNoBackspace') : '🔓 Backspace ✓'}</span>
+        <span><strong>${t('examSubGovt')}</strong> — ${t('examTargetNote')}</span>
+        <span>${state.strictNoBackspace ? t('strictNoBackspace') : 'Backspace ✓'}</span>
       `;
     } else {
       bar.classList.add('hidden');
@@ -371,7 +386,7 @@
 
   function updateKeyboardGuide() {
     const profile = app.storage.getProfile();
-    if (!profile.settings.showKeyboard) return;
+    if (!isKeyboardVisible(profile.settings)) return;
     const nextChar = state.session && !state.session.finished
       ? state.session.chars[state.session.cursor]
       : '';
@@ -398,6 +413,7 @@
       $('hudAcc').textContent = '100%';
       $('hudKdph').textContent = '0';
       $('comboVal').textContent = '0';
+      $('comboBadge').classList.add('hidden');
       $('comboBadge').classList.remove('hot', 'flow-state');
       $('raceFill').style.width = '0%';
       const ghostMode = app.storage.getProfile().settings.ghost;
@@ -424,6 +440,7 @@
     $('comboVal').textContent = String(m.combo);
 
     const badge = $('comboBadge');
+    badge.classList.toggle('hidden', m.combo < 15);
     badge.classList.toggle('hot', m.combo >= 15 && m.combo < 40);
     badge.classList.toggle('flow-state', m.combo >= 40);
     $('arenaCard').classList.toggle('flow-glow', m.combo >= 40);
@@ -559,19 +576,21 @@
     $('resRaw').textContent = String(m.rawWpm);
     $('resCons').textContent = `${m.consistency}%`;
     $('resKdph').textContent = String(m.kdph);
+    $('resKdphBox').classList.toggle('hidden', state.mode !== 'exam');
     $('resCombo').textContent = String(m.maxCombo);
+    $('btnResNext').textContent = (state.mode === 'flow' || state.mode === 'smart')
+      ? t('newTestBtn')
+      : t('nextChapterBtn');
 
     $('resPbBadge').classList.toggle('hidden', !isNewPB);
 
     const ghostBadge = $('resGhostBadge');
     if (info.beatGhost) {
       ghostBadge.classList.remove('hidden');
-      ghostBadge.textContent = state.challengeActive
-        ? `⚔️ ${t('won')} (${info.ghostWpm} WPM)`
-        : `👻 ${t('won')} (${info.ghostWpm} WPM)`;
+      ghostBadge.textContent = `${t('won')} (${info.ghostWpm} WPM)`;
     } else if (state.challengeActive) {
       ghostBadge.classList.remove('hidden');
-      ghostBadge.textContent = `⚔️ ${info.ghostWpm} WPM · ${t('restartBtn')}`;
+      ghostBadge.textContent = `${info.ghostWpm} WPM · ${t('restartBtn')}`;
     } else {
       ghostBadge.classList.add('hidden');
     }
@@ -581,7 +600,7 @@
     const unlockBanner = $('resUnlockBanner');
     if (info.newlyUnlocked && info.newlyUnlocked.length > 0) {
       unlockBanner.classList.remove('hidden');
-      unlockBanner.innerHTML = '🏆 ' + t('achieve') + ' · ' + info.newlyUnlocked.map((a) => `<span>${a.icon} <strong>${a.title}</strong></span>`).join(' · ');
+      unlockBanner.innerHTML = t('achieve') + ' · ' + info.newlyUnlocked.map((a) => `<span><strong>${a.title}</strong></span>`).join(' · ');
     } else {
       unlockBanner.classList.add('hidden');
     }
@@ -650,7 +669,7 @@
 
     // Switch on-screen keyboard to Post-Run Heatmap!
     const profile = app.storage.getProfile();
-    if (profile.settings.showKeyboard) {
+    if (isKeyboardVisible(profile.settings)) {
       $('kbModeLabel').textContent = app.i18n.t('heatmapTitle');
       app.charts.renderKeyboard($('keyboardContainer'), 'heatmap', state.session.keyStats, '');
     }
@@ -749,10 +768,27 @@
 
   function openGrowthModal() {
     const profile = app.storage.getProfile();
+    updateTopBarStats();
     $('gBestWpm').textContent = String(profile.stats.bestWpm);
     $('gAvgWpm').textContent = String(app.storage.getRecentAvgWpm());
     $('gTotalWords').textContent = profile.stats.totalWords.toLocaleString();
     $('gStreak').textContent = `${app.storage.getStreakDays()}d`;
+
+    const quests = app.storage.getQuestsList();
+    const checkSvg = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    const pendingSvg = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>';
+    $('questList').innerHTML = quests.map((q) => {
+      const pct = Math.round((q.current / q.target) * 100);
+      return `
+        <div class="quest-item ${q.done ? 'done' : ''}">
+          <div class="quest-top">
+            <span style="display:inline-flex; align-items:center; gap:6px;">${q.done ? checkSvg : pendingSvg} ${q.title}</span>
+            <span style="font-family:var(--font-mono); color:var(--accent-ink);">${q.current}/${q.target}</span>
+          </div>
+          <div class="quest-bar"><div class="quest-fill" style="width:${pct}%;"></div></div>
+        </div>
+      `;
+    }).join('');
 
     app.charts.renderTrendChart($('growthTrendBox'), profile.history);
     app.charts.renderKeyboard($('growthHeatmapBox'), 'heatmap', profile.keyStats, '');
@@ -763,29 +799,12 @@
     $('gAchCount').textContent = `${unlockedCount}/${achs.length}`;
     $('growthAchievementsBox').innerHTML = achs.map((a) => `
       <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
-        <div class="ach-title">${a.icon} ${a.title}</div>
+        <div class="ach-title">${a.title}</div>
         <div class="ach-desc">${achievementHint(a)}</div>
       </div>
     `).join('');
 
     showPanel('modalGrowth');
-  }
-
-  function openQuestsModal() {
-    const quests = app.storage.getQuestsList();
-    $('questList').innerHTML = quests.map((q) => {
-      const pct = Math.round((q.current / q.target) * 100);
-      return `
-        <div class="quest-item ${q.done ? 'done' : ''}">
-          <div class="quest-top">
-            <span>${q.done ? '✅' : '⏳'} ${q.title}</span>
-            <span style="font-family:var(--font-mono); color:var(--accent);">${q.current}/${q.target}</span>
-          </div>
-          <div class="quest-bar"><div class="quest-fill" style="width:${pct}%;"></div></div>
-        </div>
-      `;
-    }).join('');
-    showPanel('modalQuests');
   }
 
   let panelOpener;
@@ -797,9 +816,14 @@
     (panel.querySelector('textarea') || panel.querySelector('[data-close]')).focus();
   }
 
-  function closePanel(panel) {
+  function closePanel(panel, committed) {
     panel.classList.add('hidden');
     document.querySelector('.app-shell').inert = false;
+    if (panel.id === 'modalCustom' && !committed && state.mode === 'custom' && state.prevMode && state.prevMode !== 'custom') {
+      state.mode = state.prevMode;
+      document.querySelectorAll('.mode-tab').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mode') === state.mode));
+      renderSubControls();
+    }
     panelOpener?.focus({ preventScroll: true });
     panelOpener = null;
   }
@@ -833,11 +857,15 @@
       const btn = e.target.closest('.mode-tab');
       if (!btn) return;
       const mode = btn.getAttribute('data-mode');
+      if (mode === 'custom') {
+        state.prevMode = state.mode;
+      }
       state.mode = mode;
       document.querySelectorAll('.mode-tab').forEach((b) => b.classList.toggle('active', b === btn));
       renderSubControls();
       if (mode === 'custom') {
         $('customTextarea').value = state.customText;
+        $('customError').classList.add('hidden');
         showPanel('modalCustom');
       } else {
         startNewRun(true);
@@ -888,6 +916,9 @@
       } else if (e.target && e.target.id === 'tierPicker') {
         state.wordTier = e.target.value || 'standard';
         startNewRun(true);
+      } else if (e.target && e.target.id === 'examPicker') {
+        state.examIndex = parseInt(e.target.value, 10) || 0;
+        startNewRun(true);
       }
     });
 
@@ -920,9 +951,13 @@
       const el = $('appToast');
       if (!el) return;
       el.textContent = msg;
+      try { if (typeof el.showPopover === 'function') el.showPopover(); } catch (_) {}
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+        try { if (typeof el.hidePopover === 'function') el.hidePopover(); } catch (_) {}
+      }, duration);
     }
 
     function flashCopied(btn, duration = 1800) {
@@ -1050,16 +1085,16 @@
     });
 
     $('btnToggleKb').addEventListener('click', () => {
-      const cur = app.storage.getProfile().settings.showKeyboard;
-      app.storage.updateSettings({ showKeyboard: !cur });
-      $('btnToggleKb').classList.toggle('active', !cur);
-      $('keyboardSection').classList.toggle('hidden', cur);
-      if (!cur) updateKeyboardGuide();
+      const cur = isKeyboardVisible(app.storage.getProfile().settings);
+      const next = !cur;
+      app.storage.updateSettings({ showKeyboard: next });
+      $('btnToggleKb').classList.toggle('active', next);
+      $('keyboardSection').classList.toggle('hidden', !next);
+      if (next) updateKeyboardGuide();
     });
 
     // Modals
     $('btnGrowth').addEventListener('click', openGrowthModal);
-    $('btnQuests').addEventListener('click', openQuestsModal);
     $('btnSettings').addEventListener('click', () => showPanel('modalSettings'));
 
     document.querySelectorAll('[data-close]').forEach((btn) => {
@@ -1095,12 +1130,22 @@
     });
 
     // Custom text modal
+    $('customTextarea').addEventListener('input', () => {
+      $('customError').classList.add('hidden');
+    });
+
     $('btnStartCustom').addEventListener('click', () => {
       const val = $('customTextarea').value.trim();
       if (val.length >= 5) {
+        $('customError').classList.add('hidden');
         state.customText = val;
-        closePanel($('modalCustom'));
+        state.prevMode = 'custom';
+        closePanel($('modalCustom'), true);
         startNewRun(true);
+      } else {
+        $('customError').textContent = t('customTooShort');
+        $('customError').classList.remove('hidden');
+        $('customTextarea').focus();
       }
     });
 

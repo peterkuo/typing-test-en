@@ -1555,9 +1555,9 @@
       "md": "Medium",
       "lg": "Large",
       "complete": "Run complete",
-      "challenge": "⚔️ Challenge a friend",
-      "card": "📸 PNG card",
-      "mistakes": "🔍 Errors (expected → typed)",
+      "challenge": "Challenge a friend",
+      "card": "PNG card",
+      "mistakes": "Errors (expected → typed)",
       "auto": "Automatic",
       "language": "Language",
       "close": "Close",
@@ -1588,7 +1588,10 @@
       "shareCopied": "Share link copied!",
       "errorHint": "Something went wrong. You can reload or reset settings.",
       "reloadPage": "Reload",
-      "resetSettings": "Reset settings"
+      "resetSettings": "Reset settings",
+      "customTooShort": "Please enter at least 5 characters.",
+      "practicePrefs": "Practice Preferences",
+      "dangerZone": "Danger Zone"
     },
     "zh-TW": {
       "blind": "隱藏錯字",
@@ -1605,9 +1608,9 @@
       "md": "中",
       "lg": "大",
       "complete": "測驗完成",
-      "challenge": "⚔️ 挑戰朋友",
-      "card": "📸 成績圖卡 PNG",
-      "mistakes": "🔍 錯字（原文 → 輸入）",
+      "challenge": "挑戰朋友",
+      "card": "成績圖卡 PNG",
+      "mistakes": "錯字（原文 → 輸入）",
       "auto": "自動偵測",
       "language": "語言",
       "close": "關閉",
@@ -1638,7 +1641,10 @@
       "shareCopied": "已複製分享連結！",
       "errorHint": "發生未預期的錯誤，可重新載入或重設設定。",
       "reloadPage": "重新載入",
-      "resetSettings": "重設設定"
+      "resetSettings": "重設設定",
+      "customTooShort": "請輸入至少 5 個字元。",
+      "practicePrefs": "練習偏好",
+      "dangerZone": "危險操作"
     },
     "zh-CN": {
       "blind": "隐藏错字",
@@ -1655,9 +1661,9 @@
       "md": "中",
       "lg": "大",
       "complete": "测试完成",
-      "challenge": "⚔️ 挑战好友",
-      "card": "📸 成绩卡 PNG",
-      "mistakes": "🔍 错字（原文 → 输入）",
+      "challenge": "挑战好友",
+      "card": "成绩卡 PNG",
+      "mistakes": "错字（原文 → 输入）",
       "auto": "自动检测",
       "language": "语言",
       "close": "关闭",
@@ -1688,7 +1694,10 @@
       "shareCopied": "已复制分享链接！",
       "errorHint": "发生意外错误，可重新加载或重置设置。",
       "reloadPage": "重新加载",
-      "resetSettings": "重置设置"
+      "resetSettings": "重置设置",
+      "customTooShort": "请输入至少 5 个字符。",
+      "practicePrefs": "练习偏好",
+      "dangerZone": "危险操作"
     },
     "ja": {
       "blind": "ミスを隠す",
@@ -1705,9 +1714,9 @@
       "md": "中",
       "lg": "大",
       "complete": "テスト完了",
-      "challenge": "⚔️ 友達に挑戦",
-      "card": "📸 PNG カード",
-      "mistakes": "🔍 ミス（正解 → 入力）",
+      "challenge": "友達に挑戦",
+      "card": "PNG カード",
+      "mistakes": "ミス（正解 → 入力）",
       "auto": "自動",
       "language": "言語",
       "close": "閉じる",
@@ -1738,7 +1747,10 @@
       "shareCopied": "共有リンクをコピーしました！",
       "errorHint": "予期しないエラーが発生しました。再読み込みまたは設定リセットを行えます。",
       "reloadPage": "再読み込み",
-      "resetSettings": "設定をリセット"
+      "resetSettings": "設定をリセット",
+      "customTooShort": "5文字以上入力してください。",
+      "practicePrefs": "練習設定",
+      "dangerZone": "危険な操作"
     },
     "ko": {
       "blind": "오류 숨기기",
@@ -1755,9 +1767,9 @@
       "md": "중간",
       "lg": "크게",
       "complete": "완료",
-      "challenge": "⚔️ 친구와 대결",
-      "card": "📸 PNG 카드",
-      "mistakes": "🔍 오타 (정답 → 입력)",
+      "challenge": "친구와 대결",
+      "card": "PNG 카드",
+      "mistakes": "오타 (정답 → 입력)",
       "auto": "자동",
       "language": "언어",
       "close": "닫기",
@@ -1788,7 +1800,10 @@
       "shareCopied": "공유 링크를 복사했습니다!",
       "errorHint": "오류가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
       "reloadPage": "새로고침",
-      "resetSettings": "설정 초기화"
+      "resetSettings": "설정 초기화",
+      "customTooShort": "5자 이상 입력해 주세요.",
+      "practicePrefs": "연습 설정",
+      "dangerZone": "위험 작업"
     },
     "es": {
       "blind": "Ocultar errores",
@@ -1805,9 +1820,9 @@
       "md": "Mediano",
       "lg": "Grande",
       "complete": "Prueba terminada",
-      "challenge": "⚔️ Retar a un amigo",
-      "card": "📸 Tarjeta PNG",
-      "mistakes": "🔍 Errores (original → escrito)",
+      "challenge": "Retar a un amigo",
+      "card": "Tarjeta PNG",
+      "mistakes": "Errores (original → escrito)",
       "auto": "Automático",
       "language": "Idioma",
       "close": "Cerrar",
@@ -1838,7 +1853,10 @@
       "shareCopied": "¡Enlace copiado!",
       "errorHint": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
       "reloadPage": "Recargar",
-      "resetSettings": "Restablecer ajustes"
+      "resetSettings": "Restablecer ajustes",
+      "customTooShort": "Introduce al menos 5 caracteres.",
+      "practicePrefs": "Preferencias de práctica",
+      "dangerZone": "Zona de peligro"
     },
     "pt": {
       "blind": "Ocultar erros",
@@ -1855,9 +1873,9 @@
       "md": "Médio",
       "lg": "Grande",
       "complete": "Teste concluído",
-      "challenge": "⚔️ Desafiar amigo",
-      "card": "📸 Cartão PNG",
-      "mistakes": "🔍 Erros (original → digitado)",
+      "challenge": "Desafiar amigo",
+      "card": "Cartão PNG",
+      "mistakes": "Erros (original → digitado)",
       "auto": "Automático",
       "language": "Idioma",
       "close": "Fechar",
@@ -1888,7 +1906,10 @@
       "shareCopied": "Link copiado!",
       "errorHint": "Algo deu errado. Recarregue a página ou redefina as configurações.",
       "reloadPage": "Recarregar",
-      "resetSettings": "Redefinir ajustes"
+      "resetSettings": "Redefinir ajustes",
+      "customTooShort": "Digite pelo menos 5 caracteres.",
+      "practicePrefs": "Preferências de prática",
+      "dangerZone": "Zona de perigo"
     },
     "fr": {
       "blind": "Masquer les erreurs",
@@ -1905,9 +1926,9 @@
       "md": "Moyen",
       "lg": "Grand",
       "complete": "Test terminé",
-      "challenge": "⚔️ Défier un ami",
-      "card": "📸 Carte PNG",
-      "mistakes": "🔍 Erreurs (modèle → saisie)",
+      "challenge": "Défier un ami",
+      "card": "Carte PNG",
+      "mistakes": "Erreurs (modèle → saisie)",
       "auto": "Automatique",
       "language": "Langue",
       "close": "Fermer",
@@ -1938,7 +1959,10 @@
       "shareCopied": "Lien copié !",
       "errorHint": "Une erreur est survenue. Rechargez la page ou réinitialisez les réglages.",
       "reloadPage": "Recharger",
-      "resetSettings": "Réinitialiser"
+      "resetSettings": "Réinitialiser",
+      "customTooShort": "Veuillez saisir au moins 5 caractères.",
+      "practicePrefs": "Préférences d’entraînement",
+      "dangerZone": "Zone de danger"
     },
     "de": {
       "blind": "Fehler ausblenden",
@@ -1955,9 +1979,9 @@
       "md": "Mittel",
       "lg": "Groß",
       "complete": "Test beendet",
-      "challenge": "⚔️ Freunde herausfordern",
-      "card": "📸 PNG-Karte",
-      "mistakes": "🔍 Fehler (Vorlage → Eingabe)",
+      "challenge": "Freunde herausfordern",
+      "card": "PNG-Karte",
+      "mistakes": "Fehler (Vorlage → Eingabe)",
       "auto": "Automatisch",
       "language": "Sprache",
       "close": "Schließen",
@@ -1988,7 +2012,10 @@
       "shareCopied": "Link kopiert!",
       "errorHint": "Ein Fehler ist aufgetreten. Du kannst neu laden oder die Einstellungen zurücksetzen.",
       "reloadPage": "Neu laden",
-      "resetSettings": "Zurücksetzen"
+      "resetSettings": "Zurücksetzen",
+      "customTooShort": "Bitte gib mindestens 5 Zeichen ein.",
+      "practicePrefs": "Übungseinstellungen",
+      "dangerZone": "Gefahrenbereich"
     },
     "it": {
       "blind": "Nascondi errori",
@@ -2005,9 +2032,9 @@
       "md": "Medio",
       "lg": "Grande",
       "complete": "Test completato",
-      "challenge": "⚔️ Sfida un amico",
-      "card": "📸 Scheda PNG",
-      "mistakes": "🔍 Errori (testo → digitazione)",
+      "challenge": "Sfida un amico",
+      "card": "Scheda PNG",
+      "mistakes": "Errori (testo → digitazione)",
       "auto": "Automatica",
       "language": "Lingua",
       "close": "Chiudi",
@@ -2038,7 +2065,10 @@
       "shareCopied": "Link copiato!",
       "errorHint": "Si è verificato un errore. Ricarica la pagina o reimposta le impostazioni.",
       "reloadPage": "Ricarica",
-      "resetSettings": "Reimposta"
+      "resetSettings": "Reimposta",
+      "customTooShort": "Inserisci almeno 5 caratteri.",
+      "practicePrefs": "Preferenze di pratica",
+      "dangerZone": "Area di pericolo"
     },
     "ru": {
       "blind": "Скрыть ошибки",
@@ -2055,9 +2085,9 @@
       "md": "Средний",
       "lg": "Большой",
       "complete": "Тест завершён",
-      "challenge": "⚔️ Вызвать друга",
-      "card": "📸 Карточка PNG",
-      "mistakes": "🔍 Ошибки (текст → ввод)",
+      "challenge": "Вызвать друга",
+      "card": "Карточка PNG",
+      "mistakes": "Ошибки (текст → ввод)",
       "auto": "Автоматически",
       "language": "Язык",
       "close": "Закрыть",
@@ -2088,7 +2118,10 @@
       "shareCopied": "Ссылка скопирована!",
       "errorHint": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
       "reloadPage": "Перезагрузить",
-      "resetSettings": "Сбросить настройки"
+      "resetSettings": "Сбросить настройки",
+      "customTooShort": "Введите не менее 5 символов.",
+      "practicePrefs": "Настройки практики",
+      "dangerZone": "Опасная зона"
     },
     "tr": {
       "blind": "Hataları gizle",
@@ -2105,9 +2138,9 @@
       "md": "Orta",
       "lg": "Büyük",
       "complete": "Test bitti",
-      "challenge": "⚔️ Arkadaşına meydan oku",
-      "card": "📸 PNG kartı",
-      "mistakes": "🔍 Hatalar (metin → girdi)",
+      "challenge": "Arkadaşına meydan oku",
+      "card": "PNG kartı",
+      "mistakes": "Hatalar (metin → girdi)",
       "auto": "Otomatik",
       "language": "Dil",
       "close": "Kapat",
@@ -2138,7 +2171,10 @@
       "shareCopied": "Bağlantı kopyalandı!",
       "errorHint": "Bir hata oluştu. Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.",
       "reloadPage": "Yenile",
-      "resetSettings": "Ayarları sıfırla"
+      "resetSettings": "Ayarları sıfırla",
+      "customTooShort": "Lütfen en az 5 karakter girin.",
+      "practicePrefs": "Pratik tercihleri",
+      "dangerZone": "Tehlikeli bölge"
     },
     "ar": {
       "blind": "إخفاء الأخطاء",
@@ -2155,9 +2191,9 @@
       "md": "متوسط",
       "lg": "كبير",
       "complete": "انتهى الاختبار",
-      "challenge": "⚔️ تحدّ صديقًا",
-      "card": "📸 بطاقة PNG",
-      "mistakes": "🔍 الأخطاء (النص ← المدخل)",
+      "challenge": "تحدّ صديقًا",
+      "card": "بطاقة PNG",
+      "mistakes": "الأخطاء (النص ← المدخل)",
       "auto": "تلقائي",
       "language": "اللغة",
       "close": "إغلاق",
@@ -2188,7 +2224,10 @@
       "shareCopied": "تم نسخ رابط المشاركة!",
       "errorHint": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
       "reloadPage": "إعادة التحميل",
-      "resetSettings": "إعادة الضبط"
+      "resetSettings": "إعادة الضبط",
+      "customTooShort": "يُرجى إدخال 5 أحرف على الأقل.",
+      "practicePrefs": "تفضيلات التدريب",
+      "dangerZone": "منطقة الخطر"
     },
     "hi": {
       "blind": "गलतियाँ छिपाएँ",
@@ -2205,9 +2244,9 @@
       "md": "मध्यम",
       "lg": "बड़ा",
       "complete": "परीक्षा पूरी",
-      "challenge": "⚔️ मित्र को चुनौती",
-      "card": "📸 PNG कार्ड",
-      "mistakes": "🔍 गलतियाँ (मूल → लिखा)",
+      "challenge": "मित्र को चुनौती",
+      "card": "PNG कार्ड",
+      "mistakes": "गलतियाँ (मूल → लिखा)",
       "auto": "स्वचालित",
       "language": "भाषा",
       "close": "बंद करें",
@@ -2238,7 +2277,10 @@
       "shareCopied": "शेयर लिंक कॉपी हो गया!",
       "errorHint": "कुछ गड़बड़ हो गई। आप पृष्ठ पुनः लोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
       "reloadPage": "पुनः लोड करें",
-      "resetSettings": "सेटिंग्स रीसेट करें"
+      "resetSettings": "सेटिंग्स रीसेट करें",
+      "customTooShort": "कृपया कम से कम 5 अक्षर दर्ज करें।",
+      "practicePrefs": "अभ्यास प्राथमिकताएँ",
+      "dangerZone": "खतरनाक क्षेत्र"
     },
     "bn": {
       "blind": "ভুল লুকান",
@@ -2255,9 +2297,9 @@
       "md": "মাঝারি",
       "lg": "বড়",
       "complete": "পরীক্ষা শেষ",
-      "challenge": "⚔️ বন্ধুকে চ্যালেঞ্জ",
-      "card": "📸 PNG কার্ড",
-      "mistakes": "🔍 ভুল (মূল → লেখা)",
+      "challenge": "বন্ধুকে চ্যালেঞ্জ",
+      "card": "PNG কার্ড",
+      "mistakes": "ভুল (মূল → লেখা)",
       "auto": "স্বয়ংক্রিয়",
       "language": "ভাষা",
       "close": "বন্ধ করুন",
@@ -2288,7 +2330,10 @@
       "shareCopied": "শেয়ার লিংক কপি হয়েছে!",
       "errorHint": "একটি ত্রুটি হয়েছে। পৃষ্ঠা রিলোড করুন বা সেটিংস রিসেট করুন।",
       "reloadPage": "রিলোড",
-      "resetSettings": "সেটিংস রিসেট"
+      "resetSettings": "সেটিংস রিসেট",
+      "customTooShort": "অন্তত ৫টি অক্ষর লিখুন।",
+      "practicePrefs": "অনুশীলনের পছন্দ",
+      "dangerZone": "ঝুঁকিপূর্ণ এলাকা"
     },
     "id": {
       "blind": "Sembunyikan kesalahan",
@@ -2305,9 +2350,9 @@
       "md": "Sedang",
       "lg": "Besar",
       "complete": "Tes selesai",
-      "challenge": "⚔️ Tantang teman",
-      "card": "📸 Kartu PNG",
-      "mistakes": "🔍 Kesalahan (teks → ketikan)",
+      "challenge": "Tantang teman",
+      "card": "Kartu PNG",
+      "mistakes": "Kesalahan (teks → ketikan)",
       "auto": "Otomatis",
       "language": "Bahasa",
       "close": "Tutup",
@@ -2338,7 +2383,10 @@
       "shareCopied": "Tautan disalin!",
       "errorHint": "Terjadi kesalahan. Anda dapat memuat ulang atau mengatur ulang setelan.",
       "reloadPage": "Muat ulang",
-      "resetSettings": "Atur ulang"
+      "resetSettings": "Atur ulang",
+      "customTooShort": "Masukkan minimal 5 karakter.",
+      "practicePrefs": "Preferensi latihan",
+      "dangerZone": "Zona bahaya"
     },
     "vi": {
       "blind": "Ẩn lỗi",
@@ -2355,9 +2403,9 @@
       "md": "Vừa",
       "lg": "Lớn",
       "complete": "Hoàn thành",
-      "challenge": "⚔️ Thách đấu",
-      "card": "📸 Thẻ PNG",
-      "mistakes": "🔍 Lỗi (mẫu → đã gõ)",
+      "challenge": "Thách đấu",
+      "card": "Thẻ PNG",
+      "mistakes": "Lỗi (mẫu → đã gõ)",
       "auto": "Tự động",
       "language": "Ngôn ngữ",
       "close": "Đóng",
@@ -2388,7 +2436,10 @@
       "shareCopied": "Đã sao chép liên kết!",
       "errorHint": "Đã xảy ra lỗi. Bạn có thể tải lại trang hoặc đặt lại cài đặt.",
       "reloadPage": "Tải lại",
-      "resetSettings": "Đặt lại cài đặt"
+      "resetSettings": "Đặt lại cài đặt",
+      "customTooShort": "Vui lòng nhập ít nhất 5 ký tự.",
+      "practicePrefs": "Tùy chọn luyện tập",
+      "dangerZone": "Khu vực nguy hiểm"
     },
     "th": {
       "blind": "ซ่อนข้อผิดพลาด",
@@ -2405,9 +2456,9 @@
       "md": "กลาง",
       "lg": "ใหญ่",
       "complete": "ทดสอบเสร็จแล้ว",
-      "challenge": "⚔️ ท้าเพื่อน",
-      "card": "📸 การ์ด PNG",
-      "mistakes": "🔍 ข้อผิดพลาด (ต้นฉบับ → ที่พิมพ์)",
+      "challenge": "ท้าเพื่อน",
+      "card": "การ์ด PNG",
+      "mistakes": "ข้อผิดพลาด (ต้นฉบับ → ที่พิมพ์)",
       "auto": "อัตโนมัติ",
       "language": "ภาษา",
       "close": "ปิด",
@@ -2438,7 +2489,10 @@
       "shareCopied": "คัดลอกลิงก์แชร์แล้ว!",
       "errorHint": "เกิดข้อผิดพลาด คุณสามารถโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่าได้",
       "reloadPage": "โหลดใหม่",
-      "resetSettings": "รีเซ็ตการตั้งค่า"
+      "resetSettings": "รีเซ็ตการตั้งค่า",
+      "customTooShort": "โปรดป้อนอย่างน้อย 5 ตัวอักษร",
+      "practicePrefs": "การตั้งค่าการฝึก",
+      "dangerZone": "โซนอันตราย"
     }
   };
   for (const code of Object.keys(controls)) Object.assign(TRANSLATIONS[code], controls[code]);

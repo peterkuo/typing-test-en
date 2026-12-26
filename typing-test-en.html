@@ -349,8 +349,18 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   transform: translateY(-1px);
 }
 
+.ui-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: inline-block;
+  vertical-align: -2px;
+}
+
 .btn-share-app {
+  width: var(--tap-min);
   min-width: var(--tap-min);
+  padding: 0;
 }
 
 .btn-share-app svg {
@@ -583,6 +593,16 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   font-weight: 700;
   color: var(--text-muted);
   transition: all 150ms ease;
+}
+
+.combo-badge.hidden {
+  display: none;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .combo-badge.hot {
@@ -1126,6 +1146,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 }
 
 .insight-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
   font-weight: 700;
   color: var(--accent-ink);
@@ -1503,8 +1526,79 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   color: var(--accent-ink);
 }
 
+.metric-box.hidden {
+  display: none;
+}
+
+.growth-rank-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+}
+
+.growth-rank-info, .growth-quest-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-prefs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.settings-pref-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-pref-item .pref-lbl {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.danger-zone {
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-danger {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 45%, transparent);
+}
+
+.btn-danger:hover {
+  border-color: var(--bad);
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.custom-error {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bad);
+  margin-top: -8px;
+}
+
+.custom-error.hidden {
+  display: none;
+}
+
 .app-toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom, 0px) + 12px);
   transform: translate(-50%, 10px);
@@ -1526,7 +1620,8 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   transition: opacity 180ms ease, transform 180ms ease;
 }
 
-.app-toast.show {
+.app-toast.show,
+.app-toast:popover-open {
   opacity: 1;
   transform: translate(-50%, 0);
 }
@@ -1588,23 +1683,24 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 </style>
 <style>
 .app-shell { padding-top: calc(env(safe-area-inset-top,0px) + clamp(24px,5svh,48px)) }
-#appHelp, #closeGuide { width: 44px; height: 44px; flex-shrink: 0; border: 1px solid currentColor; color: inherit; background: transparent; border-radius: 50%; font: bold 20px system-ui; cursor: pointer }
-#appGuide { margin: auto; background: #fff; color: #193a33; width: min(88vw,360px); box-sizing: border-box; padding: 18px; border: none; border-radius: 18px }
+#appHelp, #closeGuide { width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--border); color: var(--text); background: var(--bg-elev); border-radius: 50%; font: 700 18px system-ui; cursor: pointer; transition: border-color var(--transition), color var(--transition) }
+#appHelp:hover, #closeGuide:hover { border-color: var(--accent); color: var(--accent-ink) }
+#appGuide { margin: auto; background: var(--bg-card); color: var(--text); width: min(88vw,380px); box-sizing: border-box; padding: 20px; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow) }
 #appGuide { overflow-wrap:anywhere; max-height:85dvh; line-height:1.5; text-align:start }
-#saveSection, #author { display:block; border-top:1px solid #cad9d4; margin-top:1em; padding-top:1em }
-#download { display:inline-block; background:#206150; color:white; padding:10px 16px; border-radius:12px; min-height:44px; text-decoration:none }
-#saveSection p { margin:8px 0 }
-#appGuide::backdrop { background: #10282470 }
+#saveSection, #author { display:block; border-top:1px solid var(--border); margin-top:1em; padding-top:1em }
+#download { display:inline-flex; align-items:center; background:var(--accent); color:#0b0f17; font-weight:700; padding:10px 16px; border-radius:12px; min-height:44px; text-decoration:none }
+#saveSection p { margin:8px 0; color:var(--text-muted) }
+#appGuide::backdrop { background: rgba(5, 8, 15, 0.72); backdrop-filter: blur(4px) }
 #closeGuide { float: inline-end }
 .app-release { font: 16px/1.5 system-ui; text-align: start; overflow-wrap: anywhere }
 #appVersion { line-height: 44px; margin-inline-end: 12px }
-#update:not([hidden]) { display: block; padding: 10px 16px; font: inherit; background: #206150; color: white; border: 0; border-radius: 12px; cursor: pointer; min-height: 44px }
-#updateStatus:not(:empty) { margin-top: 8px }
+#update:not([hidden]) { display: block; padding: 10px 16px; font: inherit; font-weight: 700; background: var(--accent); color: #0b0f17; border: 0; border-radius: 12px; cursor: pointer; min-height: 44px }
+#updateStatus:not(:empty) { margin-top: 8px; color: var(--text-muted) }
 .app-release-inline { display:inline-flex; align-items:baseline; gap:4px; font:13px/1 var(--font-mono); color:var(--text); white-space:nowrap; user-select:text }
 .app-release-inline .app-by { color:var(--text-muted) }
-.guide-more-apps { border-top:1px solid #cad9d4; margin-top:1em; padding-top:.8em }
-#moreApps { display:inline-flex; align-items:center; min-height:44px; color:#206150; font-weight:600; text-decoration:underline; overflow-wrap:anywhere }
-#moreApps:focus-visible { outline:2px solid #206150; outline-offset:2px; border-radius:6px }
+.guide-more-apps { border-top:1px solid var(--border); margin-top:1em; padding-top:.8em }
+#moreApps { display:inline-flex; align-items:center; min-height:44px; color:var(--accent-ink); font-weight:600; text-decoration:underline; overflow-wrap:anywhere }
+#moreApps:focus-visible { outline:2px solid var(--accent-ink); outline-offset:2px; border-radius:6px }
 </style>
 
 </head>
@@ -1622,30 +1718,17 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
       <div class="top-actions">
         <span class="app-release-inline" dir="ltr"><span id="headerVersion"></span> <span class="app-by">by TaiOne</span></span>
-        <button type="button" class="icon-btn btn-share-app" id="btnShareApp" data-i18n-aria="shareAria" aria-label="Share English Typing Test">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span data-i18n="share">Share</span>
+        <button type="button" class="icon-btn btn-share-app" id="btnShareApp" data-i18n-aria="shareAria" data-i18n-title="share" aria-label="Share English Typing Test" title="Share">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         </button>
-        <button type="button" id="appHelp" aria-haspopup="dialog" aria-label="Help">?</button>
-        <div class="rank-pill" id="rankPill" data-i18n-title="growthTitle" title="Your current typing rank">
-          <span id="rankBadge">🌱</span>
-          <span id="rankName">Novice</span>
-          <span id="rankBest" style="color: var(--accent-ink); font-family: var(--font-mono); font-variant-numeric: tabular-nums;">0 WPM</span>
-        </div>
-
-        <button class="icon-btn" id="btnGrowth">
-          📊 <span data-i18n="statsBtn">Growth</span>
+        <button type="button" class="icon-btn" id="btnGrowth">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span data-i18n="statsBtn">Growth</span>
         </button>
-
-        <button class="icon-btn" id="btnQuests">
-          🎯 <span data-i18n="questsBtn">Quests</span>
-          <span class="badge-dot" id="questBadge">0/4</span>
+        <button type="button" class="icon-btn" id="btnSettings">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="settingsBtn">Settings</span>
         </button>
-
-        <button class="icon-btn" id="btnSettings">
-          🎨 <span data-i18n="settingsBtn">Settings</span>
-        </button>
-
         <select class="select-pill" id="langSelect" aria-label="UI Language">
           <option value="auto" data-i18n="auto">Automatic</option>
           <option value="en">English</option>
@@ -1667,6 +1750,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
           <option value="vi">Tiếng Việt</option>
           <option value="th">ไทย</option>
         </select>
+        <button type="button" id="appHelp" aria-haspopup="dialog" aria-label="Help">?</button>
       </div>
     </header>
 
@@ -1709,29 +1793,11 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
         </div>
       </div>
 
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <div class="combo-badge" id="comboBadge">
-          ⚡ <span data-i18n="combo">Flow Combo</span>: <span id="comboVal">0</span>
+      <div class="hud-right">
+        <div class="combo-badge hidden" id="comboBadge">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span data-i18n="combo">Flow Combo</span>: <span id="comboVal">0</span>
         </div>
-
-        <select class="select-pill focus-dim" id="ghostSelect" data-i18n-title="ghostLabel" title="Offline Ghost Race">
-          <option value="pb" data-i18n="ghostPB">Personal Best</option>
-          <option value="35" data-i18n="ghost35">Pacer 35</option>
-          <option value="60" data-i18n="ghost60">Pacer 60</option>
-          <option value="85" data-i18n="ghost85">Pacer 85</option>
-          <option value="115" data-i18n="ghost115">Pacer 115</option>
-          <option value="off" data-i18n="ghostOff">Ghost Off</option>
-        </select>
-
-        <select class="select-pill focus-dim" id="soundSelect" data-i18n-title="soundLabel" title="Mechanical Keyboard Sound">
-          <option value="thocky" data-i18n="soundThocky">Thocky</option>
-          <option value="creamy" data-i18n="soundCreamy">Creamy</option>
-          <option value="clicky" data-i18n="soundClicky">Clicky</option>
-          <option value="typewriter" data-i18n="soundTypewriter">Typewriter</option>
-          <option value="off" data-i18n="soundOff">Mute</option>
-        </select>
-
-        <button class="chip active focus-dim" id="btnToggleKb" data-i18n="keyboardToggle">Keyboard</button>
       </div>
     </section>
 
@@ -1773,8 +1839,14 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
           <span class="badge-banner hidden" id="resExamBadge"></span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="chip active" id="btnChallengeFriend" data-i18n-title="challenge" title="Share a link so a friend races your exact Ghost on the same words" data-i18n="challenge">⚔️ Challenge Friend</button>
-          <button class="chip" id="btnDownloadCard" data-i18n="card">📸 PNG Card</button>
+          <button class="chip" id="btnChallengeFriend" data-i18n-title="challenge" title="Share a link so a friend races your exact Ghost on the same words">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/></svg>
+            <span data-i18n="challenge">Challenge Friend</span>
+          </button>
+          <button class="chip" id="btnDownloadCard">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span data-i18n="card">PNG Card</span>
+          </button>
           <button class="chip" id="btnCopyRes" data-i18n="copyResult">Copy Summary</button>
         </div>
       </div>
@@ -1798,7 +1870,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
           <div class="val" id="resCons">100%</div>
           <div class="lbl" data-i18n="consistency">Consistency</div>
         </div>
-        <div class="metric-box">
+        <div class="metric-box" id="resKdphBox">
           <div class="val" id="resKdph">0</div>
           <div class="lbl" data-i18n="kdph">KDPH</div>
         </div>
@@ -1815,21 +1887,30 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
       <!-- Post-Run Mistyped Words Diff Review -->
       <div class="word-diff-card hidden" id="wordDiffCard">
-        <div class="section-title" style="margin-bottom:0;" data-i18n="mistakes">🔍 Mistyped Words Review (Expected → Typed)</div>
+        <div class="section-title" style="margin-bottom:0; display:flex; align-items:center; gap:6px;">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span data-i18n="mistakes">Mistyped Words Review (Expected → Typed)</span>
+        </div>
         <div class="diff-strip" id="wordDiffStrip"></div>
       </div>
 
       <div class="insight-grid">
         <div class="insight-card" id="coachCard">
-          <h3>🧠 <span data-i18n="coachTitle">Typing analysis</span></h3>
+          <h3>
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span data-i18n="coachTitle">Typing analysis</span>
+          </h3>
           <div id="coachBody"></div>
           <div style="margin-top:auto;">
-            <button class="btn-primary" id="btnDrillWeak" data-i18n="drillWeakBtn">Drill My Weaknesses Now</button>
+            <button class="btn-secondary" id="btnDrillWeak" data-i18n="drillWeakBtn">Drill My Weaknesses Now</button>
           </div>
         </div>
 
         <div class="insight-card takeaway hidden" id="takeawayCard">
-          <h3>✨ <span data-i18n="takeawayTitle">Knowledge &amp; Vocab Takeaway</span></h3>
+          <h3>
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span data-i18n="takeawayTitle">Knowledge &amp; Vocab Takeaway</span>
+          </h3>
           <p id="takeawayBody"></p>
         </div>
       </div>
@@ -1881,11 +1962,11 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     </details>
 
     <footer class="footer-note focus-dim">
-      <span data-i18n="about">Free offline English typing test</span> • 18 🌐 • <span data-i18n="ads">No ads</span> • <a href="https://github.com/peterkuo/typing-test-en" target="_blank" rel="noopener">GitHub</a>
+      <span data-i18n="about">Free offline English typing test</span> • 18 <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> • <span data-i18n="ads">No ads</span> • <a href="https://github.com/peterkuo/typing-test-en" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </div>
 
-  <div id="appToast" class="app-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <div id="errorEscape" class="error-escape" role="alert" hidden>
     <span id="errorEscapeMsg" data-i18n="errorHint">Something went wrong. You can reload or reset settings.</span>
@@ -1938,8 +2019,23 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   <div class="modal-backdrop hidden" id="modalGrowth">
     <div class="modal">
       <div class="modal-header">
-        <h2>📊 <span data-i18n="growthTitle">Your Typing Growth &amp; Mastery</span></h2>
+        <h2 style="display:flex; align-items:center; gap:8px;">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span data-i18n="growthTitle">Your Typing Growth &amp; Mastery</span>
+        </h2>
         <button class="close-btn" data-close="modalGrowth">×</button>
+      </div>
+
+      <div class="growth-rank-bar">
+        <div class="growth-rank-info">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+          <strong id="rankName">Novice</strong>
+          <span id="rankBest" style="color: var(--accent-ink); font-family: var(--font-mono); font-variant-numeric: tabular-nums;">0 WPM</span>
+        </div>
+        <div class="growth-quest-summary">
+          <span data-i18n="questsBtn">Quests</span>
+          <span class="badge-dot" id="questBadge">0/4</span>
+        </div>
       </div>
 
       <div class="metrics-grid">
@@ -1962,6 +2058,14 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       </div>
 
       <div>
+        <div class="section-title" data-i18n="questsTitle">Daily Micro-Quests</div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:8px;" data-i18n="questsSubtitle">
+          Complete small daily goals to build unstoppable muscle memory.
+        </p>
+        <div class="quest-list" id="questList"></div>
+      </div>
+
+      <div>
         <div class="section-title" data-i18n="trendTitle">WPM Growth Trend (Last 30 Runs)</div>
         <div class="chart-box" id="growthTrendBox"></div>
       </div>
@@ -1977,7 +2081,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       </div>
 
       <div>
-        <div class="section-title">🏆 <span data-i18n="achieve">Achievements</span> (<span id="gAchCount">0/12</span>)</div>
+        <div class="section-title" style="display:flex; align-items:center; gap:6px;">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span data-i18n="achieve">Achievements</span> (<span id="gAchCount">0/12</span>)
+        </div>
         <div class="ach-grid" id="growthAchievementsBox"></div>
       </div>
 
@@ -1987,23 +2094,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
           <button class="btn-secondary" id="btnExportJson" data-i18n="exportBtn">Export JSON Backup</button>
           <button class="btn-secondary" id="btnImportJson" data-i18n="importBtn">Import JSON Backup</button>
           <input type="file" id="importFileInput" accept=".json" style="display:none;" />
-          <button class="btn-secondary" id="btnResetData" style="color:var(--bad);" data-i18n="resetBtn">Reset All Data</button>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Daily Quests Modal -->
-  <div class="modal-backdrop hidden" id="modalQuests">
-    <div class="modal">
-      <div class="modal-header">
-        <h2>🎯 <span data-i18n="questsTitle">Daily Micro-Quests</span></h2>
-        <button class="close-btn" data-close="modalQuests">×</button>
+      <div class="danger-zone">
+        <div class="section-title" style="color:var(--bad); margin-bottom:8px;" data-i18n="dangerZone">Danger Zone</div>
+        <button class="btn-secondary btn-danger" id="btnResetData" data-i18n="resetBtn">Reset All Data</button>
       </div>
-      <p style="font-size:13.5px; color:var(--text-muted);" data-i18n="questsSubtitle">
-        Complete small daily goals to build unstoppable muscle memory.
-      </p>
-      <div class="quest-list" id="questList"></div>
     </div>
   </div>
 
@@ -2011,8 +2108,42 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   <div class="modal-backdrop hidden" id="modalSettings">
     <div class="modal">
       <div class="modal-header">
-        <h2>🎨 <span data-i18n="settingsBtn">Settings</span></h2>
+        <h2 style="display:flex; align-items:center; gap:8px;">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="settingsBtn">Settings</span>
+        </h2>
         <button class="close-btn" data-close="modalSettings">×</button>
+      </div>
+
+      <div>
+        <div class="section-title" data-i18n="practicePrefs">Practice Preferences</div>
+        <div class="settings-prefs-grid">
+          <label class="settings-pref-item">
+            <span class="pref-lbl" data-i18n="ghostLabel">Ghost</span>
+            <select class="select-pill" id="ghostSelect" data-i18n-title="ghostLabel" title="Offline Ghost Race">
+              <option value="pb" data-i18n="ghostPB">Personal Best</option>
+              <option value="35" data-i18n="ghost35">Pacer 35</option>
+              <option value="60" data-i18n="ghost60">Pacer 60</option>
+              <option value="85" data-i18n="ghost85">Pacer 85</option>
+              <option value="115" data-i18n="ghost115">Pacer 115</option>
+              <option value="off" data-i18n="ghostOff">Ghost Off</option>
+            </select>
+          </label>
+          <label class="settings-pref-item">
+            <span class="pref-lbl" data-i18n="soundLabel">Sound</span>
+            <select class="select-pill" id="soundSelect" data-i18n-title="soundLabel" title="Mechanical Keyboard Sound">
+              <option value="thocky" data-i18n="soundThocky">Thocky</option>
+              <option value="creamy" data-i18n="soundCreamy">Creamy</option>
+              <option value="clicky" data-i18n="soundClicky">Clicky</option>
+              <option value="typewriter" data-i18n="soundTypewriter">Typewriter</option>
+              <option value="off" data-i18n="soundOff">Mute</option>
+            </select>
+          </label>
+          <div class="settings-pref-item">
+            <span class="pref-lbl" data-i18n="keyboardToggle">Keyboard</span>
+            <button type="button" class="chip active" id="btnToggleKb" data-i18n="keyboardToggle">Keyboard</button>
+          </div>
+        </div>
       </div>
 
       <div>
@@ -2051,10 +2182,14 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   <div class="modal-backdrop hidden" id="modalCustom">
     <div class="modal">
       <div class="modal-header">
-        <h2>📝 <span data-i18n="customTitle">Custom Practice Text</span></h2>
+        <h2 style="display:flex; align-items:center; gap:8px;">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span data-i18n="customTitle">Custom Practice Text</span>
+        </h2>
         <button class="close-btn" data-close="modalCustom">×</button>
       </div>
       <textarea dir="ltr" id="customTextarea" class="custom-textarea" data-i18n-placeholder="customPlaceholder" placeholder="Paste any article, notes, speech, or code here to practice..."></textarea>
+      <div id="customError" class="custom-error hidden" role="alert"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
           <button class="btn-secondary" id="btnLoadTxt" data-i18n="customLoadFile">Load Local .txt File</button>
@@ -2100,7 +2235,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 <script>
 // Keep the current session intact. New files take effect on the next launch.
 (() => {
-  const APP_VERSION = 'v013';
+  const APP_VERSION = 'v014';
   const labels = {
   "en": ["Help","Check for updates and install","Checking…","Already up to date.","Update saved. It will apply next time you open the app.","Update failed. Try again when online.","Your browser checks for updates when you open this page.","To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.","The HTML file never updates itself, even online. Download it again for a newer version."],
   "zh-TW": ["使用說明","檢查更新並安裝","檢查中…","已是最新版。","新版已下載，下次開啟時生效。","更新失敗，請確認連線後再試。","連網開啟或重新載入此頁時，瀏覽器會自動檢查更新。","主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。","離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。"],
@@ -3716,9 +3851,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "Medium",
       "lg": "Large",
       "complete": "Run complete",
-      "challenge": "⚔️ Challenge a friend",
-      "card": "📸 PNG card",
-      "mistakes": "🔍 Errors (expected → typed)",
+      "challenge": "Challenge a friend",
+      "card": "PNG card",
+      "mistakes": "Errors (expected → typed)",
       "auto": "Automatic",
       "language": "Language",
       "close": "Close",
@@ -3749,7 +3884,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "Share link copied!",
       "errorHint": "Something went wrong. You can reload or reset settings.",
       "reloadPage": "Reload",
-      "resetSettings": "Reset settings"
+      "resetSettings": "Reset settings",
+      "customTooShort": "Please enter at least 5 characters.",
+      "practicePrefs": "Practice Preferences",
+      "dangerZone": "Danger Zone"
     },
     "zh-TW": {
       "blind": "隱藏錯字",
@@ -3766,9 +3904,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "中",
       "lg": "大",
       "complete": "測驗完成",
-      "challenge": "⚔️ 挑戰朋友",
-      "card": "📸 成績圖卡 PNG",
-      "mistakes": "🔍 錯字（原文 → 輸入）",
+      "challenge": "挑戰朋友",
+      "card": "成績圖卡 PNG",
+      "mistakes": "錯字（原文 → 輸入）",
       "auto": "自動偵測",
       "language": "語言",
       "close": "關閉",
@@ -3799,7 +3937,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "已複製分享連結！",
       "errorHint": "發生未預期的錯誤，可重新載入或重設設定。",
       "reloadPage": "重新載入",
-      "resetSettings": "重設設定"
+      "resetSettings": "重設設定",
+      "customTooShort": "請輸入至少 5 個字元。",
+      "practicePrefs": "練習偏好",
+      "dangerZone": "危險操作"
     },
     "zh-CN": {
       "blind": "隐藏错字",
@@ -3816,9 +3957,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "中",
       "lg": "大",
       "complete": "测试完成",
-      "challenge": "⚔️ 挑战好友",
-      "card": "📸 成绩卡 PNG",
-      "mistakes": "🔍 错字（原文 → 输入）",
+      "challenge": "挑战好友",
+      "card": "成绩卡 PNG",
+      "mistakes": "错字（原文 → 输入）",
       "auto": "自动检测",
       "language": "语言",
       "close": "关闭",
@@ -3849,7 +3990,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "已复制分享链接！",
       "errorHint": "发生意外错误，可重新加载或重置设置。",
       "reloadPage": "重新加载",
-      "resetSettings": "重置设置"
+      "resetSettings": "重置设置",
+      "customTooShort": "请输入至少 5 个字符。",
+      "practicePrefs": "练习偏好",
+      "dangerZone": "危险操作"
     },
     "ja": {
       "blind": "ミスを隠す",
@@ -3866,9 +4010,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "中",
       "lg": "大",
       "complete": "テスト完了",
-      "challenge": "⚔️ 友達に挑戦",
-      "card": "📸 PNG カード",
-      "mistakes": "🔍 ミス（正解 → 入力）",
+      "challenge": "友達に挑戦",
+      "card": "PNG カード",
+      "mistakes": "ミス（正解 → 入力）",
       "auto": "自動",
       "language": "言語",
       "close": "閉じる",
@@ -3899,7 +4043,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "共有リンクをコピーしました！",
       "errorHint": "予期しないエラーが発生しました。再読み込みまたは設定リセットを行えます。",
       "reloadPage": "再読み込み",
-      "resetSettings": "設定をリセット"
+      "resetSettings": "設定をリセット",
+      "customTooShort": "5文字以上入力してください。",
+      "practicePrefs": "練習設定",
+      "dangerZone": "危険な操作"
     },
     "ko": {
       "blind": "오류 숨기기",
@@ -3916,9 +4063,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "중간",
       "lg": "크게",
       "complete": "완료",
-      "challenge": "⚔️ 친구와 대결",
-      "card": "📸 PNG 카드",
-      "mistakes": "🔍 오타 (정답 → 입력)",
+      "challenge": "친구와 대결",
+      "card": "PNG 카드",
+      "mistakes": "오타 (정답 → 입력)",
       "auto": "자동",
       "language": "언어",
       "close": "닫기",
@@ -3949,7 +4096,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "공유 링크를 복사했습니다!",
       "errorHint": "오류가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
       "reloadPage": "새로고침",
-      "resetSettings": "설정 초기화"
+      "resetSettings": "설정 초기화",
+      "customTooShort": "5자 이상 입력해 주세요.",
+      "practicePrefs": "연습 설정",
+      "dangerZone": "위험 작업"
     },
     "es": {
       "blind": "Ocultar errores",
@@ -3966,9 +4116,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "Mediano",
       "lg": "Grande",
       "complete": "Prueba terminada",
-      "challenge": "⚔️ Retar a un amigo",
-      "card": "📸 Tarjeta PNG",
-      "mistakes": "🔍 Errores (original → escrito)",
+      "challenge": "Retar a un amigo",
+      "card": "Tarjeta PNG",
+      "mistakes": "Errores (original → escrito)",
       "auto": "Automático",
       "language": "Idioma",
       "close": "Cerrar",
@@ -3999,7 +4149,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "¡Enlace copiado!",
       "errorHint": "Algo salió mal. Puedes recargar o restablecer los ajustes.",
       "reloadPage": "Recargar",
-      "resetSettings": "Restablecer ajustes"
+      "resetSettings": "Restablecer ajustes",
+      "customTooShort": "Introduce al menos 5 caracteres.",
+      "practicePrefs": "Preferencias de práctica",
+      "dangerZone": "Zona de peligro"
     },
     "pt": {
       "blind": "Ocultar erros",
@@ -4016,9 +4169,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "Médio",
       "lg": "Grande",
       "complete": "Teste concluído",
-      "challenge": "⚔️ Desafiar amigo",
-      "card": "📸 Cartão PNG",
-      "mistakes": "🔍 Erros (original → digitado)",
+      "challenge": "Desafiar amigo",
+      "card": "Cartão PNG",
+      "mistakes": "Erros (original → digitado)",
       "auto": "Automático",
       "language": "Idioma",
       "close": "Fechar",
@@ -4049,7 +4202,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "Link copiado!",
       "errorHint": "Algo deu errado. Recarregue a página ou redefina as configurações.",
       "reloadPage": "Recarregar",
-      "resetSettings": "Redefinir ajustes"
+      "resetSettings": "Redefinir ajustes",
+      "customTooShort": "Digite pelo menos 5 caracteres.",
+      "practicePrefs": "Preferências de prática",
+      "dangerZone": "Zona de perigo"
     },
     "fr": {
       "blind": "Masquer les erreurs",
@@ -4066,9 +4222,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "Moyen",
       "lg": "Grand",
       "complete": "Test terminé",
-      "challenge": "⚔️ Défier un ami",
-      "card": "📸 Carte PNG",
-      "mistakes": "🔍 Erreurs (modèle → saisie)",
+      "challenge": "Défier un ami",
+      "card": "Carte PNG",
+      "mistakes": "Erreurs (modèle → saisie)",
       "auto": "Automatique",
       "language": "Langue",
       "close": "Fermer",
@@ -4099,7 +4255,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "Lien copié !",
       "errorHint": "Une erreur est survenue. Rechargez la page ou réinitialisez les réglages.",
       "reloadPage": "Recharger",
-      "resetSettings": "Réinitialiser"
+      "resetSettings": "Réinitialiser",
+      "customTooShort": "Veuillez saisir au moins 5 caractères.",
+      "practicePrefs": "Préférences d’entraînement",
+      "dangerZone": "Zone de danger"
     },
     "de": {
       "blind": "Fehler ausblenden",
@@ -4116,9 +4275,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "Mittel",
       "lg": "Groß",
       "complete": "Test beendet",
-      "challenge": "⚔️ Freunde herausfordern",
-      "card": "📸 PNG-Karte",
-      "mistakes": "🔍 Fehler (Vorlage → Eingabe)",
+      "challenge": "Freunde herausfordern",
+      "card": "PNG-Karte",
+      "mistakes": "Fehler (Vorlage → Eingabe)",
       "auto": "Automatisch",
       "language": "Sprache",
       "close": "Schließen",
@@ -4149,7 +4308,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "Link kopiert!",
       "errorHint": "Ein Fehler ist aufgetreten. Du kannst neu laden oder die Einstellungen zurücksetzen.",
       "reloadPage": "Neu laden",
-      "resetSettings": "Zurücksetzen"
+      "resetSettings": "Zurücksetzen",
+      "customTooShort": "Bitte gib mindestens 5 Zeichen ein.",
+      "practicePrefs": "Übungseinstellungen",
+      "dangerZone": "Gefahrenbereich"
     },
     "it": {
       "blind": "Nascondi errori",
@@ -4166,9 +4328,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "Medio",
       "lg": "Grande",
       "complete": "Test completato",
-      "challenge": "⚔️ Sfida un amico",
-      "card": "📸 Scheda PNG",
-      "mistakes": "🔍 Errori (testo → digitazione)",
+      "challenge": "Sfida un amico",
+      "card": "Scheda PNG",
+      "mistakes": "Errori (testo → digitazione)",
       "auto": "Automatica",
       "language": "Lingua",
       "close": "Chiudi",
@@ -4199,7 +4361,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "Link copiato!",
       "errorHint": "Si è verificato un errore. Ricarica la pagina o reimposta le impostazioni.",
       "reloadPage": "Ricarica",
-      "resetSettings": "Reimposta"
+      "resetSettings": "Reimposta",
+      "customTooShort": "Inserisci almeno 5 caratteri.",
+      "practicePrefs": "Preferenze di pratica",
+      "dangerZone": "Area di pericolo"
     },
     "ru": {
       "blind": "Скрыть ошибки",
@@ -4216,9 +4381,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "Средний",
       "lg": "Большой",
       "complete": "Тест завершён",
-      "challenge": "⚔️ Вызвать друга",
-      "card": "📸 Карточка PNG",
-      "mistakes": "🔍 Ошибки (текст → ввод)",
+      "challenge": "Вызвать друга",
+      "card": "Карточка PNG",
+      "mistakes": "Ошибки (текст → ввод)",
       "auto": "Автоматически",
       "language": "Язык",
       "close": "Закрыть",
@@ -4249,7 +4414,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "Ссылка скопирована!",
       "errorHint": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.",
       "reloadPage": "Перезагрузить",
-      "resetSettings": "Сбросить настройки"
+      "resetSettings": "Сбросить настройки",
+      "customTooShort": "Введите не менее 5 символов.",
+      "practicePrefs": "Настройки практики",
+      "dangerZone": "Опасная зона"
     },
     "tr": {
       "blind": "Hataları gizle",
@@ -4266,9 +4434,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "Orta",
       "lg": "Büyük",
       "complete": "Test bitti",
-      "challenge": "⚔️ Arkadaşına meydan oku",
-      "card": "📸 PNG kartı",
-      "mistakes": "🔍 Hatalar (metin → girdi)",
+      "challenge": "Arkadaşına meydan oku",
+      "card": "PNG kartı",
+      "mistakes": "Hatalar (metin → girdi)",
       "auto": "Otomatik",
       "language": "Dil",
       "close": "Kapat",
@@ -4299,7 +4467,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "Bağlantı kopyalandı!",
       "errorHint": "Bir hata oluştu. Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.",
       "reloadPage": "Yenile",
-      "resetSettings": "Ayarları sıfırla"
+      "resetSettings": "Ayarları sıfırla",
+      "customTooShort": "Lütfen en az 5 karakter girin.",
+      "practicePrefs": "Pratik tercihleri",
+      "dangerZone": "Tehlikeli bölge"
     },
     "ar": {
       "blind": "إخفاء الأخطاء",
@@ -4316,9 +4487,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "متوسط",
       "lg": "كبير",
       "complete": "انتهى الاختبار",
-      "challenge": "⚔️ تحدّ صديقًا",
-      "card": "📸 بطاقة PNG",
-      "mistakes": "🔍 الأخطاء (النص ← المدخل)",
+      "challenge": "تحدّ صديقًا",
+      "card": "بطاقة PNG",
+      "mistakes": "الأخطاء (النص ← المدخل)",
       "auto": "تلقائي",
       "language": "اللغة",
       "close": "إغلاق",
@@ -4349,7 +4520,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "تم نسخ رابط المشاركة!",
       "errorHint": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
       "reloadPage": "إعادة التحميل",
-      "resetSettings": "إعادة الضبط"
+      "resetSettings": "إعادة الضبط",
+      "customTooShort": "يُرجى إدخال 5 أحرف على الأقل.",
+      "practicePrefs": "تفضيلات التدريب",
+      "dangerZone": "منطقة الخطر"
     },
     "hi": {
       "blind": "गलतियाँ छिपाएँ",
@@ -4366,9 +4540,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "मध्यम",
       "lg": "बड़ा",
       "complete": "परीक्षा पूरी",
-      "challenge": "⚔️ मित्र को चुनौती",
-      "card": "📸 PNG कार्ड",
-      "mistakes": "🔍 गलतियाँ (मूल → लिखा)",
+      "challenge": "मित्र को चुनौती",
+      "card": "PNG कार्ड",
+      "mistakes": "गलतियाँ (मूल → लिखा)",
       "auto": "स्वचालित",
       "language": "भाषा",
       "close": "बंद करें",
@@ -4399,7 +4573,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "शेयर लिंक कॉपी हो गया!",
       "errorHint": "कुछ गड़बड़ हो गई। आप पृष्ठ पुनः लोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
       "reloadPage": "पुनः लोड करें",
-      "resetSettings": "सेटिंग्स रीसेट करें"
+      "resetSettings": "सेटिंग्स रीसेट करें",
+      "customTooShort": "कृपया कम से कम 5 अक्षर दर्ज करें।",
+      "practicePrefs": "अभ्यास प्राथमिकताएँ",
+      "dangerZone": "खतरनाक क्षेत्र"
     },
     "bn": {
       "blind": "ভুল লুকান",
@@ -4416,9 +4593,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "মাঝারি",
       "lg": "বড়",
       "complete": "পরীক্ষা শেষ",
-      "challenge": "⚔️ বন্ধুকে চ্যালেঞ্জ",
-      "card": "📸 PNG কার্ড",
-      "mistakes": "🔍 ভুল (মূল → লেখা)",
+      "challenge": "বন্ধুকে চ্যালেঞ্জ",
+      "card": "PNG কার্ড",
+      "mistakes": "ভুল (মূল → লেখা)",
       "auto": "স্বয়ংক্রিয়",
       "language": "ভাষা",
       "close": "বন্ধ করুন",
@@ -4449,7 +4626,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "শেয়ার লিংক কপি হয়েছে!",
       "errorHint": "একটি ত্রুটি হয়েছে। পৃষ্ঠা রিলোড করুন বা সেটিংস রিসেট করুন।",
       "reloadPage": "রিলোড",
-      "resetSettings": "সেটিংস রিসেট"
+      "resetSettings": "সেটিংস রিসেট",
+      "customTooShort": "অন্তত ৫টি অক্ষর লিখুন।",
+      "practicePrefs": "অনুশীলনের পছন্দ",
+      "dangerZone": "ঝুঁকিপূর্ণ এলাকা"
     },
     "id": {
       "blind": "Sembunyikan kesalahan",
@@ -4466,9 +4646,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "Sedang",
       "lg": "Besar",
       "complete": "Tes selesai",
-      "challenge": "⚔️ Tantang teman",
-      "card": "📸 Kartu PNG",
-      "mistakes": "🔍 Kesalahan (teks → ketikan)",
+      "challenge": "Tantang teman",
+      "card": "Kartu PNG",
+      "mistakes": "Kesalahan (teks → ketikan)",
       "auto": "Otomatis",
       "language": "Bahasa",
       "close": "Tutup",
@@ -4499,7 +4679,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "Tautan disalin!",
       "errorHint": "Terjadi kesalahan. Anda dapat memuat ulang atau mengatur ulang setelan.",
       "reloadPage": "Muat ulang",
-      "resetSettings": "Atur ulang"
+      "resetSettings": "Atur ulang",
+      "customTooShort": "Masukkan minimal 5 karakter.",
+      "practicePrefs": "Preferensi latihan",
+      "dangerZone": "Zona bahaya"
     },
     "vi": {
       "blind": "Ẩn lỗi",
@@ -4516,9 +4699,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "Vừa",
       "lg": "Lớn",
       "complete": "Hoàn thành",
-      "challenge": "⚔️ Thách đấu",
-      "card": "📸 Thẻ PNG",
-      "mistakes": "🔍 Lỗi (mẫu → đã gõ)",
+      "challenge": "Thách đấu",
+      "card": "Thẻ PNG",
+      "mistakes": "Lỗi (mẫu → đã gõ)",
       "auto": "Tự động",
       "language": "Ngôn ngữ",
       "close": "Đóng",
@@ -4549,7 +4732,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "Đã sao chép liên kết!",
       "errorHint": "Đã xảy ra lỗi. Bạn có thể tải lại trang hoặc đặt lại cài đặt.",
       "reloadPage": "Tải lại",
-      "resetSettings": "Đặt lại cài đặt"
+      "resetSettings": "Đặt lại cài đặt",
+      "customTooShort": "Vui lòng nhập ít nhất 5 ký tự.",
+      "practicePrefs": "Tùy chọn luyện tập",
+      "dangerZone": "Khu vực nguy hiểm"
     },
     "th": {
       "blind": "ซ่อนข้อผิดพลาด",
@@ -4566,9 +4752,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "md": "กลาง",
       "lg": "ใหญ่",
       "complete": "ทดสอบเสร็จแล้ว",
-      "challenge": "⚔️ ท้าเพื่อน",
-      "card": "📸 การ์ด PNG",
-      "mistakes": "🔍 ข้อผิดพลาด (ต้นฉบับ → ที่พิมพ์)",
+      "challenge": "ท้าเพื่อน",
+      "card": "การ์ด PNG",
+      "mistakes": "ข้อผิดพลาด (ต้นฉบับ → ที่พิมพ์)",
       "auto": "อัตโนมัติ",
       "language": "ภาษา",
       "close": "ปิด",
@@ -4599,7 +4785,10 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       "shareCopied": "คัดลอกลิงก์แชร์แล้ว!",
       "errorHint": "เกิดข้อผิดพลาด คุณสามารถโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่าได้",
       "reloadPage": "โหลดใหม่",
-      "resetSettings": "รีเซ็ตการตั้งค่า"
+      "resetSettings": "รีเซ็ตการตั้งค่า",
+      "customTooShort": "โปรดป้อนอย่างน้อย 5 ตัวอักษร",
+      "practicePrefs": "การตั้งค่าการฝึก",
+      "dangerZone": "โซนอันตราย"
     }
   };
   for (const code of Object.keys(controls)) Object.assign(TRANSLATIONS[code], controls[code]);
@@ -5516,7 +5705,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
         lang: 'auto',
         sound: 'thocky',
         ghost: 'pb',
-        showKeyboard: true,
+        showKeyboard: null,
         caretStyle: 'line',
         fontSize: 'md'
       },
@@ -5839,7 +6028,12 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   }
 
   function importJSON(str) {
-    const parsed = JSON.parse(str);
+    let parsed;
+    try {
+      parsed = JSON.parse(str);
+    } catch (_) {
+      throw new Error('Invalid typing backup file');
+    }
     if (!parsed || typeof parsed !== 'object' || !parsed.stats) {
       throw new Error('Invalid typing backup file');
     }
@@ -6410,12 +6604,24 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     container.innerHTML = `<div class="streak-grid">${cells.join('')}</div>`;
   }
 
-  // Render QWERTY keyboard either in Finger-Guide mode or Heatmap mode
+  // Render QWERTY keyboard either in Finger-Guide mode or Heatmap mode.
+  // In guide mode, reuse existing DOM and toggle .kb-next in O(1) to avoid per-keystroke innerHTML rebuilds.
   function renderKeyboard(container, mode, keyStats, nextChar) {
     if (!container) return;
-    const rows = global.TypingTest.data.KEYBOARD_ROWS;
     const normNext = (nextChar || '').toLowerCase();
 
+    if (mode === 'guide' && container._kbMode === 'guide' && container._kbMap) {
+      const prevEl = container._kbActiveEl;
+      const nextEl = container._kbMap.get(normNext) || null;
+      if (prevEl !== nextEl) {
+        if (prevEl) prevEl.classList.remove('kb-next');
+        if (nextEl) nextEl.classList.add('kb-next');
+        container._kbActiveEl = nextEl;
+      }
+      return;
+    }
+
+    const rows = global.TypingTest.data.KEYBOARD_ROWS;
     const html = rows.map((row) => {
       const keysHtml = row.map((item) => {
         const isNext = mode === 'guide' && normNext === item.k;
@@ -6444,9 +6650,24 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     }).join('');
 
     container.innerHTML = `<div class="kb-wrap kb-mode-${mode}">${html}</div>`;
+    container._kbMode = mode;
+    if (mode === 'guide') {
+      const map = new Map();
+      let activeEl = null;
+      container.querySelectorAll('.kb-key[data-key]').forEach((el) => {
+        const k = el.getAttribute('data-key');
+        map.set(k, el);
+        if (k === normNext) activeEl = el;
+      });
+      container._kbMap = map;
+      container._kbActiveEl = activeEl;
+    } else {
+      container._kbMap = null;
+      container._kbActiveEl = null;
+    }
   }
 
-  // Pure Canvas 1200x630 Shareable PNG Result Card (Zero Dependencies!)
+  // Pure Canvas 1200x630 Shareable PNG Result Card (Zero Dependencies, Theme-Aware!)
   function downloadResultCardPNG(info) {
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
@@ -6454,62 +6675,76 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Background gradient
+    const cs = getComputedStyle(document.documentElement);
+    const cv = (name, fallback) => (cs.getPropertyValue(name) || '').trim() || fallback;
+    const colBg = cv('--bg', '#0c0f17');
+    const colCard = cv('--bg-card', '#192030');
+    const colElev = cv('--bg-elev', '#141926');
+    const colText = cv('--text', '#e2e8f0');
+    const colMuted = cv('--text-muted', '#94a3b8');
+    const colAccent = cv('--accent-ink', cv('--accent', '#f59e0b'));
+    const colGood = cv('--good', '#34d399');
+    const colAccent2 = cv('--accent-2', '#38bdf8');
+    const colBorder = cv('--border', 'rgba(148, 163, 184, 0.25)');
+
+    // Background gradient following active theme
     const bg = ctx.createLinearGradient(0, 0, 1200, 630);
-    bg.addColorStop(0, '#0c0f17');
-    bg.addColorStop(1, '#192030');
+    bg.addColorStop(0, colBg);
+    bg.addColorStop(1, colCard);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1200, 630);
 
     // Subtle border frame
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+    ctx.strokeStyle = colAccent;
+    ctx.globalAlpha = 0.45;
     ctx.lineWidth = 3;
     ctx.strokeRect(24, 24, 1152, 582);
+    ctx.globalAlpha = 1;
 
     const icon = document.querySelector('#brandHome img');
-    if (icon.complete && icon.naturalWidth) ctx.drawImage(icon, 64, 56, 70, 70);
+    if (icon && icon.complete && icon.naturalWidth) ctx.drawImage(icon, 64, 56, 70, 70);
     ctx.direction = 'ltr';
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = colText;
     ctx.font = '800 38px "Segoe UI", sans-serif';
     ctx.fillText(document.title, 152, 98, 970);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = colMuted;
     ctx.font = '600 20px -apple-system, Segoe UI, sans-serif';
-    ctx.fillText(`${info.mode}  •  ${info.rankBadge || ''} ${info.rankName || ''}`, 152, 126);
+    ctx.fillText(`${info.mode}  •  ${info.rankName || ''}`, 152, 126);
 
     // Hero WPM
-    ctx.fillStyle = '#f59e0b';
+    ctx.fillStyle = colAccent;
     ctx.font = '900 148px Consolas, monospace';
     ctx.fillText(String(info.wpm), 64, 315);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = colMuted;
     ctx.font = '700 26px -apple-system, Segoe UI, sans-serif';
     ctx.fillText('NET WPM', 70, 355);
 
     // Secondary stat boxes
     const stats = [
-      { lbl: t('accuracy'), val: `${info.acc}%`, color: '#34d399' },
-      { lbl: t('rawWpm'), val: String(info.rawWpm), color: '#e2e8f0' },
-      { lbl: t('consistency'), val: `${info.consistency}%`, color: '#38bdf8' },
-      { lbl: 'KDPH', val: String(info.kdph), color: '#a78bfa' }
+      { lbl: t('accuracy'), val: `${info.acc}%`, color: colGood },
+      { lbl: t('rawWpm'), val: String(info.rawWpm), color: colText },
+      { lbl: t('consistency'), val: `${info.consistency}%`, color: colAccent2 },
+      { lbl: 'KDPH', val: String(info.kdph), color: colAccent }
     ];
     stats.forEach((st, i) => {
       const bx = 64 + i * 274;
       const by = 400;
-      ctx.fillStyle = 'rgba(20, 25, 38, 0.9)';
+      ctx.fillStyle = colElev;
       ctx.fillRect(bx, by, 252, 118);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.strokeStyle = colBorder;
       ctx.lineWidth = 1.5;
       ctx.strokeRect(bx, by, 252, 118);
       ctx.fillStyle = st.color;
       ctx.font = '800 44px Consolas, monospace';
       ctx.fillText(st.val, bx + 20, by + 64);
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = colMuted;
       ctx.font = '700 16px -apple-system, Segoe UI, sans-serif';
       ctx.fillText(st.lbl, bx + 20, by + 96, 212);
     });
 
     // Footer URL
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = colMuted;
     ctx.font = '600 20px Consolas, monospace';
     ctx.fillText('https://peterkuo.github.io/typing-test-en/   •   100% Free & Offline-First', 64, 574);
 
@@ -6570,8 +6805,16 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     currentPassageTitle: '',
     currentPassageTag: '',
     smartTargets: [],
-    smartColdStart: false
+    smartColdStart: false,
+    prevMode: 'flow'
   };
+
+  function isKeyboardVisible(s) {
+    if (typeof s.showKeyboard === 'boolean') return s.showKeyboard;
+    const narrow = typeof window !== 'undefined' && window.innerWidth <= 700;
+    const coarse = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    return !narrow && !coarse;
+  }
 
   function parseChallengeFromURL() {
     try {
@@ -6627,8 +6870,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     app.audio.setProfile(s.sound || 'thocky');
     $('soundSelect').value = s.sound || 'thocky';
     $('ghostSelect').value = s.ghost || 'pb';
-    $('btnToggleKb').classList.toggle('active', !!s.showKeyboard);
-    $('keyboardSection').classList.toggle('hidden', !s.showKeyboard);
+    const kbVisible = isKeyboardVisible(s);
+    $('btnToggleKb').classList.toggle('active', kbVisible);
+    $('keyboardSection').classList.toggle('hidden', !kbVisible);
 
     const stream = $('typingStream');
     stream.classList.remove('caret-line', 'caret-block', 'caret-underline', 'font-sm', 'font-md', 'font-lg');
@@ -6648,7 +6892,6 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   function updateTopBarStats() {
     const profile = app.storage.getProfile();
     const rank = app.data.getRank(profile.stats.bestWpm);
-    $('rankBadge').textContent = rank.badge;
     $('rankName').textContent = rank.name;
     $('rankBest').textContent = `${profile.stats.bestWpm} WPM`;
 
@@ -6697,6 +6940,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
         <button class="chip" data-act="nextStory">${t('nextChapterBtn')} →</button>
       `;
     } else if (state.mode === 'exam') {
+      const list = state.examSub !== 'govt' ? (app.data.EXAM_PASSAGES[state.examSub] || []) : [];
+      const curIdx = list.length ? (state.examIndex % list.length) : 0;
+      const examPickerHtml = list.length
+        ? `<select class="select-pill" id="examPicker">${list.map((it, idx) =>
+            `<option value="${idx}" ${idx === curIdx ? 'selected' : ''}>${it.title}</option>`
+          ).join('')}</select>`
+        : '';
       wrap.innerHTML = `
         <button class="chip ${state.examSub === 'govt' ? 'active' : ''}" data-act="examSub" data-val="govt">${t('examSubGovt')}</button>
         <button class="chip ${state.examSub === 'code' ? 'active' : ''}" data-act="examSub" data-val="code">${t('examSubCode')}</button>
@@ -6704,7 +6954,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
         <span class="divider-v"></span>
         ${state.examSub === 'govt'
           ? [60, 300, 600, 900].map((v) => `<button class="chip ${state.examTime === v ? 'active' : ''}" data-act="examTime" data-val="${v}">${v / 60}m</button>`).join('')
-          : ''
+          : examPickerHtml
         }
         <button class="chip ${state.strictNoBackspace ? 'active' : ''}" data-act="toggleStrict">${t('strictNoBackspace')}</button>
       `;
@@ -6737,19 +6987,19 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     } else if (state.mode === 'smart') {
       bar.classList.remove('hidden');
       if (state.smartColdStart) {
-        bar.innerHTML = `<span>🧠 ${t('smartColdStart')}</span>`;
+        bar.innerHTML = `<span>${t('smartColdStart')}</span>`;
       } else {
         const pills = state.smartTargets.map((x) => `<span class="target-pill">${x}</span>`).join('');
         bar.innerHTML = `
-          <span>🧠 ${t('smartInfo')}</span>
+          <span>${t('smartInfo')}</span>
           <div class="target-pills">${pills}</div>
         `;
       }
     } else if (state.mode === 'exam' && state.examSub === 'govt') {
       bar.classList.remove('hidden');
       bar.innerHTML = `
-        <span>🏛️ <strong>${t('examSubGovt')}</strong> — ${t('examTargetNote')}</span>
-        <span>${state.strictNoBackspace ? '🔒 '+t('strictNoBackspace') : '🔓 Backspace ✓'}</span>
+        <span><strong>${t('examSubGovt')}</strong> — ${t('examTargetNote')}</span>
+        <span>${state.strictNoBackspace ? t('strictNoBackspace') : 'Backspace ✓'}</span>
       `;
     } else {
       bar.classList.add('hidden');
@@ -6903,7 +7153,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
   function updateKeyboardGuide() {
     const profile = app.storage.getProfile();
-    if (!profile.settings.showKeyboard) return;
+    if (!isKeyboardVisible(profile.settings)) return;
     const nextChar = state.session && !state.session.finished
       ? state.session.chars[state.session.cursor]
       : '';
@@ -6930,6 +7180,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       $('hudAcc').textContent = '100%';
       $('hudKdph').textContent = '0';
       $('comboVal').textContent = '0';
+      $('comboBadge').classList.add('hidden');
       $('comboBadge').classList.remove('hot', 'flow-state');
       $('raceFill').style.width = '0%';
       const ghostMode = app.storage.getProfile().settings.ghost;
@@ -6956,6 +7207,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     $('comboVal').textContent = String(m.combo);
 
     const badge = $('comboBadge');
+    badge.classList.toggle('hidden', m.combo < 15);
     badge.classList.toggle('hot', m.combo >= 15 && m.combo < 40);
     badge.classList.toggle('flow-state', m.combo >= 40);
     $('arenaCard').classList.toggle('flow-glow', m.combo >= 40);
@@ -7091,19 +7343,21 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     $('resRaw').textContent = String(m.rawWpm);
     $('resCons').textContent = `${m.consistency}%`;
     $('resKdph').textContent = String(m.kdph);
+    $('resKdphBox').classList.toggle('hidden', state.mode !== 'exam');
     $('resCombo').textContent = String(m.maxCombo);
+    $('btnResNext').textContent = (state.mode === 'flow' || state.mode === 'smart')
+      ? t('newTestBtn')
+      : t('nextChapterBtn');
 
     $('resPbBadge').classList.toggle('hidden', !isNewPB);
 
     const ghostBadge = $('resGhostBadge');
     if (info.beatGhost) {
       ghostBadge.classList.remove('hidden');
-      ghostBadge.textContent = state.challengeActive
-        ? `⚔️ ${t('won')} (${info.ghostWpm} WPM)`
-        : `👻 ${t('won')} (${info.ghostWpm} WPM)`;
+      ghostBadge.textContent = `${t('won')} (${info.ghostWpm} WPM)`;
     } else if (state.challengeActive) {
       ghostBadge.classList.remove('hidden');
-      ghostBadge.textContent = `⚔️ ${info.ghostWpm} WPM · ${t('restartBtn')}`;
+      ghostBadge.textContent = `${info.ghostWpm} WPM · ${t('restartBtn')}`;
     } else {
       ghostBadge.classList.add('hidden');
     }
@@ -7113,7 +7367,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     const unlockBanner = $('resUnlockBanner');
     if (info.newlyUnlocked && info.newlyUnlocked.length > 0) {
       unlockBanner.classList.remove('hidden');
-      unlockBanner.innerHTML = '🏆 ' + t('achieve') + ' · ' + info.newlyUnlocked.map((a) => `<span>${a.icon} <strong>${a.title}</strong></span>`).join(' · ');
+      unlockBanner.innerHTML = t('achieve') + ' · ' + info.newlyUnlocked.map((a) => `<span><strong>${a.title}</strong></span>`).join(' · ');
     } else {
       unlockBanner.classList.add('hidden');
     }
@@ -7182,7 +7436,7 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
     // Switch on-screen keyboard to Post-Run Heatmap!
     const profile = app.storage.getProfile();
-    if (profile.settings.showKeyboard) {
+    if (isKeyboardVisible(profile.settings)) {
       $('kbModeLabel').textContent = app.i18n.t('heatmapTitle');
       app.charts.renderKeyboard($('keyboardContainer'), 'heatmap', state.session.keyStats, '');
     }
@@ -7281,10 +7535,27 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 
   function openGrowthModal() {
     const profile = app.storage.getProfile();
+    updateTopBarStats();
     $('gBestWpm').textContent = String(profile.stats.bestWpm);
     $('gAvgWpm').textContent = String(app.storage.getRecentAvgWpm());
     $('gTotalWords').textContent = profile.stats.totalWords.toLocaleString();
     $('gStreak').textContent = `${app.storage.getStreakDays()}d`;
+
+    const quests = app.storage.getQuestsList();
+    const checkSvg = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    const pendingSvg = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>';
+    $('questList').innerHTML = quests.map((q) => {
+      const pct = Math.round((q.current / q.target) * 100);
+      return `
+        <div class="quest-item ${q.done ? 'done' : ''}">
+          <div class="quest-top">
+            <span style="display:inline-flex; align-items:center; gap:6px;">${q.done ? checkSvg : pendingSvg} ${q.title}</span>
+            <span style="font-family:var(--font-mono); color:var(--accent-ink);">${q.current}/${q.target}</span>
+          </div>
+          <div class="quest-bar"><div class="quest-fill" style="width:${pct}%;"></div></div>
+        </div>
+      `;
+    }).join('');
 
     app.charts.renderTrendChart($('growthTrendBox'), profile.history);
     app.charts.renderKeyboard($('growthHeatmapBox'), 'heatmap', profile.keyStats, '');
@@ -7295,29 +7566,12 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     $('gAchCount').textContent = `${unlockedCount}/${achs.length}`;
     $('growthAchievementsBox').innerHTML = achs.map((a) => `
       <div class="ach-card ${a.unlocked ? 'unlocked' : ''}">
-        <div class="ach-title">${a.icon} ${a.title}</div>
+        <div class="ach-title">${a.title}</div>
         <div class="ach-desc">${achievementHint(a)}</div>
       </div>
     `).join('');
 
     showPanel('modalGrowth');
-  }
-
-  function openQuestsModal() {
-    const quests = app.storage.getQuestsList();
-    $('questList').innerHTML = quests.map((q) => {
-      const pct = Math.round((q.current / q.target) * 100);
-      return `
-        <div class="quest-item ${q.done ? 'done' : ''}">
-          <div class="quest-top">
-            <span>${q.done ? '✅' : '⏳'} ${q.title}</span>
-            <span style="font-family:var(--font-mono); color:var(--accent);">${q.current}/${q.target}</span>
-          </div>
-          <div class="quest-bar"><div class="quest-fill" style="width:${pct}%;"></div></div>
-        </div>
-      `;
-    }).join('');
-    showPanel('modalQuests');
   }
 
   let panelOpener;
@@ -7329,9 +7583,14 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     (panel.querySelector('textarea') || panel.querySelector('[data-close]')).focus();
   }
 
-  function closePanel(panel) {
+  function closePanel(panel, committed) {
     panel.classList.add('hidden');
     document.querySelector('.app-shell').inert = false;
+    if (panel.id === 'modalCustom' && !committed && state.mode === 'custom' && state.prevMode && state.prevMode !== 'custom') {
+      state.mode = state.prevMode;
+      document.querySelectorAll('.mode-tab').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mode') === state.mode));
+      renderSubControls();
+    }
     panelOpener?.focus({ preventScroll: true });
     panelOpener = null;
   }
@@ -7365,11 +7624,15 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       const btn = e.target.closest('.mode-tab');
       if (!btn) return;
       const mode = btn.getAttribute('data-mode');
+      if (mode === 'custom') {
+        state.prevMode = state.mode;
+      }
       state.mode = mode;
       document.querySelectorAll('.mode-tab').forEach((b) => b.classList.toggle('active', b === btn));
       renderSubControls();
       if (mode === 'custom') {
         $('customTextarea').value = state.customText;
+        $('customError').classList.add('hidden');
         showPanel('modalCustom');
       } else {
         startNewRun(true);
@@ -7420,6 +7683,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       } else if (e.target && e.target.id === 'tierPicker') {
         state.wordTier = e.target.value || 'standard';
         startNewRun(true);
+      } else if (e.target && e.target.id === 'examPicker') {
+        state.examIndex = parseInt(e.target.value, 10) || 0;
+        startNewRun(true);
       }
     });
 
@@ -7452,9 +7718,13 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
       const el = $('appToast');
       if (!el) return;
       el.textContent = msg;
+      try { if (typeof el.showPopover === 'function') el.showPopover(); } catch (_) {}
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+        try { if (typeof el.hidePopover === 'function') el.hidePopover(); } catch (_) {}
+      }, duration);
     }
 
     function flashCopied(btn, duration = 1800) {
@@ -7582,16 +7852,16 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     });
 
     $('btnToggleKb').addEventListener('click', () => {
-      const cur = app.storage.getProfile().settings.showKeyboard;
-      app.storage.updateSettings({ showKeyboard: !cur });
-      $('btnToggleKb').classList.toggle('active', !cur);
-      $('keyboardSection').classList.toggle('hidden', cur);
-      if (!cur) updateKeyboardGuide();
+      const cur = isKeyboardVisible(app.storage.getProfile().settings);
+      const next = !cur;
+      app.storage.updateSettings({ showKeyboard: next });
+      $('btnToggleKb').classList.toggle('active', next);
+      $('keyboardSection').classList.toggle('hidden', !next);
+      if (next) updateKeyboardGuide();
     });
 
     // Modals
     $('btnGrowth').addEventListener('click', openGrowthModal);
-    $('btnQuests').addEventListener('click', openQuestsModal);
     $('btnSettings').addEventListener('click', () => showPanel('modalSettings'));
 
     document.querySelectorAll('[data-close]').forEach((btn) => {
@@ -7627,12 +7897,22 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
     });
 
     // Custom text modal
+    $('customTextarea').addEventListener('input', () => {
+      $('customError').classList.add('hidden');
+    });
+
     $('btnStartCustom').addEventListener('click', () => {
       const val = $('customTextarea').value.trim();
       if (val.length >= 5) {
+        $('customError').classList.add('hidden');
         state.customText = val;
-        closePanel($('modalCustom'));
+        state.prevMode = 'custom';
+        closePanel($('modalCustom'), true);
         startNewRun(true);
+      } else {
+        $('customError').textContent = t('customTooShort');
+        $('customError').classList.remove('hidden');
+        $('customTextarea').focus();
       }
     });
 

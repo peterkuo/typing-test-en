@@ -255,8 +255,18 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   transform: translateY(-1px);
 }
 
+.ui-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: inline-block;
+  vertical-align: -2px;
+}
+
 .btn-share-app {
+  width: var(--tap-min);
   min-width: var(--tap-min);
+  padding: 0;
 }
 
 .btn-share-app svg {
@@ -489,6 +499,16 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   font-weight: 700;
   color: var(--text-muted);
   transition: all 150ms ease;
+}
+
+.combo-badge.hidden {
+  display: none;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .combo-badge.hot {
@@ -1032,6 +1052,9 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
 }
 
 .insight-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
   font-weight: 700;
   color: var(--accent-ink);
@@ -1409,8 +1432,79 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   color: var(--accent-ink);
 }
 
+.metric-box.hidden {
+  display: none;
+}
+
+.growth-rank-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+}
+
+.growth-rank-info, .growth-quest-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-prefs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.settings-pref-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-pref-item .pref-lbl {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.danger-zone {
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-danger {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 45%, transparent);
+}
+
+.btn-danger:hover {
+  border-color: var(--bad);
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.custom-error {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bad);
+  margin-top: -8px;
+}
+
+.custom-error.hidden {
+  display: none;
+}
+
 .app-toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom, 0px) + 12px);
   transform: translate(-50%, 10px);
@@ -1432,7 +1526,8 @@ body.typing-active .focus-dim:is(:hover, :focus-within) {
   transition: opacity 180ms ease, transform 180ms ease;
 }
 
-.app-toast.show {
+.app-toast.show,
+.app-toast:popover-open {
   opacity: 1;
   transform: translate(-50%, 0);
 }

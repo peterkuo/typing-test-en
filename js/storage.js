@@ -29,7 +29,7 @@
         lang: 'auto',
         sound: 'thocky',
         ghost: 'pb',
-        showKeyboard: true,
+        showKeyboard: null,
         caretStyle: 'line',
         fontSize: 'md'
       },
@@ -352,7 +352,12 @@
   }
 
   function importJSON(str) {
-    const parsed = JSON.parse(str);
+    let parsed;
+    try {
+      parsed = JSON.parse(str);
+    } catch (_) {
+      throw new Error('Invalid typing backup file');
+    }
     if (!parsed || typeof parsed !== 'object' || !parsed.stats) {
       throw new Error('Invalid typing backup file');
     }
